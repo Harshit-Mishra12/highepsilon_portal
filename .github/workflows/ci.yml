@@ -1,0 +1,53 @@
+name: Separate Laravel application checks
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        application: [website, admin]
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci-only-password
+          MYSQL_DATABASE: om_epsilon_test
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping -h localhost -pci-only-password" --health-interval=10s --health-timeout=5s --health-retries=10
+    env:
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_DATABASE: om_epsilon_test
+      DB_USERNAME: root
+      DB_PASSWORD: ci-only-password
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, pdo_mysql, intl, gd
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist
+        working-directory: portal/${{ matrix.application }}
+      - run: cp .env.example .env && php artisan key:generate
+        working-directory: portal/${{ matrix.application }}
+      - run: php vendor/bin/pint --test
+        working-directory: portal/${{ matrix.application }}
+      - run: php vendor/bin/pint ../packages/platform/src ../packages/platform/database ../packages/platform/config --test
+        working-directory: portal/${{ matrix.application }}
+      - run: php artisan test
+        working-directory: portal/${{ matrix.application }}
+      - run: composer audit --no-interaction
+        working-directory: portal/${{ matrix.application }}
+      - uses: actions/setup-node@v4
+        if: matrix.application == 'website'
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: tests/browser/package-lock.json
+      - run: composer install --no-interaction --prefer-dist && cp .env.example .env && php artisan key:generate
+        if: matrix.application == 'website'
+        working-directory: portal/admin
+      - run: npm ci && npx playwright install --with-deps chromium && npm test
+        if: matrix.application == 'website'
+        working-directory: tests/browser

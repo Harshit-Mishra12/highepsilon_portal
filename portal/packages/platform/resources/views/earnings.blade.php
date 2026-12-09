@@ -1,0 +1,13 @@
+@extends('platform::layout')
+@section('content')
+@php($tz = config('workspace.display_timezone'))
+<h2>Earnings</h2>
+@if($enabled)<div class="notice">PAYMENT SIMULATOR — earnings and payouts here are simulated and no money moves.</div>@endif
+<div class="status-grid"><article><span>HELD</span><strong>INR {{ \OmEpsilon\Platform\Support\Money::format($balances['held']) }}</strong></article><article><span>AVAILABLE</span><strong>INR {{ \OmEpsilon\Platform\Support\Money::format($balances['available']) }}</strong></article><article><span>RESERVED FOR PAYOUT</span><strong>INR {{ \OmEpsilon\Platform\Support\Money::format($balances['reserved']) }}</strong></article><article><span>PAID OUT</span><strong>INR {{ \OmEpsilon\Platform\Support\Money::format($balances['paid_out']) }}</strong></article></div>
+<section class="card"><h3>Bank account</h3>
+@if($beneficiary)<p>{{ $beneficiary->holder_name }} · {{ $beneficiary->account_masked }} · {{ $beneficiary->ifsc }} · <strong>{{ $beneficiary->status }}</strong></p>@endif
+<form method="post" action="/earnings/beneficiary">@csrf<label>Account holder<input name="holder_name" required maxlength="120"></label><label>Account number<input name="account_number" required inputmode="numeric" pattern="[0-9]{9,18}" autocomplete="off"></label><label>IFSC<input name="ifsc" required maxlength="11" autocomplete="off"></label><button>Save account</button></form>@if($enabled)<p class="hint">Simulator hints: an account number ending 0000 makes the payout fail; ending 9999 leaves the outcome unknown.</p>@endif</section>
+@if($enabled && $beneficiary && $beneficiary->status === 'verified')<section class="card"><h3>Withdraw</h3><form method="post" action="/earnings/withdraw" class="actions">@csrf<input type="hidden" name="token" value="{{ $token }}"><input name="amount" inputmode="decimal" placeholder="Amount (INR)" required><button>Withdraw</button></form></section>@endif
+<section class="card"><h3>Payouts</h3>@forelse($payouts as $p)<p>INR {{ \OmEpsilon\Platform\Support\Money::format($p->amount_minor) }} · {{ $p->status }} · {{ $p->provider_ref }} · {{ \Illuminate\Support\Carbon::parse($p->created_at, 'UTC')->timezone($tz)->format('d M Y H:i') }}</p>@empty<p>No payouts yet.</p>@endforelse</section>
+<section class="card"><h3>Ledger</h3>@forelse($ledger as $e)<p>{{ str_replace('_', ' ', $e->kind) }} · {{ $e->bucket }} · {{ $e->amount_minor < 0 ? '-' : '+' }}INR {{ \OmEpsilon\Platform\Support\Money::format(abs($e->amount_minor)) }} · {{ $e->reference }}</p>@empty<p>No earnings yet.</p>@endforelse@include('platform::partials.pager', ['pager' => $ledger])</section>
+@endsection

@@ -1,0 +1,6 @@
+@extends('platform::layout')
+@section('content')
+<h2>My signature images</h2><p class="muted">Use only your own handwritten signature. Sign in dark ink on plain white paper. The background is removed automatically; check the result and retake if needed. Images are private and never applied automatically.</p>
+<form method="post" action="/signatures" enctype="multipart/form-data" class="card">@csrf<h3>Capture or upload</h3><label>Take a photo (phone camera) or choose an image<input type="file" name="signature" accept="image/png,image/jpeg" capture="environment" required></label><input type="hidden" name="source" value="upload"><button>Remove background and save</button></form>
+@forelse($images as $image)<article class="card"><div class="checker"><img src="/signatures/{{ $image->id }}/image" alt="Signature image {{ $image->id }}" style="max-width:320px"></div><p>Image #{{ $image->id }} · {{ $image->width }}×{{ $image->height }} px · saved {{ \Illuminate\Support\Carbon::parse($image->created_at, 'UTC')->timezone(config('workspace.display_timezone'))->format('d M Y H:i') }} IST</p><form method="post" action="/signatures/{{ $image->id }}/delete">@csrf<button class="secondary">Remove (retake)</button></form></article>@empty<div class="card">No signature images yet.</div>@endforelse
+@endsection

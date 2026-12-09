@@ -1,0 +1,7 @@
+@extends('platform::layout')
+@section('content')
+<h2>Administrative staff</h2><p class="muted">Support executives receive only the capabilities granted here. Support status never grants unrestricted document or conversation access.</p>
+@foreach($staff as $person)<article class="card"><h3>{{ $person->name }}</h3><p>{{ $person->email }} · {{ str_replace('_',' ',$person->admin_role ?? 'unassigned') }} · {{ $person->account_status }}</p>
+@if($person->admin_role === 'support_executive' && $person->id !== auth()->id())<form method="post" action="/staff/{{ $person->id }}">@csrf @foreach($capabilities as $key=>$label)<label><span><input type="checkbox" name="capabilities[]" value="{{ $key }}" @checked(in_array($key, json_decode($person->admin_capabilities ?? '[]', true) ?: [], true))> {{ $label }}</span></label>@endforeach<label>Status<select name="status"><option @selected($person->account_status==='active')>active</option><option @selected($person->account_status==='suspended')>suspended</option></select></label><button>Update access</button></form>@endif</article>@endforeach
+<form method="post" class="card">@csrf<h3>Add a support executive</h3><label>Name<input name="name" required></label><label>Email<input type="email" name="email" required></label>@foreach($capabilities as $key=>$label)<label><span><input type="checkbox" name="capabilities[]" value="{{ $key }}"> {{ $label }}</span></label>@endforeach<button>Create and email password-setup link</button></form>
+@endsection

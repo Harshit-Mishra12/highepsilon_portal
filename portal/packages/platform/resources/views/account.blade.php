@@ -1,0 +1,14 @@
+@extends('platform::layout')
+@section('content')
+<h2>Account</h2>
+<section class="card"><h3>Profile</h3><p>{{ $user->email }} · {{ $user->account_type }} · {{ $user->public_id }}</p>
+<form method="post" action="/account/name">@csrf<label>Name<input name="name" required maxlength="150" value="{{ old('name', $user->name) }}"></label><button>Save name</button></form></section>
+<section class="card"><h3>Email address</h3>@if($user->pending_email)<p class="hint">Waiting for confirmation of {{ $user->pending_email }}. Your current address stays active until then.</p>@endif
+<form method="post" action="/account/email">@csrf<label>New email<input type="email" name="email" required maxlength="190"></label><label>Current password<input type="password" name="current_password" required autocomplete="current-password"></label><button>Send confirmation link</button></form></section>
+<section class="card"><h3>Password</h3><form method="post" action="/account/password">@csrf<label>Current password<input type="password" name="current_password" required autocomplete="current-password"></label><label>New password (at least {{ \OmEpsilon\Platform\Support\PasswordPolicy::min() }} characters)<input type="password" name="password" required autocomplete="new-password"></label><label>Repeat new password<input type="password" name="password_confirmation" required autocomplete="new-password"></label><button>Change password</button></form></section>
+@if(in_array($user->account_type, ['lawyer','staff','client']))<section class="card"><h3>Signature images</h3><p><a href="/signatures">Manage your signature images →</a></p></section>@endif
+<section class="card"><h3>Delete account</h3>@if($policy)<p class="prewrap">{{ $policy }}</p>@else<p class="hint">The data-retention policy has not been published yet; requests are recorded and processed once it is.</p>@endif
+@if($deletion && in_array($deletion->status, ['requested','verified']))<p>Deletion request {{ $deletion->status }} on {{ \Illuminate\Support\Carbon::parse($deletion->created_at, 'UTC')->timezone(config('workspace.display_timezone'))->format('d M Y H:i') }} IST.</p><form method="post" action="/account/deletion/cancel">@csrf<button class="secondary">Withdraw request</button></form>
+@else @if($deletion)<p class="hint">Last request: {{ $deletion->status }}@if($deletion->resolution) — {{ $deletion->resolution }}@endif</p>@endif
+<form method="post" action="/account/deletion">@csrf<label>Reason (optional)<textarea name="reason" maxlength="2000"></textarea></label><label>Current password<input type="password" name="current_password" required autocomplete="current-password"></label><label><span><input type="checkbox" name="confirm_deletion" value="1" required> I want my account deleted under the published policy.</span></label><button class="secondary">Request deletion</button></form>@endif</section>
+@endsection

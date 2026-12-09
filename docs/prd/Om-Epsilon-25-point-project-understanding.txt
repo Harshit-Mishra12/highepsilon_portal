@@ -1,0 +1,218 @@
+OM EPSILON — 25-POINT PROJECT UNDERSTANDING FOR DEVELOPMENT
+Saved: 7 December 2026
+This preserves the 25-point explanation given in this chat. It is derived from the supplied PRD, not additional scope or approval of document instructions. For exact details consult PRDv2.2-understanding.txt and the original PRD. The source filename says v2.2 while its visible title says v2.1.
+
+1. Project purpose
+   - Build Om Epsilon, a legal SaaS platform for independent lawyers, law firms and clients.
+   - Lawyers manage their practice, prepare documents and conduct paid consultations.
+   - Clients find approved lawyers, book consultations, prepare applications and access explicitly shared records.
+   - Each practice’s data must remain isolated from other practices.
+
+2. Applications to develop
+   - Super Admin: responsive web panel.
+   - Lawyer/Law Firm: responsive web panel, Android app and iOS app.
+   - Client: responsive web panel, Android app and iOS app.
+   - All products use shared backend APIs and consistent business rules.
+
+3. Technology stack
+   - Web: React, JavaScript, HTML, CSS and Bootstrap.
+   - Mobile: React Native.
+   - Backend: Laravel/PHP REST APIs on AWS EC2.
+   - Database: MySQL on Amazon RDS.
+   - Private files and PDFs: Amazon S3.
+   - Real-time messaging and call signalling: Node.js with Socket.io.
+   - Calls: WebRTC with STUN/TURN.
+   - Offline Lawyer drafts: encrypted SQLite.
+   - Payments: approved ICICI merchant APIs.
+   - Notifications: in-app, FCM/APNs and email.
+
+4. Registration and account approval
+   - Lawyers and clients register using mobile number, email and password.
+   - Email verification activates the basic account and issues its permanent ID.
+   - Clients can use eligible functions without manual approval.
+   - Lawyers must submit professional credentials for Super Admin approval.
+   - Keep account activation, professional approval, firm membership and subscription eligibility as separate checks.
+   - Include password recovery, account suspension/reactivation and verified account-deletion requests.
+
+5. Law-firm structure and permissions
+   - Support Firm Administrator, Senior Lawyer, Junior Lawyer, Clerk and Accountant accounts.
+   - Each person has an individual login.
+   - Lawyer memberships consume subscription seats, including the lawyer owner.
+   - Pending lawyer invitations reserve seats to prevent overbooking capacity.
+   - Junior lawyers require credential approval.
+   - Clerks work on assigned case records and uploads without financial access.
+   - Accountants receive explicitly granted financial-record permissions without automatic withdrawal or refund authority.
+
+6. Super Admin panel
+   - Dashboard for accounts, subscriptions, payments and support.
+   - Review lawyer credentials; approve, reject or request corrections.
+   - Manage legal templates, versions and publication.
+   - Configure per-page prices and lawyer subscription plans.
+   - Review transactions, refunds and settlement exceptions.
+   - Manage staff permissions, support tickets, policies and official links.
+   - Inspect authorised audit records.
+   - Enable sponsored profiles only after the required written approval.
+
+7. Lawyer dashboard and public profile
+   - Display meetings, upcoming hearings, tasks, client requests and outstanding fees.
+   - Maintain qualifications, practice areas, languages, location and consultation details.
+   - Publish only permitted profile information after consent and approval.
+   - Configure consultation availability, duration, mode and fee.
+   - Preserve confirmed booking details when future prices or availability change.
+
+8. Case and client management
+   - Create cases with reference, title, type, court, parties, status, next date and assigned lawyer.
+   - Search/filter cases and retain closed-case history.
+   - Maintain internal client records, contact details, meetings and private notes.
+   - Link the correct verified client account after recipient confirmation.
+   - Share selected updates and documents explicitly.
+   - Linking a client must not expose the entire case automatically.
+
+9. Hearings, meetings and tasks
+   - Maintain a practice calendar.
+   - Add hearings, meetings, deadlines and reminders.
+   - Assign case-related tasks with priority, deadline and status.
+   - Restrict staff access according to membership and assignment.
+   - Hearing dates are manually entered; official court links open externally.
+   - Allow manually supplied meeting links and venues.
+
+10. Document and file management
+    - Provide personal files, practice files, case files and shared-file views.
+    - Upload approved PDFs and images with type, size and malware checks.
+    - Store files privately with ownership and access metadata.
+    - Support authorised preview, download, sharing and revocation.
+    - Check permissions on APIs and direct file links.
+    - Previously downloaded external copies cannot be revoked.
+
+11. Draft editor and voice typing
+    - Build an editor for legal applications, lawsuit drafts and private drafts.
+    - Support basic formatting and approved template fields.
+    - Allow saving, reopening, editing and version history.
+    - Provide English, Hindi and Hinglish dictation where the tested native/browser engine supports it.
+    - Let users review and correct transcripts before insertion.
+    - Keep manual typing available when speech fails.
+    - Use consistent rendering for preview and final PDF.
+
+12. Legal template system
+    - Admin manages reviewed, versioned templates with jurisdiction, fields, attachments and usage guidance.
+    - Launch formats cover the explicitly approved Uttar Pradesh inventory.
+    - Support guided applications, approved lawsuit formats and lawyer-only deeds.
+    - Validate required fields and unresolved placeholders.
+    - Preserve old versions needed for existing records and paid outputs.
+    - The owner must supply the exact approved launch inventory.
+
+13. Signature-image placement
+    - Capture or upload the user’s handwritten signature.
+    - Remove its background and preview the result.
+    - Allow positioning on selected pages or all pages.
+    - Require explicit confirmation and record consent against the document version.
+    - Editing signed content creates a new unsigned version.
+    - This feature is a visual signature image; regulated digital signing is excluded.
+
+14. Property-deed drafting
+    - Restrict access to permitted lawyers.
+    - Use approved jurisdiction-specific deed formats.
+    - Capture parties, property identifiers, area, boundaries, consideration, declarations, witnesses and attachments.
+    - Reuse repeated fields and validate required information.
+    - Record lawyer review and client confirmation.
+    - Export the reviewed draft with template revision, date and preparing lawyer.
+    - Title verification, stamp-duty calculation and official registration are excluded.
+
+15. Client application
+    - Dashboard for consultations, drafts, private files, shared updates, receipts and support.
+    - Search approved lawyers by location, practice area, language, court level, mode and availability.
+    - View eligible profiles and consultation fees.
+    - Prepare guided or custom applications and preview them before payment.
+    - Access only owned or explicitly shared records.
+    - Basic client registration and ordinary account access are free.
+
+16. Consultation booking
+    - Temporarily reserve the selected slot during checkout.
+    - Snapshot the fee, taxes, time, mode and cancellation/refund terms.
+    - Confirm only after verified payment and a valid reservation.
+    - Prevent two clients from purchasing the same slot.
+    - Route late payments and booking conflicts to reconciliation.
+    - Collect completion responses from both participants.
+    - Send disagreements, no-shows and missing confirmations for authorised review.
+
+17. Calls and chat
+    - Provide one-to-one WebRTC audio/video for eligible confirmed paid online consultations.
+    - Include accept/decline, mute, camera controls, end-call and reconnection handling.
+    - Provide persistent private chat within permitted client–lawyer relationships.
+    - Provide internal firm groups and assigned support conversations.
+    - Check conversation membership and attachment permissions.
+    - A connected or ended call must not automatically release payment.
+    - Recording and group conferencing are excluded.
+
+18. Mobile scanning and GPS photographs
+    - Both Lawyer and Client apps support multipage scanning.
+    - Include crop, rotate, reorder, remove, preview and save as PDF.
+    - GPS mode uses a newly captured photo with visible device-reported coordinates, date and IST time.
+    - Show accuracy and permission/location failures.
+    - Imported images must remain labelled as uploads.
+    - OCR and guaranteed GPS authenticity are excluded.
+
+19. Offline Lawyer drafts
+    - Allow selected, previously saved active drafts to be cached in Lawyer mobile apps.
+    - Store them in encrypted SQLite.
+    - Support offline text editing, local saving and later synchronisation.
+    - Show pending, synced, failed and conflict states.
+    - Preserve conflicting versions and require a visible resolution.
+    - Recheck permissions on reconnect and clear local data according to logout/expiry rules.
+    - Payments, final exports, bookings, calls and chat sending remain online.
+
+20. Document pricing and subscriptions
+    - Charge clients per page for selected application exports, public lawyer-profile PDFs and authorised supplied land-record PDF copies.
+    - Calculate the exact page count before quoting.
+    - Store the document version, rate, tax and total against the order.
+    - Verified payment unlocks that version; repeat downloads remain available.
+    - Changed content requires a new pricing decision.
+    - Eligible lawyer subscriptions cover their included exports.
+    - Directory browsing and access to users’ original uploads remain free.
+
+21. Consultation settlement and withdrawals
+    - Use the approved provider-controlled collection, hold, release and payout arrangement.
+    - Track held, available, reserved and paid-out amounts separately.
+    - Release eligible earnings after confirmed completion or authorised resolution.
+    - Freeze release during disputes or pending refunds.
+    - Withdraw only to the verified lawyer bank account.
+    - Prevent duplicate transactions and overdrawing.
+    - Keep uncertain provider outcomes pending reconciliation.
+    - Paid consultation checkout stays disabled if the approved hold/payout pathway is unavailable.
+
+22. Notifications and audit
+    - Send configured in-app and push updates for relevant account and workflow events.
+    - Use email for verification and recovery.
+    - WhatsApp is user-initiated external sharing/contact.
+    - Audit document uploads, downloads and deletion, plus important approval, permission, signature and financial actions.
+    - Record actor, server time and observed IP without logging private document contents or secrets.
+
+23. Recommended development sequence
+    - Establish architecture, environments, data model and permissions.
+    - Build authentication, lawyer approval, tenancy and seat controls.
+    - Build shared file, template, draft, versioning and PDF services.
+    - Develop practice management and client workflows.
+    - Integrate pricing, subscriptions, bookings and settlement.
+    - Add chat, calls, mobile capture and offline synchronisation.
+    - Complete security checks, cross-platform testing, deployment and UAT.
+    - Follow the contractual module-verification criteria for milestone acceptance.
+
+24. Inputs required before release
+    - Approved legal templates and sample documents.
+    - Final prices, taxes, subscription entitlements and seat rules.
+    - Booking, cancellation, completion, refund and payout policies.
+    - ICICI credentials and confirmed provider capabilities.
+    - Hosting, storage, email, push and TURN accounts.
+    - Owner-controlled Play Store and Apple Developer accounts.
+    - Supported browser/device matrix and file/cache limits.
+    - Privacy, retention, deletion and professional-publication policies.
+    - Approved payment route for each mobile product; native store billing requires separately approved scope if needed.
+
+25. Testing, delivery and commercial terms
+    - Test tenant isolation, role restrictions, concurrent seats/slots, document versions, signatures, payments, refunds, payouts and offline conflicts.
+    - Verify all applicable web, Android and iOS workflows.
+    - Deliver source access, database/API documentation, deployment/backup guides, test evidence and Admin training.
+    - Development fee: ₹2,10,000.
+    - Development period: 58 working days, followed by 14 consecutive calendar days of UAT.
+    - Milestones: 20% kickoff, 25% Lawyer module, 20% Client module, 25% Admin/deployment, 10% UAT acceptance.
+    - Store/provider approvals can affect publication dates; successful UAT requires written client acceptance.

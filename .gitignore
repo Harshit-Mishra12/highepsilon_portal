@@ -1,0 +1,25 @@
+/backend/vendor/
+/backend/node_modules/
+/backend/.env
+/backend/.env.testing
+/backend/database/*.sqlite*
+/backend/storage/*.key
+/web/node_modules/
+/web/test-results/
+/web/playwright-report/
+/backend/public/portal/
+*.log
+**/vendor/
+**/node_modules/
+**/.env
+**/.env.*
+!**/.env.example
+**/.phpunit.cache/
+**/test-results/
+**/playwright-report/
+/portal/storage/
+**/database/*.sqlite*
+.DS_Store
+
+# mobile/ is its own git repository (remote: lawyer_firm)
+/mobile/

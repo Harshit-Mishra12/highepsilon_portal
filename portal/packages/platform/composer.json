@@ -1,0 +1,25 @@
+{
+    "name": "om-epsilon/platform",
+    "description": "Shared domain foundation for the separate Om Epsilon Laravel applications.",
+    "type": "library",
+    "version": "0.3.0",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.2",
+        "illuminate/support": "^12.0",
+        "mpdf/mpdf": "^8.2",
+        "laravel/sanctum": "^4.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "OmEpsilon\\Platform\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "OmEpsilon\\Platform\\PlatformServiceProvider"
+            ]
+        }
+    }
+}

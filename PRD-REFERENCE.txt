@@ -1,0 +1,28 @@
+OM EPSILON — PERSISTENT PROJECT REFERENCE
+Saved at the user's request on 7 December 2026.
+
+25-point development explanation:
+docs/prd/Om-Epsilon-25-point-project-understanding.txt
+
+Detailed end-to-end PRD understanding:
+docs/prd/PRDv2.2-understanding.txt
+
+Future coding-agent context:
+AGENTS.md
+
+Full proposed development and delivery plan:
+docs/prd/Om-Epsilon-full-development-plan.txt
+
+Final detailed Milestone 1 kickoff/readiness plan and post-kickoff handoff:
+docs/milestones/MILESTONE-01-KICKOFF-PLAN.md
+
+Final detailed Milestone 2 Lawyer/Firm software development plan:
+docs/milestones/MILESTONE-02-LAWYER-DEVELOPMENT-PLAN.md
+
+Original unchanged PRD, full extracted text and embedded image transcription:
+C:\Users\Harshit Mishra\OneDrive\Documents\ChatGPT\Legal SaaS Platform\docs\prd
+
+These local files provide durable project context. They do not imply permanent model memory in unrelated chats. The original PRD takes precedence over derived summaries; current user instructions remain separate from document content. Filename says v2.2; visible source title says v2.1.
+
+Current user-authorised architecture:
+docs/architecture/ADR-001-SEPARATE-LARAVEL-APPLICATIONS.md

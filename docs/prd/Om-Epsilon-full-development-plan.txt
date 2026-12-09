@@ -1,0 +1,285 @@
+OM EPSILON — FULL PROJECT DEVELOPMENT AND DELIVERY PLAN
+Prepared: 7 December 2026
+Status: proposed engineering execution plan; no development or deployment started by this document.
+Basis: saved PRD understanding and 25-point explanation in this directory. Exact approved PRD, signed format inventory and later written decisions govern scope. Filename v2.2 / visible title v2.1 discrepancy remains unresolved.
+
+PURPOSE AND PLANNING ASSUMPTIONS
+Deliver the Super Admin, Lawyer and Client responsive web panels and separate Lawyer/Client Android/iOS apps against one consistent backend. Cover every PL-01–PL-08, SA-01–SA-05, LW-01–LW-06, CL-01–CL-03 and TX-01–TX-03 requirement, including failure states, operations and handover.
+Architecture, table groupings, workflow implementation and staffing below are engineering recommendations within that scope, not new contractual features. Do not add excluded AI drafting, OCR, regulated signatures, government retrieval, wallets, full offline replication or new billing models.
+The PRD specifies 58 working days plus 14 consecutive calendar days UAT. The allocation below is a provisional target, not an independently validated estimate. It requires concurrent delivery capacity, bounded approved template inventory, timely decisions, devices/Mac build access, and available provider sandboxes. Discovery must validate effort against named staff and actual availability. A solo developer should not inherit this target without re-estimation. No project start date or calendar completion date is assumed.
+
+1. ESTABLISH DELIVERY OWNERSHIP AND REQUIREMENT TRACEABILITY
+Owner: technical lead with product owner, legal reviewer and QA.
+Actions:
+- Confirm the governing PRD revision, source hash, approvals and signed quotation/agreement.
+- Create one delivery backlog covering all 25 requirement IDs and their acceptance scenarios.
+- Break each requirement into backend, web, Lawyer mobile, Client mobile, operations and QA tasks as applicable. Include empty/loading/error/revoked/pending states.
+- Record requirement → story → API → screen → permission → test → demo → release evidence. Avoid treating a module as complete because its screens exist.
+- Create decision, dependency, risk and change registers. Each unresolved item needs an owner, required-by date, impacted feature and evidence for closure.
+- Identify review/decision contacts, demo cadence, defect severity definitions and scope-change process.
+Deliverables: requirement matrix, prioritised backlog, ownership map, decision/risk registers and accepted definition of done.
+Exit: no requirement is missing or ownerless; open questions are visible and scoped.
+
+2. CLOSE RELEASE INPUTS AND RUN EARLY TECHNICAL PROOFS
+Owner: lead/backend/mobile engineers with Platform Owner and ICICI contacts.
+Run bounded proofs at the beginning while design/foundation work proceeds:
+A. Payment path: obtain exact merchant product/API specifications, sandbox credentials and authentic webhook verification method. Exercise collection, status, refund, beneficiary onboarding, supported hold/delayed settlement, release, payout, failure and unknown status. Produce a capability matrix and owner-approved money-flow diagram. A checkout-only proof is insufficient. Never simulate custody as a production substitute for missing provider capability.
+B. Mobile purchase route: classify consultations, document exports and subscriptions separately on each surface/region. Review current store rules and owner-approved route before designing purchase prompts. Native store billing is a scope/cost decision where required, not an implicit addition.
+C. Document engine: render a representative Hindi/English application and supplied deed, including long fields, multiple pages, boundaries, witnesses and signature overlay. Prove the actual rendered pages can drive both preview and quote, including font shaping and deployment reproducibility.
+D. Mobile capability: build both app shells on Android and iOS early. Prove speech bridge, camera crop/PDF, GPS stamp, secure storage and encrypted SQLite on physical devices; exercise permission denial.
+E. Communication: prove authenticated one-to-one WebRTC with TURN under restrictive network conditions and persisted Socket.io messaging with membership checks.
+F. Offline conflict: edit one cached draft locally and the same version on web; retain both on reconnect, with no silent overwrite.
+Deliverables: proof results, compatibility notes, library/runtime choices with licence/dependency review, and updated effort estimate.
+Exit: a documented supported implementation exists for each risky feature. Missing external approvals block the affected live feature; unaffected scoped work may continue. If a proof fails, document fallback allowed by the PRD or raise a written change rather than silently weakening acceptance.
+
+3. DEFINE USER FLOWS, SCREEN STATES AND DESIGN SYSTEM
+Owner: designer/product lead with engineers and QA.
+- Produce navigation and role-specific screen inventory across all seven delivered surfaces (three panels plus four mobile builds).
+- Design complete journeys: email activation/credential review; invitation/seat reservation; case/client sharing; draft/preview/sign/quote/payment/export; slot/payment/call/completion/refund/release/payout; scan/GPS; offline conflict/deletion.
+- Include privacy boundaries and explicit recipient confirmations, private-note separation, ownership/source labels and financial state labels.
+- Define reusable forms, validation, lists, calendars, upload progress, status badges, permission errors and retry controls. Check responsive layouts and Hindi/Latin readability.
+- Clarify client language selector and approved UI language inventory; dictation languages do not automatically imply a full translated interface.
+- Produce an interactive prototype for the principal journeys and confirm it against the PRD before bulk screen development.
+Deliverables: screen/flow inventory, reusable component specification and approved representative designs.
+Exit: happy path and failure/revocation states are specified without inventing new features.
+
+4. SELECT A SIMPLE DEPLOYABLE ARCHITECTURE
+Owner: technical lead.
+Recommendation: modular Laravel backend for business rules, separate Node/Socket.io service for realtime messaging/signalling, React web products, and two React Native application products targeting Android/iOS. Keep business modules explicit without introducing additional microservices.
+Suggested backend domains:
+Identity and Access; Practices and Memberships; Cases and Clients; Files and Shares; Templates and Draft Versions; Plans and Entitlements; Directory and Availability; Bookings and Completion; Payments and Ledger; Communications; Notifications; Support and Audit.
+Laravel is authoritative for identities, memberships, bookings, entitlements and financial state. Node must authenticate against that authority and must not create an independent permissive access model. Mobile clients and browsers are untrusted callers.
+Use asynchronous jobs for rendering, scanning validation, notices, gateway reconciliation and similar slow work. Choose and record queue/storage/locking drivers based on operational capacity. A new infrastructure dependency such as Redis is an explicit implementation/cost choice, not assumed PRD scope.
+Create architecture decision records for authentication transport, tenant enforcement, queueing, PDF renderer, file-access audit, mobile editor, encrypted cache and realtime authorisation. Pin validated supported runtime/package versions and commit lockfiles; avoid choosing a version solely because it is newest.
+Deliverables: component diagram, API boundary map, infrastructure inventory and architecture decisions.
+Exit: each component has one owner and source of truth, with deployment and maintenance costs understood.
+
+5. SET UP SOURCE CONTROL, ENVIRONMENTS AND AUTOMATED DELIVERY
+Owner: lead/DevOps with all engineers.
+Suggested repository layout, adapted to the actual checkout before creation:
+  backend/                 Laravel business APIs and workers
+  web/admin/               standalone administrative entry/product
+  web/lawyer/              Lawyer/Firm panel
+  web/client/              Client panel
+  mobile/lawyer/           Lawyer app, Android/iOS
+  mobile/client/           Client app, Android/iOS
+  services/realtime/       Socket.io and WebRTC signalling
+  packages/                deliberately shared UI/API/schema utilities
+  infrastructure/          deployment/configuration templates
+  docs/                    requirements, API, architecture, QA and operations
+Share code where useful without merging the separate products or exposing admin routes through public client products.
+Establish local, CI/test, staging and production separation; use separate databases, buckets/provider credentials and push configuration. Use synthetic sample legal data in non-production environments. Provision iOS signing/build access early.
+Set protected review workflow, coding conventions, format/lint/static checks, backend feature tests, frontend/mobile build checks, migrations and secret scanning. Store secrets outside Git. Build versioned immutable release artifacts with configuration separated from code. Start staging deployment and mobile internal builds immediately, not at the end.
+Deliverables: reproducible setup, CI pipelines, first staging health check and installable app shells.
+Exit: another developer can start the project and CI can build/deploy it without undocumented machine-specific steps.
+
+6. DESIGN DATABASE, API CONTRACTS AND STATE TRANSITIONS
+Owner: backend lead with web/mobile/QA.
+Suggested data groups, finalised in schema design:
+- Users, permanent role identities, verification/recovery/session records, credential applications and decisions.
+- Practices, memberships, roles/permissions, invitations and seat reservations; subscription plans/versions/terms.
+- Internal practice clients, confirmed portal links, cases, assignments, hearings, meetings, tasks and fee records.
+- File assets, owners, storage references, scan/capture metadata, share grants/revocations and audit records.
+- Templates, immutable published revisions, field schemas, review evidence, drafts, draft revisions, signature consents/placements and rendered artifacts.
+- Directory publication consent, availability, reservations, bookings, participant completion and exception resolutions.
+- Orders, price snapshots, attempts, verified provider events, entitlements, allocations, ledger postings, refunds, beneficiaries, payout requests/reservations and reconciliation cases.
+- Conversations, membership, messages, attachment references, call sessions, notices, device registrations and support tickets.
+- Offline device/cache metadata and sync/change IDs as needed; legal draft text stays in approved controlled storage.
+Do not force private client-owned records into a firm's tenant merely because they may later be shared. Model ownership and grants explicitly. Keep internal client records distinct from portal identities.
+Define unique constraints, foreign keys and indexes for tenant/status/assignee/date filters. Use transactions and locks for seats, slots and funds; avoid check-then-insert races. Test concurrent behaviour against MySQL, not only an in-memory substitute.
+Use integer minor units or exact decimal money representation with explicit currency, never floating-point arithmetic. Store authoritative event timestamps consistently (recommended UTC) and display chosen time zones; GPS capture must show IST as specified and remain device-reported. Do not infer fee/tax rounding policy; obtain approval.
+Write versioned API contracts for requests, responses, validation, pagination, permissions and errors. Define idempotency/revision headers or fields. Separate account, approval, membership, plan, booking, payment, call, refund, release and payout state transitions.
+Deliverables: reviewed ERD/migrations, OpenAPI specification, state transition tables and data classification/retention map.
+Exit: web/mobile can implement against agreed contracts; impossible or ambiguous transitions are identified before coding.
+
+7. BUILD IDENTITY, TENANCY, APPROVALS AND SEATS FIRST
+Coverage: PL-01, PL-02 access foundation, SA-01, SA-03, LW-03 membership.
+- Implement register/verify/resend/login/logout/recovery/session revocation and account statuses. Separate permanent identity issuance from approval.
+- Implement lawyer application/corrections/review/reason/history and minimum admin tools immediately. Super Admin development is not postponed until its billing milestone.
+- Implement explicit active practice context, membership checks and action-level policies, followed by assignment/share policies. Never accept a submitted tenant ID as proof of access.
+- Implement invitations and atomic seat reservation/activation/cancellation/reactivation/downgrade restrictions. Clients and staff cannot gain lawyer privilege through a role label change.
+- Implement plan validity checks and historical/pre-existing paid commitment access separately from permission to start restricted new work.
+- Add deletion request identity verification and retention-policy hooks; finish purge/cross-service cleanup during operational hardening.
+Acceptance: Practice A cannot read/write Practice B through any protected route; pending/rejected/suspended lawyers cannot bypass professional approval; parallel invitations never exceed seats; logout/revocation invalidate applicable sessions. Test clerks/accountants as distinct denied-access cases.
+
+8. BUILD PRIVATE FILES, SHARING, AUDIT AND NOTIFICATIONS
+Coverage: PL-02, PL-05 foundation, SA-05, CL-01.
+- Build validated upload/quarantine/accept/reject/private storage with owner/source metadata and clear local/upload states.
+- Implement authorised preview/download and explicit recipient-confirmed share/revoke. Define an auditable controlled download path; distinguish access authorisation, successful server delivery and what cannot be observed externally. Issuing a storage URL alone must not be misreported as completed download.
+- Avoid public permanent URLs and long-lived links that defeat revocation. Check source permission again when attaching a file to chat or external sharing.
+- Add append-only application audit records and restricted staff audit views; keep contents/secrets out of logging.
+- Build queued, duplicate-safe in-app/push/email events, approved templates and reminders. Dispatch side effects after committed business transitions and retry safely. Browser/notification failures never mutate business truth.
+Acceptance: expired/revoked/cross-user requests fail; unsupported/malicious uploads do not become readable; retries do not create duplicate files/alerts; logs contain required metadata without private contents.
+
+9. BUILD PRACTICE MANAGEMENT END TO END
+Coverage: LW-01, LW-02, LW-03 and corresponding CL-01 views.
+- Profile/private versus public information, consent, review of changed credentials and availability.
+- Case create/edit/filter/close, parties/assignments/history, private notes and case files.
+- Internal clients and confirmed linking to active Client IDs; explicit selected client-visible updates.
+- Hearings/meetings/tasks/deadlines/reminders and external official links; hearing source stays practice-entered.
+- Manual fee/receipt/invoice records, marked as manual and separate from provider-verified consultation/subscription transactions.
+- Dashboards based on authorised data only, including empty states and revoked assignments.
+Acceptance demo: owner invites approved junior, assigns a case/task, clerk uploads a permitted file, lawyer links a client and shares only one selected item, client sees that item but not private notes or unrelated fees. Removing assignment/share removes future access.
+
+10. BUILD THE SHARED DOCUMENT PIPELINE
+Coverage: PL-03, PL-04, SA-02, LW-04, LW-05, CL-03.
+Develop a complete representative document journey before bulk template entry:
+1. Admin maps reviewed format fields/validation/applicability and publishes an immutable version.
+2. Eligible user creates a draft with structured values and permitted rich text.
+3. Save revisions with optimistic revision checks; preserve preparation notes outside printable content.
+4. Server renders canonical paginated preview with pinned fonts/page dimensions/renderer configuration.
+5. User captures/selects own signature, reviews transparency and placement, then explicitly confirms against the selected document revision.
+6. Finalisation pipeline binds content/template/render settings/page count/signature state and resulting artifact integrity to a stable reviewed version.
+7. Order/plan entitlement permits the identical approved final output; repeats return the same entitled artifact.
+8. Changed content/template/signature choices return through review and pricing rules rather than altering an old paid artifact.
+Signature overlays should not unexpectedly reflow content; if any render change affects pages, re-preview/requote as applicable. Never overwrite a paid final artifact in place.
+Protect chargeable previews so raw final PDF/print sources cannot bypass payment. Permit readable review under the PRD without presenting preview protection as a new legal limitation; choose a practical preview strategy and test direct URLs/browser print routes.
+Add native/web dictation after the editor contract is stable, using editable transcript and manual fallback; do not promise identical recognizer support on every device.
+Add lawsuit/case-data reuse and lawyer-only deed field validation/review/client-confirmation. Load all templates from the signed inventory and obtain legal sample-output approval per format.
+Acceptance: Hindi/English layout, long inputs, multipage signatures, required/witness/unit validation, correct page count, repeat retrieval, template retirement, signed edit creating new unsigned draft, and preservation of private working notes.
+
+11. BUILD THE FINANCIAL CORE AND EXPORT ENTITLEMENTS
+Coverage: TX-02, SA-02 pricing, SA-03 paid plans, SA-04.
+- Define provider adapter interfaces using actual supplied ICICI specifications. Separate test adapters from production; a mock does not prove live support.
+- Implement orders and immutable quotes by category/version/pages/rate/tax/currency, payment attempts, authenticated webhook ingestion, status verification and receipts.
+- Persist deduplicated provider events before applying state changes; process retries/out-of-order callbacks and resolve ambiguity by verified provider state.
+- Use durable outbound intent records and idempotent workers. If a provider times out, do not blindly repeat a payout/refund; query/correlate before a safe retry or leave for reconciliation.
+- Implement traceable ledger postings with balanced accounting entries as an engineering recommendation. Correct with linked adjustments rather than editing financial history. Keep manual practice fees, SaaS revenue, consultation allocations and client export orders distinct.
+- Grant subscription/export entitlement only from verified approved outcomes. Refund changes rights according to approved policy; historical record access and existing paid commitments remain protected.
+- Add admin filters/reconciliation queues concurrently; exception handling is part of the feature, not later support work.
+Acceptance: forged success page, duplicate callback, pending payment, late event, wrong amount/currency/order, failed checkout retry and refunded entitlement. Directory and original-upload access remain free; all chargeable direct export/print/share paths enforce entitlement.
+
+12. BUILD BOOKING, COMPLETION, RELEASE AND PAYOUT
+Coverage: TX-01, TX-03, LW-06, CL-02, SA-04.
+- Directory returns only eligible consented profiles; implement filters and published-price snapshots.
+- Reserve slots atomically with configured expiry and minimum notice; preserve time zone/mode/terms. Expiry and callbacks must use concurrency-safe transitions.
+- Confirm only verified payment with still-valid reservation; late paid conflicts enter review/refund without double selling.
+- Provide booking details/manual venue or link, participant completion responses, cancellation/no-show/dispute/admin resolution.
+- Match approved completion rules before release eligibility. Dispute/refund state freezes release, independently of technical call state.
+- Implement approved provider hold/release/fee allocation, beneficiary onboarding, available earnings, withdrawal reservation and bank payout confirmation.
+- Reconcile pending/unknown outcomes against provider references; reserve funds until verified resolution; block overdraw and duplicate financial effects.
+Acceptance demo: two clients compete for one slot; valid and late payment cases; matching versus absent/disputed completion; authorised refund; held → available → reserved → paid out; failed/unknown payout without lost or double-spent balance. Compare ledger to provider evidence.
+Exit for live checkout: owner-approved complete provider and policy pathway. Otherwise keep affected live capability disabled while retaining completed scoped work/test evidence.
+
+13. BUILD PRIVATE/GROUP CHAT AND CONSULTATION CALLS
+Coverage: PL-06, PL-05 communications.
+- Add persistent private/support/firm-group conversations with Laravel-authorised membership and Node authenticated connections. Recheck at sensitive operations/reconnect; removing membership must stop future retrieval/delivery and invalidate applicable subscriptions/rooms.
+- Store messages with stable client message IDs/server timestamps and authorised private attachment references. Failed sends stay visibly unsent; replay is duplicate-safe.
+- Add unread/delivery/read indicators based on actual acknowledgements, not assumed attendance.
+- Enable one-to-one WebRTC only for eligible confirmed paid online booking participants. Use short-lived authorised signalling/relay access and participant limits.
+- Exercise accept/decline/end, camera/mic, network changes, reconnect, TURN fallback and background notification limitations on web/Android/iOS.
+- Store technical call metadata only. Do not record media or connect call-ended events to financial completion/release.
+Acceptance: a valid account outside the booking cannot join; removed group member cannot fetch new history/files; calls work over tested relay networks; reconnect cannot bypass suspension or changed eligibility.
+
+14. COMPLETE MOBILE CAPTURE AND OFFLINE SYNCHRONISATION
+Coverage: PL-07, PL-08, mobile PL-03/04/05.
+- Integrate tested scanner/crop/rotation/multipage order/PDF preview/native upload into both apps.
+- GPS mode accepts new capture only, requires current usable reported location, stamps coordinates/date/IST into pixels, retains accuracy/capture metadata, and labels device facts versus server receipt. Ordinary upload route handles denied location without false claims.
+- Persist local pending capture uploads clearly; apply approved local retention/encryption/cleanup as appropriate rather than silently retaining sensitive documents forever.
+- Lawyer app caches only explicitly authorised saved active draft content and needed supported form values. Use OS-protected keys/encrypted SQLite and expiry/logout cleanup.
+- Queue stable draft changes with base server revision, recover after restart and reconcile online. Revalidate account/approval/membership/assignment/plan before server read/write.
+- Conflict UI preserves both versions; eligible local content becomes a new draft by explicit choice. Revoked work cannot be uploaded merely to preserve a local edit.
+- Keep signatures, entitlement checks and final output online with fresh review. Never queue bank operations offline.
+Acceptance on physical Android/iOS: permission denial, poor location, app kill/restart, network interruption, key/cache cleanup, conflict resolution, expired/revoked session, no duplicated revisions, and no offline final export. Record actual device speech support, including offline limits.
+
+15. COMPLETE ADMIN OPERATIONS AND CROSS-SURFACE PARITY
+Coverage: SA-01–SA-05 plus all linked module workflows.
+- Finish dashboard summaries, queues/filters/reports, support assignments/history, policy/official-link settings, published catalogue/price/plan management, staff permission controls and document audit.
+- Verify suspension impact on paid bookings, subscription expiry and pre-existing commitments, template retirement/paid artifacts, account deletion/retention and chat/file access.
+- Configure promotional placements only after written approval; otherwise they remain disabled. No advanced ad engine or analytics expansion.
+- Maintain a matrix of each required workflow by web/Android/iOS role and mark tested evidence. Validate API and real-time paths, not only UI navigation.
+- Review account/contact data changes, email re-verification, receipt visibility and support access boundaries.
+Exit: Lawyer milestone demo covers all its required surfaces/shared dependencies; Client milestone demo does the same. Admin completion includes cross-module exception tools and reports.
+
+16. VERIFY CONTINUOUSLY, THEN HARDEN THE RELEASE
+Owner: QA with lead and all feature owners. Testing starts with the first foundation delivery.
+Test layers:
+- Focused unit tests: money calculations, approved fee/tax rounding, entitlement decisions, state transitions, role/seat eligibility and revision conflict decisions.
+- Laravel/MySQL integration tests: tenant/record policy, API validation, concurrent seats/slots, payment idempotency, withdrawal reservations and rollback behaviour.
+- Provider contract/sandbox tests: authentic signatures/status/refund/release/payout; missing/duplicate/delayed/conflicting events and timeouts.
+- Browser/mobile journey tests: core role journeys and permission denial across approved matrix; physical devices for speech/camera/location/SQLite/calls.
+- Document fixtures: Hindi/Latin fonts, multipage rendering, page pricing, signature positions and immutable artifact checks; legal sample approval separate from automated rendering tests.
+- Security scenarios: cross-tenant/cross-client IDs, guessed file URLs, wrong booking/socket room, revoked sessions/membership/shares, malicious uploads, sensitive logs, admin escalation and lost local access.
+- Failure/recovery: stopped workers, retried queue jobs, renderer failure, interrupted upload, provider outage, offline replay, application restart and restored backups.
+- Capacity: agree concurrency/file/template/page limits first; test representative database filters, rendering queue, message throughput and TURN capacity against those targets. Do not invent unsupported SLA/load promises.
+Run the complete PRD acceptance matrix on the release candidate. Preserve scenario/input/expected/actual/build/platform/severity/retest evidence. Fix release blockers and repeat the affected regression scope. No broad testing cycles after passing without new changes or unresolved risk.
+Exit: required workflows pass; financial balances/references reconcile; no open blocker/security isolation failure/data-loss defect; required restore and compatibility evidence exists. Document and assign any accepted non-blocking issue rather than silently ignoring it.
+
+17. PREPARE PRODUCTION, STORE SUBMISSIONS AND CONTROLLED ACTIVATION
+Owner: lead/DevOps/mobile with Platform Owner.
+- Provision agreed EC2/RDS/S3, TLS/domain/DNS, least-privilege credentials, encrypted backups, retention, queue workers/scheduler and realtime/TURN capacity. Restrict database exposure.
+- Separate prod sandbox/live configuration; verify provider callbacks, mail/push certificates/tokens, app IDs/signing and secret rotation/access ownership.
+- Monitor health, error rate, queue delay/failure, rendering failures, payment/reconciliation exceptions, backup status, storage and TURN cost/capacity without logging private payloads. Record practical alerts and responsible responders.
+- Rehearse deployment on staging using production-like configuration and schema; take/verify backups. Use compatible migrations and a documented rollback/forward-fix procedure. Avoid destructive schema rollback or restoring financial data blindly after live provider events.
+- Reconcile durable pending financial intents/webhooks and offline-compatible API versions through a rollback. Mobile binaries cannot be instantly recalled; backend compatibility/version policy must be explicit.
+- Prepare store listings/screenshots/review accounts/privacy disclosures/deletion URL and camera/mic/location/speech explanations through owner accounts. Test install/update/login/deletion on both app products/platforms.
+- Review approved payment route per product and platform at submission; keep unsupported/gated live features disabled with an honest UI. Never silently remove approved functionality to pass review.
+- Submit apps, address scoped review fixes and track publication independently from testable handover. Deploy authorised web panels and run production smoke checks with controlled approved transactions.
+Exit: agreed deployment deliverables complete, publication evidence tracked, operational owner/rollback path ready, and affected live features enabled only after their release prerequisites pass.
+
+18. RUN UAT, ACCEPTANCE AND HANDOVER
+Owner: client/product owner with QA and engineering.
+- Hand over the complete testable candidate, credentials, platform builds and test instructions; record UAT start/end in writing.
+- Run the additional 14 consecutive calendar days with consolidated feedback, severity triage, defect corrections and affected retests.
+- Where stores are pending, use permitted installable Android/iOS builds as the PRD allows; publication work continues and is not falsely marked completed.
+- Changes/new features use the agreed change-control process; defects against approved acceptance remain defects.
+- Obtain written acceptance and closure/retest of release blockers. Record any agreed UAT extension/retest dates.
+- Deliver source access, database/API docs, architecture/permission matrix, test/tenant isolation evidence, deployment/backup/restore runbooks, provider reconciliation/refund/payout operations, TURN/call/chat operations, compatibility results, cache/conflict/retention policy, audit evidence and cost inventory.
+- Transfer credentials through approved secure means and train Admin/support/finance operators on their permitted actions and exception handling.
+- Record live panel/app links, ownership, provider renewals, backup responsibilities and separate post-launch support terms. Do not invent a warranty period or response SLA.
+Exit: written acceptance and handover completion, with milestone-five payment governed by the signed terms. Further maintenance operates under the separate agreement.
+
+19. PROVISIONAL 58-WORKING-DAY DELIVERY MAP
+This is elapsed project working-day targeting with overlapping engineering work, not person-day estimates or guaranteed completion dates. Resource-load and revise after the initial proofs.
+D1–5: scope/decision/acceptance baseline, design flows, risk proofs, dependency requests and architecture.
+D6–12: repo/CI/staging/app shells, schema/API contracts, identity/tenancy/approval/seat foundation and minimal admin tools.
+D13–24: practice records, file/sharing/audit foundation, template/editor/canonical PDF/signature pipeline; web and mobile integration continuously.
+D25–36: reviewed template inventory, deed/lawsuit/client journeys, plan/export payments, bookings, ledger, refund/release/payout and exception tools.
+D37–46: complete chat/calls, mobile scanner/GPS/offline integration; continue admin/report/support and all role/surface coverage. Early prototypes from D1–5 reduce risk here.
+D47–52: finish required cross-platform workflows, Lawyer/Client milestone demonstrations when their complete criteria are met, provider/device/permission/concurrency regression and corrections.
+D53–58: complete Admin/cross-module verification, release hardening, documentation/training prep, production/deployment preparation and submissions as prerequisites permit. Reserve these days; unfinished core features must trigger replanning rather than erase verification.
+After complete testable handover: 14 consecutive calendar days UAT, issue correction/retests and written acceptance. Store/provider activation timelines remain external; submission/publication work and milestone-four completion must be tracked accurately.
+Milestone alignment: 20% kickoff; 25% Lawyer across web/Android/iOS with required shared workflows; 20% Client across web/Android/iOS; 25% Admin/integrations/deployment deliverables; 10% successful UAT/written acceptance. Development order may overlap, but milestone acceptance criteria and commercial sequence do not change automatically.
+
+20. CAPACITY AND DAILY EXECUTION MODEL
+Recommended capability coverage to validate the 58-day target:
+- Technical lead/backend owner for architecture, schema, tenancy, provider integration and engineering review.
+- Additional backend/integration capacity for document/jobs/financial workflows where the critical path requires it.
+- React web delivery capacity across the three panels.
+- React Native delivery capacity across two app products and both native platforms, with iOS device/build access.
+- QA capacity active from foundation onward, including concurrency/provider/device testing.
+- Design, DevOps/realtime and legal/product-owner input at the points required; these may be fractional/shared responsibilities where realistic.
+These are responsibilities, not a staffing or cost commitment. Estimate tasks with named owners and capacity, then resolve over-allocation. If the actual team is smaller, revise time/resources/scope through agreement; do not assume unlimited parallel work.
+Use short reviewed changes and small complete feature slices. Each slice includes API/policy/schema, applicable UI/mobile, failure handling, audit/notifications, relevant tests and docs. Review access control and financial/version invariants before merge.
+Daily: unblock dependencies and review integration failures. Weekly: demonstrate working journeys on staging/installable builds, update requirement coverage, effort forecast and external gates. Escalate missed inputs before they block an acceptance milestone. Record decisions and architecture updates with the code.
+
+21. DEFINITION OF DONE FOR EVERY FEATURE
+A feature is complete only when its requirement mapping, approved rules and applicable surfaces are satisfied; server validation/authorisation and direct/socket/file paths are protected; happy/error/pending/revoked/retry states work; concurrent/retried operations preserve invariants; appropriate tests pass; no private payloads leak through logs/notifications; audit events and operating guidance exist; it is deployed to staging and demonstrated with evidence. Mobile acceptance includes actual agreed Android/iOS coverage, not browser screenshots alone. Owner/provider-gated live actions remain disabled until approved prerequisites are evidenced.
+
+22. RELEASE GATES AND STOP CONDITIONS
+- Scope gate: governing PRD/inventory/acceptance ownership recorded.
+- Feasibility gate: risky provider/document/mobile/realtime paths validated or explicit affected-feature decision recorded.
+- Foundation gate: tenant/role/seat isolation proven before tenant business data expands.
+- Document gate: canonical pagination/version/signature/quote relationship proven before charging exports.
+- Finance gate: verified provider path, concurrency/idempotency/reconciliation and approved policies before live money movement.
+- Product gate: all required surface/role journeys and admin exceptions pass with evidence.
+- Operations gate: restoration, deployment rollback, monitoring, ownership and store/provider prerequisites ready.
+- Acceptance gate: complete candidate, UAT, blocker retests, written acceptance and handover.
+External failure does not justify claiming completion, operating a wallet substitute, introducing unapproved paid speech/store billing, bypassing entitlement, or reducing agreed security/access rules. Replan affected scope/release sequencing through written agreement.
+
+23. SOURCES AND POLICY CHECKS
+Project authority: supplied PRDv2.2 for Om_Epsilon-Signed-D.docx and its saved detailed/25-point references. Engineering recommendations above are distinguished from its contractual promises.
+Current primary guidance consulted on 7 December 2026 for planning, to recheck at implementation/submission:
+- Laravel events / dispatch after transaction commit: https://laravel.com/php/docs/events
+  Supports keeping queued side effects after committed state. Transactional outbound intent/reconciliation is the plan's additional engineering recommendation for critical provider operations.
+- Apple App Review Guidelines: https://developer.apple.com/app-store/review/guidelines/
+- Google Play Payments policy: https://support.google.com/googleplay/android-developer/answer/9858738?hl=en
+  Store purchase rules vary by product/surface and applicable exceptions/programs; this plan does not certify approval or infer a universally valid external checkout route. Exact ICICI APIs/capability are unverified until the owner supplies the merchant documentation and access.
+
+FIRST IMPLEMENTATION ACTIONS AFTER THIS PLAN
+1. Resolve governing PRD/inventory and create requirement/permission/decision matrices.
+2. Obtain ICICI/store/service/device inputs and run the bounded risk proofs.
+3. Finalise architecture/schema/API contracts and resource-loaded estimate.
+4. Bootstrap Laravel, web/mobile shells, CI and staging.
+5. Deliver the first complete slice: email activation → lawyer application → admin approval → practice membership/seat checks → protected dashboard on applicable surfaces.
+This plan does not itself authorise starting implementation beyond the user's requested planning task.
