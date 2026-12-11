@@ -3,6 +3,7 @@
 namespace HighEpsilon\Platform\Support;
 
 use HighEpsilon\Platform\Documents\PdfRenderer;
+use HighEpsilon\Platform\Push\FcmSender;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -69,7 +70,7 @@ final class Health
 
         $push = config('workspace.push_driver', 'none');
         $devices = DB::table('device_tokens')->whereNull('revoked_at')->count();
-        $checks[] = $push === 'fcm' && ! \HighEpsilon\Platform\Push\FcmSender::fromConfig()
+        $checks[] = $push === 'fcm' && ! FcmSender::fromConfig()
             ? self::item('Push notifications', 'fail', 'Firebase is selected but FIREBASE_CREDENTIALS is missing or unreadable, so nothing is sent.')
             : ($push === 'none'
             ? self::item('Push notifications', 'warn', "No push provider is configured; $devices phone(s) are registered but nothing is sent. Notices still appear in the app.")

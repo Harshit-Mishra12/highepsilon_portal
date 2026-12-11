@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ProxyController;
 use App\Http\Controllers\SessionController;
+use HighEpsilon\Platform\Push\WebConfig;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -26,7 +27,7 @@ Route::post('/logout', [SessionController::class, 'logout']);
 
 // Browser notifications: the service worker must be served from the site root.
 Route::get('/firebase-messaging-sw.js', function () {
-    $firebase = \HighEpsilon\Platform\Push\WebConfig::get();
+    $firebase = WebConfig::get();
     abort_unless($firebase, 404);
     $cdn = 'https://www.gstatic.com/firebasejs/10.14.1';
 
