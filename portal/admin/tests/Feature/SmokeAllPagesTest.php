@@ -14,7 +14,7 @@ class SmokeAllPagesTest extends TestCase
 {
     use FoundationFixtures, RefreshDatabase;
 
-    private const PAGES = ['account', 'account-deletion', 'availability', 'bookings', 'dashboard', 'earnings', 'files', 'lawyers', 'messages', 'notifications', 'practices', 'profile', 'security', 'shared-with-me', 'signatures', 'support'];
+    private const PAGES = ['account', 'account-deletion', 'availability', 'bookings', 'dashboard', 'earnings', 'files', 'lawyers', 'messages', 'notifications', 'my-documents', 'my-documents/create', 'practices', 'profile', 'security', 'shared-with-me', 'signatures', 'support'];
 
     public function test_every_page_renders_for_each_role(): void
     {

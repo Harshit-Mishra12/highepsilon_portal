@@ -15,6 +15,7 @@ use HighEpsilon\Platform\Http\Controllers\AccountSettingsController as Settings;
 use HighEpsilon\Platform\Http\Controllers\BookingController as Bookings;
 use HighEpsilon\Platform\Http\Controllers\BrowserAccountController as Browser;
 use HighEpsilon\Platform\Http\Controllers\ChatController as Chat;
+use HighEpsilon\Platform\Http\Controllers\ClientDraftController as ClientDrafts;
 use HighEpsilon\Platform\Http\Controllers\CredentialController as Credentials;
 use HighEpsilon\Platform\Http\Controllers\DeviceController as Devices;
 use HighEpsilon\Platform\Http\Controllers\DictationController;
@@ -120,6 +121,15 @@ Route::middleware([ApiAccount::class, PageResponse::class])->group(function () {
             Route::post('/support', [Support::class, 'store'])->middleware('throttle:5,1');
             Route::get('/support/{id}', [Support::class, 'show'])->whereNumber('id');
             Route::post('/support/{id}', [Support::class, 'reply'])->whereNumber('id')->middleware('throttle:10,1');
+            // CL-03: a Client's own applications.
+            Route::get('/my-documents', [ClientDrafts::class, 'index']);
+            Route::get('/my-documents/create', [ClientDrafts::class, 'create']);
+            Route::post('/my-documents', [ClientDrafts::class, 'store'])->middleware('throttle:20,1');
+            Route::get('/my-documents/{id}', [ClientDrafts::class, 'show'])->whereNumber('id')->middleware('throttle:60,1');
+            Route::post('/my-documents/{id}', [ClientDrafts::class, 'save'])->whereNumber('id')->middleware('throttle:60,1');
+            Route::get('/my-documents/{id}/revisions/{revision}/preview', [ClientDrafts::class, 'preview'])->whereNumber(['id', 'revision'])->middleware('throttle:30,1');
+            Route::post('/my-documents/{id}/revisions/{revision}/finalise', [ClientDrafts::class, 'finalise'])->whereNumber(['id', 'revision'])->middleware('throttle:20,1');
+            Route::get('/my-documents/{id}/outputs/{output}', [ClientDrafts::class, 'download'])->whereNumber(['id', 'output']);
             Route::get('/signatures', [Drafts::class, 'signatures']);
             Route::post('/signatures', [Drafts::class, 'addSignature'])->middleware('throttle:10,1');
             Route::get('/signatures/{id}/image', [Drafts::class, 'signatureImage'])->whereNumber('id');

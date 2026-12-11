@@ -56,7 +56,7 @@ Updated 9 December 2026. Status vocabulary: `Not started`, `In progress`, `Built
 | --- | --- | --- |
 | CL-01 Dashboard, profile, shared records, support | Built | Audit (CLI-01) |
 | CL-02 Directory, contact, booking | Built (simulated payment) | Real payment, calls |
-| CL-03 Applications and private drafts | Built | Audit |
+| CL-03 Applications and private drafts | Partly built (web) | Client web drafting built 11 Dec 2026. Missing: attachment upload on the draft, share with lawyer, client signature placement, mobile screens |
 
 ## 5. Verification snapshot
 
@@ -72,6 +72,8 @@ Updated 9 December 2026. Status vocabulary: `Not started`, `In progress`, `Built
 | Backup then restore-check (local) | 63 tables, 32 files verified in 10.4 s | 9 Dec 2026 |
 
 ## 6. Change log (newest first)
+
+- 11 Dec 2026 (client applications): clients now have **My documents** on the web: pick a published client format (filter by state, department, type) or write a blank application, save, preview, see pages/rate/tax/total, pay (simulator) and download. New `/api/v1/my-documents` endpoints. Earlier "Built" status for CL-03 was wrong: only lawyers could draft before this.
 
 - 11 Dec 2026: deployment setup added (Docker images, Coolify compose stack, CI deploy check); Website lock file fixed to the renamed `highepsilon/platform` package; Laravel patched for six advisories. Not yet deployed.
 

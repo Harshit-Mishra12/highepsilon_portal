@@ -37,7 +37,7 @@
             $items[] = ['/dashboard', 'Dashboard', 'grid', null];
             if (in_array($user->account_type, ['lawyer', 'staff'])) $items[] = ['/practices', 'Practices', 'briefcase', null];
             if ($user->account_type === 'lawyer') $items[] = ['/profile', 'Profile', 'id', null];
-            if ($user->account_type === 'client') $items[] = ['/shared-with-me', 'Shared with me', 'inbox', null];
+            if ($user->account_type === 'client') array_push($items, ['/my-documents', 'My documents', 'file', null], ['/shared-with-me', 'Shared with me', 'inbox', null]);
             if (\HighEpsilon\Platform\Api\Chrome::payments() !== 'none' && in_array($user->account_type, ['lawyer', 'client'])) $items[] = ['/bookings', $user->account_type === 'lawyer' ? 'Consultations' : 'My bookings', 'briefcase', null];
             if (\HighEpsilon\Platform\Api\Chrome::payments() !== 'none' && $user->account_type === 'lawyer') $items[] = ['/earnings', 'Earnings', 'card', null];
             $items[] = ['/files', 'Files', 'file', null];

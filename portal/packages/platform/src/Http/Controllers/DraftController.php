@@ -56,7 +56,7 @@ class DraftController extends Controller
         return $record;
     }
 
-    private static function template(?int $revisionId): ?object
+    public static function template(?int $revisionId): ?object
     {
         if (! $revisionId) {
             return null;
