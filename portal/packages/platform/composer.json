@@ -1,6 +1,6 @@
 {
-    "name": "om-epsilon/platform",
-    "description": "Shared domain foundation for the separate Om Epsilon Laravel applications.",
+    "name": "highepsilon/platform",
+    "description": "Shared domain foundation for the separate HighEpsilon Laravel applications.",
     "type": "library",
     "version": "0.3.0",
     "license": "proprietary",
@@ -12,13 +12,13 @@
     },
     "autoload": {
         "psr-4": {
-            "OmEpsilon\\Platform\\": "src/"
+            "HighEpsilon\\Platform\\": "src/"
         }
     },
     "extra": {
         "laravel": {
             "providers": [
-                "OmEpsilon\\Platform\\PlatformServiceProvider"
+                "HighEpsilon\\Platform\\PlatformServiceProvider"
             ]
         }
     }

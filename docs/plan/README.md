@@ -1,4 +1,4 @@
-# Om Epsilon — Delivery Plan
+# HighEpsilon — Delivery Plan
 
 Created 9 December 2026, restructured the same day into one folder per product side. This is the engineering plan for finishing the project. It is **not** evidence of completed work, client acceptance or payment. Where it states what exists, the basis is the code and `docs/development/STATUS.md`; re-verify before relying on it.
 

@@ -1,0 +1,2725 @@
+[
+    {
+        "title": "Application under the Right to Information Act, 2005 (Section 6(1))",
+        "category": "application",
+        "department": "Any public authority",
+        "application_type": "Right to Information request",
+        "state": "Uttar Pradesh",
+        "audience": "both",
+        "body": "<p>To,<\/p><p>The Public Information Officer,<\/p><p>{{authority_name}}<\/p><p>{{authority_address}}<\/p><p><strong>Subject: Request for information under Section 6(1) of the Right to Information Act, 2005<\/strong><\/p><p>Sir \/ Madam,<\/p><p>I, {{applicant_name}}, a citizen of India, request you to provide the following information relating to {{authority_name}}{{period_note}}:<\/p><p>{{information_sought}}<\/p><p>I state that the information sought does not fall within the exemptions contained in Section 8 of the Act and, to the best of my knowledge, relates to your public authority. If it relates in part to another public authority, please transfer this application to the concerned Public Information Officer under Section 6(3) of the Act and inform me.<\/p><p>The application fee of the amount prescribed by the applicable Rules has been paid by {{fee_mode}} (reference: {{fee_reference}}). I am {{bpl_status}}.<\/p><p>Please provide the information within thirty days as required by Section 7(1) of the Act, by post at the address below. I shall pay any additional fee for the supply of information on receiving your intimation under Section 7(3).<\/p><p>Yours faithfully,<\/p><p>{{applicant_name}}<\/p><p>{{applicant_address}}<\/p><p>Mobile: {{applicant_mobile}}<\/p><p>Place: {{place}} · Date: {{date}}<\/p>",
+        "fields": [
+            {
+                "key": "authority_name",
+                "type": "text",
+                "label": "Public authority (department \/ office)",
+                "required": true
+            },
+            {
+                "key": "authority_address",
+                "type": "textarea",
+                "label": "Office address",
+                "required": true
+            },
+            {
+                "key": "applicant_name",
+                "type": "text",
+                "label": "Applicant name",
+                "required": true
+            },
+            {
+                "key": "applicant_address",
+                "type": "textarea",
+                "label": "Applicant address",
+                "required": true
+            },
+            {
+                "key": "applicant_mobile",
+                "type": "text",
+                "label": "Mobile number"
+            },
+            {
+                "key": "period_note",
+                "type": "text",
+                "label": "Period concerned (e.g. \" for the period April 2023 to March 2024\"), optional"
+            },
+            {
+                "key": "information_sought",
+                "type": "textarea",
+                "label": "Information sought (numbered points)",
+                "required": true
+            },
+            {
+                "key": "fee_mode",
+                "type": "select",
+                "label": "Application fee paid by",
+                "required": true,
+                "options": [
+                    "Indian Postal Order",
+                    "Demand draft",
+                    "Cash against receipt",
+                    "Online payment (RTI portal)"
+                ]
+            },
+            {
+                "key": "fee_reference",
+                "type": "text",
+                "label": "Fee reference \/ receipt number",
+                "required": true
+            },
+            {
+                "key": "bpl_status",
+                "type": "select",
+                "label": "Poverty-line status",
+                "required": true,
+                "options": [
+                    "not below the poverty line",
+                    "below the poverty line (certificate enclosed; fee exempt)"
+                ]
+            },
+            {
+                "key": "place",
+                "type": "text",
+                "label": "Place",
+                "required": true
+            },
+            {
+                "key": "date",
+                "type": "date",
+                "label": "Date",
+                "required": true
+            }
+        ],
+        "attachments": [
+            "Proof of fee payment",
+            "Copy of BPL certificate (only if claiming exemption)"
+        ],
+        "usage_guidance": "Used by any citizen to seek records from a public authority. Keep the request specific and numbered; do not ask for opinions or \"why\" questions. Drafted on the standard statutory\/prescribed pattern for Uttar Pradesh practice. It must be checked by an enrolled advocate against the current law, rules and local court practice before it is published.",
+        "sample_values": {
+            "authority_name": "As per record",
+            "authority_address": "As per record",
+            "applicant_name": "Ramesh Chandra Verma",
+            "applicant_address": "14\/2, Rana Pratap Marg, Hazratganj, Lucknow, Uttar Pradesh - 226001",
+            "applicant_mobile": "9839012345",
+            "period_note": "As per record",
+            "information_sought": "As per record",
+            "fee_mode": "Indian Postal Order",
+            "fee_reference": "As per record",
+            "bpl_status": "not below the poverty line",
+            "place": "Lucknow",
+            "date": "2026-12-01"
+        }
+    },
+    {
+        "title": "Application for certified copy of an order or judgment",
+        "category": "application",
+        "department": "Copying Section, District Court",
+        "application_type": "Certified copy",
+        "state": "Uttar Pradesh",
+        "audience": "both",
+        "body": "<p>To,<\/p><p>The In-charge, Copying Section \/ Record Room,<\/p><p>{{court}}<\/p><p><strong>Subject: Application for certified copy of {{document_sought}} in {{case_number}}<\/strong><\/p><p>Sir,<\/p><p>The applicant, {{applicant_name}}, is {{applicant_capacity}} in the case noted below and requests a certified copy of the document described.<\/p><ul><li>Case number and year: {{case_number}}<\/li><li>Title of case: {{case_title}}<\/li><li>Document sought: {{document_sought}}<\/li><li>Date of order \/ judgment: {{order_date}}<\/li><li>Number of copies: {{copies}}<\/li><li>Type of copy: {{urgency}}<\/li><\/ul><p>The copying fee will be paid as per the applicable rules on assessment of the number of folios. The copy is required for {{purpose}}.<\/p><p>Applicant: {{applicant_name}} · Mobile: {{applicant_mobile}}<\/p><p>Place: {{place}} · Date: {{date}}<\/p>",
+        "fields": [
+            {
+                "key": "court",
+                "type": "text",
+                "label": "Court \/ establishment",
+                "required": true
+            },
+            {
+                "key": "case_number",
+                "type": "text",
+                "label": "Case number and year",
+                "required": true
+            },
+            {
+                "key": "case_title",
+                "type": "text",
+                "label": "Case title (parties)",
+                "required": true
+            },
+            {
+                "key": "document_sought",
+                "type": "text",
+                "label": "Document sought (order, judgment, deposition, etc.)",
+                "required": true
+            },
+            {
+                "key": "order_date",
+                "type": "date",
+                "label": "Date of order \/ judgment",
+                "required": true
+            },
+            {
+                "key": "applicant_name",
+                "type": "text",
+                "label": "Applicant name",
+                "required": true
+            },
+            {
+                "key": "applicant_capacity",
+                "type": "select",
+                "label": "Applicant is",
+                "required": true,
+                "options": [
+                    "a party",
+                    "the advocate of a party",
+                    "an authorised representative"
+                ]
+            },
+            {
+                "key": "applicant_mobile",
+                "type": "text",
+                "label": "Mobile number"
+            },
+            {
+                "key": "copies",
+                "type": "number",
+                "label": "Number of copies",
+                "required": true
+            },
+            {
+                "key": "urgency",
+                "type": "select",
+                "label": "Type of copy",
+                "required": true,
+                "options": [
+                    "Ordinary",
+                    "Urgent"
+                ]
+            },
+            {
+                "key": "purpose",
+                "type": "text",
+                "label": "Purpose (e.g. filing an appeal, bank or registry requirement)",
+                "required": true
+            },
+            {
+                "key": "place",
+                "type": "text",
+                "label": "Place",
+                "required": true
+            },
+            {
+                "key": "date",
+                "type": "date",
+                "label": "Date",
+                "required": true
+            }
+        ],
+        "attachments": [
+            "Court fee \/ copying-fee stamps as assessed",
+            "Identity proof or vakalatnama of the applicant"
+        ],
+        "usage_guidance": "Applied for at the Copying Section of the court that passed the order. Urgent copies carry a higher fee under the High Court rules. Drafted on the standard statutory\/prescribed pattern for Uttar Pradesh practice. It must be checked by an enrolled advocate against the current law, rules and local court practice before it is published.",
+        "sample_values": {
+            "court": "Court of the Civil Judge (Senior Division), Lucknow",
+            "case_number": "As per record",
+            "case_title": "As per record",
+            "document_sought": "As per record",
+            "order_date": "2026-11-20",
+            "applicant_name": "Ramesh Chandra Verma",
+            "applicant_capacity": "a party",
+            "applicant_mobile": "9839012345",
+            "copies": "10000",
+            "urgency": "Ordinary",
+            "purpose": "As per record",
+            "place": "Lucknow",
+            "date": "2026-12-01"
+        }
+    },
+    {
+        "title": "Application for mutation of land records (Dakhil-Kharij) before the Tehsildar",
+        "category": "application",
+        "department": "Revenue Department (Tehsil)",
+        "application_type": "Mutation of revenue records",
+        "state": "Uttar Pradesh",
+        "audience": "both",
+        "body": "<p>सेवा में \/ To,<\/p><p>The Tehsildar \/ Assistant Collector (First Class),<\/p><p>Tehsil {{tehsil}}, District {{district_name}}<\/p><p><strong>विषय \/ Subject: Application for mutation (dakhil-kharij) of the name of the applicant in the revenue records under the Uttar Pradesh Revenue Code, 2006<\/strong><\/p><p>महोदय \/ Sir,<\/p><p>The applicant, {{applicant_name}}, son\/daughter\/wife of {{applicant_parentage}}, resident of {{applicant_address}}, respectfully states as follows:<\/p><ol><li>The applicant has become the owner \/ bhumidhar of the land described below by way of {{mutation_ground}}, documented as {{document_reference}} dated {{document_date}}.<\/li><li>Land details: Village {{village_locality}}, Tehsil {{tehsil}}, District {{district_name}}; Khata No. {{khata_number}}, Gata \/ Khasra No. {{gata_number}}, area {{area}} {{area_unit}}.<\/li><li>The name of the previous recorded tenure holder, {{previous_holder}}, is still entered in the revenue records.<\/li><li>There is no dispute pending before any court or authority in respect of this land to the best of the applicant's knowledge, except as follows: {{dispute_note}}.<\/li><\/ol><p><strong>Prayer:<\/strong> It is prayed that notice be issued to the concerned persons and, after due enquiry, the name of the applicant be recorded in the khatauni in place of {{previous_holder}}.<\/p><p>Applicant: {{applicant_name}} · Mobile: {{applicant_mobile}}<\/p><p>Place: {{place}} · Date: {{date}}<\/p>",
+        "fields": [
+            {
+                "key": "tehsil",
+                "type": "text",
+                "label": "Tehsil",
+                "required": true
+            },
+            {
+                "key": "district_name",
+                "type": "text",
+                "label": "District",
+                "required": true
+            },
+            {
+                "key": "applicant_name",
+                "type": "text",
+                "label": "Applicant name",
+                "required": true
+            },
+            {
+                "key": "applicant_parentage",
+                "type": "text",
+                "label": "Father \/ husband name",
+                "required": true
+            },
+            {
+                "key": "applicant_address",
+                "type": "textarea",
+                "label": "Applicant address",
+                "required": true
+            },
+            {
+                "key": "applicant_mobile",
+                "type": "text",
+                "label": "Mobile number"
+            },
+            {
+                "key": "mutation_ground",
+                "type": "select",
+                "label": "Ground of mutation",
+                "required": true,
+                "options": [
+                    "a registered sale deed",
+                    "inheritance (succession)",
+                    "a registered gift deed",
+                    "a registered will",
+                    "a registered partition deed"
+                ]
+            },
+            {
+                "key": "document_reference",
+                "type": "text",
+                "label": "Document reference (deed \/ death certificate \/ will no.)",
+                "required": true
+            },
+            {
+                "key": "document_date",
+                "type": "date",
+                "label": "Date of document",
+                "required": true
+            },
+            {
+                "key": "village_locality",
+                "type": "text",
+                "label": "Village",
+                "required": true
+            },
+            {
+                "key": "khata_number",
+                "type": "text",
+                "label": "Khata number",
+                "required": true
+            },
+            {
+                "key": "gata_number",
+                "type": "text",
+                "label": "Gata \/ Khasra number",
+                "required": true
+            },
+            {
+                "key": "area",
+                "type": "number",
+                "label": "Area",
+                "required": true
+            },
+            {
+                "key": "area_unit",
+                "type": "select",
+                "label": "Unit",
+                "required": true,
+                "options": [
+                    "hectare",
+                    "sq. metre",
+                    "biswa",
+                    "acre"
+                ]
+            },
+            {
+                "key": "previous_holder",
+                "type": "text",
+                "label": "Name of present recorded holder",
+                "required": true
+            },
+            {
+                "key": "dispute_note",
+                "type": "text",
+                "label": "Pending disputes (write \"none\" if none)",
+                "required": true
+            },
+            {
+                "key": "place",
+                "type": "text",
+                "label": "Place",
+                "required": true
+            },
+            {
+                "key": "date",
+                "type": "date",
+                "label": "Date",
+                "required": true
+            }
+        ],
+        "attachments": [
+            "Certified copy of the registered deed \/ succession documents",
+            "Latest khatauni extract",
+            "Death certificate (for inheritance)",
+            "Identity proof and address proof",
+            "Affidavit of the applicant"
+        ],
+        "usage_guidance": "Mutation does not decide title. Under the UP Revenue Code 2006 the Tehsildar issues notice and decides after hearing objections. Drafted on the standard statutory\/prescribed pattern for Uttar Pradesh practice. It must be checked by an enrolled advocate against the current law, rules and local court practice before it is published.",
+        "sample_values": {
+            "tehsil": "Lucknow Sadar",
+            "district_name": "Lucknow",
+            "applicant_name": "Ramesh Chandra Verma",
+            "applicant_parentage": "Late Shri Gopal Prasad Verma",
+            "applicant_address": "14\/2, Rana Pratap Marg, Hazratganj, Lucknow, Uttar Pradesh - 226001",
+            "applicant_mobile": "9839012345",
+            "mutation_ground": "a registered sale deed",
+            "document_reference": "As per record",
+            "document_date": "2026-11-20",
+            "village_locality": "Vibhuti Khand, Gomti Nagar",
+            "khata_number": "As per record",
+            "gata_number": "As per record",
+            "area": "167.40",
+            "area_unit": "sq. metre",
+            "previous_holder": "As per record",
+            "dispute_note": "As per record",
+            "place": "Lucknow",
+            "date": "2026-12-01"
+        }
+    },
+    {
+        "title": "Written complaint to the Station House Officer for registration of an FIR (Section 173 BNSS)",
+        "category": "application",
+        "department": "Police",
+        "application_type": "FIR complaint",
+        "state": "Uttar Pradesh",
+        "audience": "both",
+        "body": "<p>To,<\/p><p>The Station House Officer,<\/p><p>Police Station {{police_station}}, District {{district_name}}<\/p><p><strong>Subject: Information of a cognizable offence for registration of a First Information Report under Section 173 of the Bharatiya Nagarik Suraksha Sanhita, 2023<\/strong><\/p><p>Sir,<\/p><p>I, {{applicant_name}}, son\/daughter\/wife of {{applicant_parentage}}, resident of {{applicant_address}}, give the following information:<\/p><p><strong>1. Date, time and place of occurrence:<\/strong> {{occurrence_details}}<\/p><p><strong>2. Person(s) against whom the complaint is made:<\/strong> {{accused_details}}<\/p><p><strong>3. Facts of the incident:<\/strong><\/p><p>{{facts}}<\/p><p><strong>4. Loss \/ injury suffered:<\/strong> {{loss_details}}<\/p><p><strong>5. Witnesses, if any:<\/strong> {{witness_details}}<\/p><p>The above facts disclose the commission of a cognizable offence. I request that a First Information Report be registered, a free copy supplied to me as required by law, and the investigation commenced. If no action is taken, I shall be compelled to approach the Superintendent of Police under Section 173(4) and the Magistrate under Section 175(3) of the Sanhita.<\/p><p>Complainant: {{applicant_name}} · Mobile: {{applicant_mobile}}<\/p><p>Place: {{place}} · Date: {{date}}<\/p>",
+        "fields": [
+            {
+                "key": "police_station",
+                "type": "text",
+                "label": "Police station",
+                "required": true
+            },
+            {
+                "key": "district_name",
+                "type": "text",
+                "label": "District",
+                "required": true
+            },
+            {
+                "key": "applicant_name",
+                "type": "text",
+                "label": "Complainant name",
+                "required": true
+            },
+            {
+                "key": "applicant_parentage",
+                "type": "text",
+                "label": "Father \/ husband name",
+                "required": true
+            },
+            {
+                "key": "applicant_address",
+                "type": "textarea",
+                "label": "Complainant address",
+                "required": true
+            },
+            {
+                "key": "applicant_mobile",
+                "type": "text",
+                "label": "Mobile number",
+                "required": true
+            },
+            {
+                "key": "occurrence_details",
+                "type": "textarea",
+                "label": "Date, time and place of the incident",
+                "required": true
+            },
+            {
+                "key": "accused_details",
+                "type": "textarea",
+                "label": "Name and address of the person(s) complained against (or \"unknown\")",
+                "required": true
+            },
+            {
+                "key": "facts",
+                "type": "textarea",
+                "label": "Facts of the incident, in order",
+                "required": true
+            },
+            {
+                "key": "loss_details",
+                "type": "textarea",
+                "label": "Loss, injury or property involved"
+            },
+            {
+                "key": "witness_details",
+                "type": "textarea",
+                "label": "Witnesses (name and address)"
+            },
+            {
+                "key": "place",
+                "type": "text",
+                "label": "Place",
+                "required": true
+            },
+            {
+                "key": "date",
+                "type": "date",
+                "label": "Date",
+                "required": true
+            }
+        ],
+        "attachments": [
+            "Medical report \/ injury certificate (if any)",
+            "Copies of documents, messages or receipts relied on",
+            "Identity proof"
+        ],
+        "usage_guidance": "For offences committed on or after 1 July 2024. For earlier incidents the corresponding Code of Criminal Procedure provision applies. Drafted on the standard statutory\/prescribed pattern for Uttar Pradesh practice. It must be checked by an enrolled advocate against the current law, rules and local court practice before it is published.",
+        "sample_values": {
+            "police_station": "As per record",
+            "district_name": "Lucknow",
+            "applicant_name": "Ramesh Chandra Verma",
+            "applicant_parentage": "Late Shri Gopal Prasad Verma",
+            "applicant_address": "14\/2, Rana Pratap Marg, Hazratganj, Lucknow, Uttar Pradesh - 226001",
+            "applicant_mobile": "9839012345",
+            "occurrence_details": "As per record",
+            "accused_details": "As per record",
+            "facts": "The Plaintiff supplied building material worth the amount claimed between 4 January 2025 and 28 February 2025 against invoices raised from time to time. The Defendant acknowledged the liability by e-mail dated 19 April 2025 but made no payment despite repeated requests.",
+            "loss_details": "As per record",
+            "witness_details": "As per record",
+            "place": "Lucknow",
+            "date": "2026-12-01"
+        }
+    },
+    {
+        "title": "Legal notice for recovery of money",
+        "category": "lawsuit",
+        "court": "Pre-litigation notice",
+        "application_type": "Notice before suit",
+        "state": "Uttar Pradesh",
+        "audience": "lawyer",
+        "body": "<h2>LEGAL NOTICE<\/h2><p>Notice reference: {{notice_ref}} · Date: {{date}}<\/p><p>Sent by Registered Post A.D. \/ Speed Post and e-mail<\/p><p>To,<\/p><p><strong>{{recipient_name}}<\/strong><\/p><p>{{recipient_address}}<\/p><p><strong>Subject: Notice demanding payment of Rs. {{amount}}\/- with interest<\/strong><\/p><p>Sir \/ Madam,<\/p><p>Under the instructions and on behalf of my client, <strong>{{client_name}}<\/strong>, residing at {{client_address}}, I serve upon you the following notice:<\/p><ol><li>That my client and you had {{transaction_summary}}<\/li><li>That despite performance by my client, a sum of Rs. {{amount}}\/- remains due and payable by you since {{due_date}}, as reflected in {{document_reference}}.<\/li><li>That my client has repeatedly requested you, orally and in writing, to clear the dues, but you have failed and neglected to do so without any lawful excuse.<\/li><li>That my client is also entitled to interest on the outstanding amount at {{interest_rate}}% per annum from {{due_date}} until realisation.<\/li><\/ol><p>You are therefore called upon to pay the said sum of Rs. {{amount}}\/- together with interest and Rs. {{costs}}\/- towards the cost of this notice within {{notice_days}} days of receipt of this notice, failing which my client shall be constrained to initiate appropriate civil and\/or criminal proceedings against you at your risk as to costs and consequences.<\/p><p>A copy of this notice has been retained in my office for record.<\/p><p>{{advocate_name}}, Advocate (Enrolment No. {{advocate_enrolment}})<\/p><p>{{advocate_address}}<\/p><p>Place: {{place}}<\/p>",
+        "fields": [
+            {
+                "key": "notice_ref",
+                "type": "text",
+                "label": "Notice reference number",
+                "required": true
+            },
+            {
+                "key": "recipient_name",
+                "type": "text",
+                "label": "Name of the person receiving the notice",
+                "required": true
+            },
+            {
+                "key": "recipient_address",
+                "type": "textarea",
+                "label": "Address of the recipient",
+                "required": true
+            },
+            {
+                "key": "client_name",
+                "type": "text",
+                "label": "Client name",
+                "required": true
+            },
+            {
+                "key": "client_address",
+                "type": "textarea",
+                "label": "Client address",
+                "required": true
+            },
+            {
+                "key": "transaction_summary",
+                "type": "textarea",
+                "label": "Transaction in one paragraph (what was supplied \/ lent, when, and on what terms)",
+                "required": true
+            },
+            {
+                "key": "amount",
+                "type": "number",
+                "label": "Amount due (Rs.)",
+                "required": true
+            },
+            {
+                "key": "due_date",
+                "type": "date",
+                "label": "Due since",
+                "required": true
+            },
+            {
+                "key": "document_reference",
+                "type": "text",
+                "label": "Invoice \/ acknowledgment \/ agreement reference",
+                "required": true
+            },
+            {
+                "key": "interest_rate",
+                "type": "number",
+                "label": "Interest rate (% per annum)",
+                "required": true
+            },
+            {
+                "key": "costs",
+                "type": "number",
+                "label": "Cost of notice (Rs.)",
+                "required": true
+            },
+            {
+                "key": "notice_days",
+                "type": "select",
+                "label": "Time allowed (days)",
+                "required": true,
+                "options": [
+                    "15",
+                    "30"
+                ]
+            },
+            {
+                "key": "advocate_name",
+                "type": "text",
+                "label": "Advocate name",
+                "required": true
+            },
+            {
+                "key": "advocate_enrolment",
+                "type": "text",
+                "label": "Enrolment number",
+                "required": true
+            },
+            {
+                "key": "advocate_address",
+                "type": "textarea",
+                "label": "Advocate address",
+                "required": true
+            },
+            {
+                "key": "place",
+                "type": "text",
+                "label": "Place",
+                "required": true
+            },
+            {
+                "key": "date",
+                "type": "date",
+                "label": "Date",
+                "required": true
+            }
+        ],
+        "attachments": [
+            "Copies of invoices, agreement or acknowledgment",
+            "Proof of earlier demands",
+            "Postal receipts and tracking after dispatch"
+        ],
+        "usage_guidance": "Send by registered post\/speed post. Keep proof of dispatch; it is needed if a suit or complaint follows. Drafted on the standard statutory\/prescribed pattern for Uttar Pradesh practice. It must be checked by an enrolled advocate against the current law, rules and local court practice before it is published.",
+        "sample_values": {
+            "notice_ref": "As per record",
+            "recipient_name": "As per record",
+            "recipient_address": "As per record",
+            "client_name": "Mohd. Irfan Ansari",
+            "client_address": "As per record",
+            "transaction_summary": "As per record",
+            "amount": "640000",
+            "due_date": "2026-11-20",
+            "document_reference": "As per record",
+            "interest_rate": "12",
+            "costs": "10000",
+            "notice_days": "15",
+            "advocate_name": "Anita Verma",
+            "advocate_enrolment": "UP\/3319\/2014",
+            "advocate_address": "Chamber No. 18, Lucknow Bench Bar Association, Lucknow",
+            "place": "Lucknow",
+            "date": "2026-12-01"
+        }
+    },
+    {
+        "title": "Plaint for recovery of money (Order VII CPC)",
+        "category": "lawsuit",
+        "court": "Civil Court (District)",
+        "application_type": "Civil suit for recovery",
+        "state": "Uttar Pradesh",
+        "audience": "lawyer",
+        "body": "<h2>IN THE COURT OF {{court}}<\/h2><p>Original Suit No. ________ of {{suit_year}}<\/p><p><strong>{{plaintiff_name}}<\/strong>, {{plaintiff_address}} ... <strong>Plaintiff<\/strong><\/p><p>Versus<\/p><p><strong>{{defendant_name}}<\/strong>, {{defendant_address}} ... <strong>Defendant<\/strong><\/p><h3>SUIT FOR RECOVERY OF Rs. {{amount}}\/- WITH PENDENTE LITE AND FUTURE INTEREST<\/h3><p>The Plaintiff respectfully submits as under:<\/p><ol><li>That the Plaintiff is {{plaintiff_description}} and the Defendant is {{defendant_description}}.<\/li><li>That {{facts}}<\/li><li>That a sum of Rs. {{amount}}\/- is due from the Defendant to the Plaintiff, being the principal amount, as per the particulars of account filed with this plaint.<\/li><li>That the Plaintiff served a legal notice dated {{notice_date}} on the Defendant, which {{notice_outcome}}.<\/li><li>That the cause of action arose on {{cause_date}} when the amount became due and, thereafter, on {{notice_date}} when the notice was sent and the Defendant failed to pay. The cause of action is continuing.<\/li><li>That the Defendant resides \/ carries on business within the territorial jurisdiction of this Hon'ble Court and the cause of action arose within its jurisdiction; this Court has pecuniary and territorial jurisdiction to try the suit.<\/li><li>That the suit is within limitation. The value of the suit for the purposes of jurisdiction and court fee is Rs. {{amount}}\/- and the requisite court fee has been paid.<\/li><li>That no other suit between the same parties on the same cause of action is pending or has been decided by any court.<\/li><\/ol><h3>PRAYER<\/h3><p>It is therefore prayed that this Hon'ble Court may be pleased to:<\/p><ol><li>pass a decree for Rs. {{amount}}\/- in favour of the Plaintiff and against the Defendant;<\/li><li>award pendente lite and future interest at {{interest_rate}}% per annum till realisation;<\/li><li>award the costs of the suit; and<\/li><li>{{additional_relief}}<\/li><\/ol><p>{{advocate_name}}, Advocate for the Plaintiff<\/p><h3>VERIFICATION<\/h3><p>I, {{plaintiff_name}}, the Plaintiff, verify that the contents of paragraphs 1 to ______ are true to my personal knowledge and the rest are believed to be true on legal advice. Verified at {{place}} on {{date}}.<\/p><p>{{plaintiff_name}} (Plaintiff)<\/p>",
+        "fields": [
+            {
+                "key": "court",
+                "type": "text",
+                "label": "Court (name and place)",
+                "required": true
+            },
+            {
+                "key": "suit_year",
+                "type": "number",
+                "label": "Year",
+                "required": true
+            },
+            {
+                "key": "plaintiff_name",
+                "type": "text",
+                "label": "Plaintiff name",
+                "required": true
+            },
+            {
+                "key": "plaintiff_address",
+                "type": "textarea",
+                "label": "Plaintiff address",
+                "required": true
+            },
+            {
+                "key": "plaintiff_description",
+                "type": "text",
+                "label": "Plaintiff description (e.g. a proprietor of M\/s ___ \/ an individual)",
+                "required": true
+            },
+            {
+                "key": "defendant_name",
+                "type": "text",
+                "label": "Defendant name",
+                "required": true
+            },
+            {
+                "key": "defendant_address",
+                "type": "textarea",
+                "label": "Defendant address",
+                "required": true
+            },
+            {
+                "key": "defendant_description",
+                "type": "text",
+                "label": "Defendant description",
+                "required": true
+            },
+            {
+                "key": "facts",
+                "type": "textarea",
+                "label": "Facts of the claim, in order",
+                "required": true
+            },
+            {
+                "key": "amount",
+                "type": "number",
+                "label": "Suit amount (Rs.)",
+                "required": true
+            },
+            {
+                "key": "notice_date",
+                "type": "date",
+                "label": "Date of legal notice",
+                "required": true
+            },
+            {
+                "key": "notice_outcome",
+                "type": "select",
+                "label": "Notice outcome",
+                "required": true,
+                "options": [
+                    "was received but not complied with",
+                    "was returned unserved but is deemed served",
+                    "was not replied to"
+                ]
+            },
+            {
+                "key": "cause_date",
+                "type": "date",
+                "label": "Date cause of action arose",
+                "required": true
+            },
+            {
+                "key": "interest_rate",
+                "type": "number",
+                "label": "Interest rate (% per annum)",
+                "required": true
+            },
+            {
+                "key": "additional_relief",
+                "type": "text",
+                "label": "Any other relief the Court deems fit"
+            },
+            {
+                "key": "advocate_name",
+                "type": "text",
+                "label": "Advocate name",
+                "required": true
+            },
+            {
+                "key": "place",
+                "type": "text",
+                "label": "Place",
+                "required": true
+            },
+            {
+                "key": "date",
+                "type": "date",
+                "label": "Date",
+                "required": true
+            }
+        ],
+        "attachments": [
+            "Vakalatnama",
+            "Legal notice and postal proof",
+            "Account statement \/ invoices \/ agreement",
+            "List of documents",
+            "Court fee as per the valuation"
+        ],
+        "usage_guidance": "Valuation, court fee and jurisdiction paragraphs must be checked for the court where it is filed. Add the particulars of account as a schedule. Drafted on the standard statutory\/prescribed pattern for Uttar Pradesh practice. It must be checked by an enrolled advocate against the current law, rules and local court practice before it is published.",
+        "sample_values": {
+            "court": "Court of the Civil Judge (Senior Division), Lucknow",
+            "suit_year": "10000",
+            "plaintiff_name": "As per record",
+            "plaintiff_address": "As per record",
+            "plaintiff_description": "As per record",
+            "defendant_name": "As per record",
+            "defendant_address": "As per record",
+            "defendant_description": "As per record",
+            "facts": "The Plaintiff supplied building material worth the amount claimed between 4 January 2025 and 28 February 2025 against invoices raised from time to time. The Defendant acknowledged the liability by e-mail dated 19 April 2025 but made no payment despite repeated requests.",
+            "amount": "640000",
+            "notice_date": "2026-11-20",
+            "notice_outcome": "was received but not complied with",
+            "cause_date": "2026-11-20",
+            "interest_rate": "12",
+            "additional_relief": "As per record",
+            "advocate_name": "Anita Verma",
+            "place": "Lucknow",
+            "date": "2026-12-01"
+        }
+    },
+    {
+        "title": "Application for regular bail before the Court of Session (Section 483 BNSS)",
+        "category": "lawsuit",
+        "court": "Court of Session",
+        "application_type": "Bail application",
+        "state": "Uttar Pradesh",
+        "audience": "lawyer",
+        "body": "<h2>IN THE COURT OF THE SESSIONS JUDGE, {{district_name}}<\/h2><p>Bail Application No. ________ of {{suit_year}}<\/p><p><strong>{{accused_name}}<\/strong> ... <strong>Applicant \/ Accused (in custody)<\/strong><\/p><p>Versus<\/p><p><strong>State of Uttar Pradesh<\/strong> ... <strong>Opposite Party<\/strong><\/p><p>Case Crime No. {{fir_number}} · Police Station {{police_station}} · District {{district_name}} · Under Sections {{sections}}<\/p><h3>APPLICATION FOR REGULAR BAIL UNDER SECTION 483 OF THE BHARATIYA NAGARIK SURAKSHA SANHITA, 2023<\/h3><p>The applicant most respectfully submits as under:<\/p><ol><li>That the applicant has been falsely implicated in the above case crime and is in judicial custody since {{custody_since}}.<\/li><li>That the brief facts of the prosecution case are: {{prosecution_case}}<\/li><li>That the applicant is innocent. The grounds on which bail is sought are: {{grounds}}<\/li><li>That the applicant has {{antecedents}}.<\/li><li>That the applicant is a permanent resident of {{accused_address}}, has deep roots in society and there is no likelihood of his \/ her absconding or tampering with evidence or influencing witnesses.<\/li><li>That the applicant is ready to furnish personal bond and sureties to the satisfaction of this Hon'ble Court and to abide by any condition imposed.<\/li><li>That the investigation {{investigation_stage}}.<\/li><li>That no earlier bail application in respect of this case crime has been moved before any court, except as follows: {{earlier_bail}}.<\/li><\/ol><h3>PRAYER<\/h3><p>It is therefore prayed that the applicant, {{accused_name}}, be released on bail in the above case crime during the pendency of the trial.<\/p><p>{{advocate_name}}, Advocate for the Applicant · Place: {{place}} · Date: {{date}}<\/p>",
+        "fields": [
+            {
+                "key": "district_name",
+                "type": "text",
+                "label": "Sessions Division \/ District",
+                "required": true
+            },
+            {
+                "key": "suit_year",
+                "type": "number",
+                "label": "Year",
+                "required": true
+            },
+            {
+                "key": "accused_name",
+                "type": "text",
+                "label": "Applicant (accused) name",
+                "required": true
+            },
+            {
+                "key": "accused_address",
+                "type": "textarea",
+                "label": "Applicant address",
+                "required": true
+            },
+            {
+                "key": "fir_number",
+                "type": "text",
+                "label": "Case crime \/ FIR number and year",
+                "required": true
+            },
+            {
+                "key": "police_station",
+                "type": "text",
+                "label": "Police station",
+                "required": true
+            },
+            {
+                "key": "sections",
+                "type": "text",
+                "label": "Sections of law (as per FIR)",
+                "required": true
+            },
+            {
+                "key": "custody_since",
+                "type": "date",
+                "label": "In custody since",
+                "required": true
+            },
+            {
+                "key": "prosecution_case",
+                "type": "textarea",
+                "label": "Prosecution case in brief",
+                "required": true
+            },
+            {
+                "key": "grounds",
+                "type": "textarea",
+                "label": "Grounds for bail (numbered)",
+                "required": true
+            },
+            {
+                "key": "antecedents",
+                "type": "select",
+                "label": "Criminal antecedents",
+                "required": true,
+                "options": [
+                    "no criminal antecedents",
+                    "one other case, details of which are stated in the affidavit"
+                ]
+            },
+            {
+                "key": "investigation_stage",
+                "type": "select",
+                "label": "Investigation stage",
+                "required": true,
+                "options": [
+                    "is complete and the charge-sheet has been filed",
+                    "is in progress"
+                ]
+            },
+            {
+                "key": "earlier_bail",
+                "type": "text",
+                "label": "Earlier bail applications (write \"none\" if none)",
+                "required": true
+            },
+            {
+                "key": "advocate_name",
+                "type": "text",
+                "label": "Advocate name",
+                "required": true
+            },
+            {
+                "key": "place",
+                "type": "text",
+                "label": "Place",
+                "required": true
+            },
+            {
+                "key": "date",
+                "type": "date",
+                "label": "Date",
+                "required": true
+            }
+        ],
+        "attachments": [
+            "Vakalatnama",
+            "Certified copy of FIR and charge-sheet (if filed)",
+            "Supporting affidavit of the applicant",
+            "Copy of any earlier bail order"
+        ],
+        "usage_guidance": "For offences registered after 1 July 2024. For earlier offences use the corresponding Code of Criminal Procedure provision. Disclose every earlier bail application. Drafted on the standard statutory\/prescribed pattern for Uttar Pradesh practice. It must be checked by an enrolled advocate against the current law, rules and local court practice before it is published.",
+        "sample_values": {
+            "district_name": "Lucknow",
+            "suit_year": "10000",
+            "accused_name": "As per record",
+            "accused_address": "As per record",
+            "fir_number": "As per record",
+            "police_station": "As per record",
+            "sections": "As per record",
+            "custody_since": "2026-11-20",
+            "prosecution_case": "As per record",
+            "grounds": "As per record",
+            "antecedents": "no criminal antecedents",
+            "investigation_stage": "is complete and the charge-sheet has been filed",
+            "earlier_bail": "As per record",
+            "advocate_name": "Anita Verma",
+            "place": "Lucknow",
+            "date": "2026-12-01"
+        }
+    },
+    {
+        "title": "Complaint for dishonour of cheque (Section 138 Negotiable Instruments Act)",
+        "category": "lawsuit",
+        "court": "Court of the Judicial Magistrate",
+        "application_type": "Criminal complaint",
+        "state": "Uttar Pradesh",
+        "audience": "lawyer",
+        "body": "<h2>IN THE COURT OF THE LEARNED JUDICIAL MAGISTRATE, {{district_name}}<\/h2><p>Complaint Case No. ________ of {{suit_year}}<\/p><p><strong>{{complainant_name}}<\/strong>, {{complainant_address}} ... <strong>Complainant<\/strong><\/p><p>Versus<\/p><p><strong>{{accused_name}}<\/strong>, {{accused_address}} ... <strong>Accused<\/strong><\/p><h3>COMPLAINT UNDER SECTION 138 READ WITH SECTION 142 OF THE NEGOTIABLE INSTRUMENTS ACT, 1881<\/h3><ol><li>That the complainant is {{complainant_description}} and the accused is {{accused_description}}.<\/li><li>That the accused had a legally enforceable liability towards the complainant of Rs. {{amount}}\/- on account of {{liability_reason}}.<\/li><li>That in discharge of the said liability the accused issued cheque No. {{cheque_number}} dated {{cheque_date}} for Rs. {{amount}}\/- drawn on {{drawee_bank}}, in favour of the complainant.<\/li><li>That the complainant presented the cheque through his bank, {{presenting_bank}}, on {{presentation_date}}, within its period of validity, and it was returned unpaid on {{return_date}} with the memo remark \"{{return_reason}}\".<\/li><li>That the complainant served a statutory demand notice on {{notice_date}}, within thirty days of receiving information of dishonour, calling upon the accused to pay the amount within fifteen days of receipt. The notice was served on {{service_date}}.<\/li><li>That the accused failed to pay the amount within fifteen days of receipt of the notice, and the cause of action arose after the expiry of that period.<\/li><li>That this complaint is filed within one month from the date on which the cause of action arose, and this Hon'ble Court has territorial jurisdiction as the cheque was presented \/ the complainant's account is maintained within its jurisdiction.<\/li><\/ol><h3>PRAYER<\/h3><p>It is prayed that the accused be summoned, tried and punished for the offence under Section 138 of the Negotiable Instruments Act, 1881, and that compensation up to twice the cheque amount be awarded to the complainant under Section 357 CrPC \/ the corresponding provision of the BNSS.<\/p><p>{{advocate_name}}, Advocate for the Complainant · Place: {{place}} · Date: {{date}}<\/p>",
+        "fields": [
+            {
+                "key": "district_name",
+                "type": "text",
+                "label": "District \/ place of court",
+                "required": true
+            },
+            {
+                "key": "suit_year",
+                "type": "number",
+                "label": "Year",
+                "required": true
+            },
+            {
+                "key": "complainant_name",
+                "type": "text",
+                "label": "Complainant name",
+                "required": true
+            },
+            {
+                "key": "complainant_address",
+                "type": "textarea",
+                "label": "Complainant address",
+                "required": true
+            },
+            {
+                "key": "complainant_description",
+                "type": "text",
+                "label": "Complainant description",
+                "required": true
+            },
+            {
+                "key": "accused_name",
+                "type": "text",
+                "label": "Accused name",
+                "required": true
+            },
+            {
+                "key": "accused_address",
+                "type": "textarea",
+                "label": "Accused address",
+                "required": true
+            },
+            {
+                "key": "accused_description",
+                "type": "text",
+                "label": "Accused description",
+                "required": true
+            },
+            {
+                "key": "amount",
+                "type": "number",
+                "label": "Cheque amount (Rs.)",
+                "required": true
+            },
+            {
+                "key": "liability_reason",
+                "type": "text",
+                "label": "Reason for the liability (sale, loan, services)",
+                "required": true
+            },
+            {
+                "key": "cheque_number",
+                "type": "text",
+                "label": "Cheque number",
+                "required": true
+            },
+            {
+                "key": "cheque_date",
+                "type": "date",
+                "label": "Cheque date",
+                "required": true
+            },
+            {
+                "key": "drawee_bank",
+                "type": "text",
+                "label": "Drawee bank and branch",
+                "required": true
+            },
+            {
+                "key": "presenting_bank",
+                "type": "text",
+                "label": "Complainant's bank",
+                "required": true
+            },
+            {
+                "key": "presentation_date",
+                "type": "date",
+                "label": "Date of presentation",
+                "required": true
+            },
+            {
+                "key": "return_date",
+                "type": "date",
+                "label": "Date of return memo",
+                "required": true
+            },
+            {
+                "key": "return_reason",
+                "type": "select",
+                "label": "Reason in return memo",
+                "required": true,
+                "options": [
+                    "Funds insufficient",
+                    "Exceeds arrangement",
+                    "Payment stopped by drawer",
+                    "Account closed"
+                ]
+            },
+            {
+                "key": "notice_date",
+                "type": "date",
+                "label": "Date of demand notice",
+                "required": true
+            },
+            {
+                "key": "service_date",
+                "type": "date",
+                "label": "Date notice was served",
+                "required": true
+            },
+            {
+                "key": "advocate_name",
+                "type": "text",
+                "label": "Advocate name",
+                "required": true
+            },
+            {
+                "key": "place",
+                "type": "text",
+                "label": "Place",
+                "required": true
+            },
+            {
+                "key": "date",
+                "type": "date",
+                "label": "Date",
+                "required": true
+            }
+        ],
+        "attachments": [
+            "Original cheque and bank return memo",
+            "Legal notice, postal receipt and tracking \/ acknowledgment",
+            "Proof of liability (invoice, loan record, agreement)",
+            "Affidavit of evidence",
+            "Vakalatnama"
+        ],
+        "usage_guidance": "Strict time limits apply: notice within 30 days of the return memo, complaint within one month after the 15-day period expires. Check dates before filing. Drafted on the standard statutory\/prescribed pattern for Uttar Pradesh practice. It must be checked by an enrolled advocate against the current law, rules and local court practice before it is published.",
+        "sample_values": {
+            "district_name": "Lucknow",
+            "suit_year": "10000",
+            "complainant_name": "As per record",
+            "complainant_address": "As per record",
+            "complainant_description": "As per record",
+            "accused_name": "As per record",
+            "accused_address": "As per record",
+            "accused_description": "As per record",
+            "amount": "640000",
+            "liability_reason": "As per record",
+            "cheque_number": "As per record",
+            "cheque_date": "2026-11-20",
+            "drawee_bank": "As per record",
+            "presenting_bank": "As per record",
+            "presentation_date": "2026-11-20",
+            "return_date": "2026-11-20",
+            "return_reason": "Funds insufficient",
+            "notice_date": "2026-11-20",
+            "service_date": "2026-11-20",
+            "advocate_name": "Anita Verma",
+            "place": "Lucknow",
+            "date": "2026-12-01"
+        }
+    },
+    {
+        "title": "Joint petition for divorce by mutual consent (Section 13B Hindu Marriage Act)",
+        "category": "lawsuit",
+        "court": "Family Court",
+        "application_type": "Matrimonial petition",
+        "state": "Uttar Pradesh",
+        "audience": "lawyer",
+        "body": "<h2>IN THE FAMILY COURT AT {{district_name}}<\/h2><p>Marriage Petition No. ________ of {{suit_year}}<\/p><p>(1) <strong>{{husband_name}}<\/strong>, {{husband_address}} ... <strong>Petitioner No. 1 (Husband)<\/strong><\/p><p>(2) <strong>{{wife_name}}<\/strong>, {{wife_address}} ... <strong>Petitioner No. 2 (Wife)<\/strong><\/p><h3>JOINT PETITION UNDER SECTION 13B(1) OF THE HINDU MARRIAGE ACT, 1955 FOR DISSOLUTION OF MARRIAGE BY A DECREE OF DIVORCE BY MUTUAL CONSENT<\/h3><p>The petitioners jointly state as follows:<\/p><ol><li>That the marriage between the petitioners was solemnised on {{marriage_date}} at {{marriage_place}} according to Hindu rites and ceremonies and is registered \/ unregistered ({{registration_note}}).<\/li><li>That the petitioners last resided together as husband and wife at {{last_residence}}.<\/li><li>That the parties belong to the Hindu community and this Hon'ble Court has jurisdiction because {{jurisdiction_basis}}.<\/li><li>That the petitioners have been living separately since {{separation_date}}, that is, for a period of more than one year immediately preceding the presentation of this petition.<\/li><li>That the petitioners have not been able to live together and have mutually agreed that the marriage be dissolved.<\/li><li>That children of the marriage: {{children_details}}<\/li><li>That the petitioners have settled all matters, including maintenance, stridhan and custody, on the following terms: {{settlement_terms}}<\/li><li>That there is no collusion between the parties, the consent is free and not obtained by force, fraud or undue influence, and no other petition for the same relief is pending.<\/li><\/ol><h3>PRAYER<\/h3><p>It is prayed that a decree of divorce by mutual consent be passed dissolving the marriage solemnised on {{marriage_date}} between the petitioners, after the statutory period under Section 13B(2) or any waiver of it the Court may allow.<\/p><p>{{husband_name}} (Petitioner No. 1) · {{wife_name}} (Petitioner No. 2)<\/p><p>{{advocate_name}}, Advocate for the Petitioners · Place: {{place}} · Date: {{date}}<\/p><h3>VERIFICATION<\/h3><p>We, the petitioners, verify that the contents above are true and correct to our knowledge. Verified at {{place}} on {{date}}.<\/p>",
+        "fields": [
+            {
+                "key": "district_name",
+                "type": "text",
+                "label": "Family Court place",
+                "required": true
+            },
+            {
+                "key": "suit_year",
+                "type": "number",
+                "label": "Year",
+                "required": true
+            },
+            {
+                "key": "husband_name",
+                "type": "text",
+                "label": "Husband name",
+                "required": true
+            },
+            {
+                "key": "husband_address",
+                "type": "textarea",
+                "label": "Husband address",
+                "required": true
+            },
+            {
+                "key": "wife_name",
+                "type": "text",
+                "label": "Wife name",
+                "required": true
+            },
+            {
+                "key": "wife_address",
+                "type": "textarea",
+                "label": "Wife address",
+                "required": true
+            },
+            {
+                "key": "marriage_date",
+                "type": "date",
+                "label": "Date of marriage",
+                "required": true
+            },
+            {
+                "key": "marriage_place",
+                "type": "text",
+                "label": "Place of marriage",
+                "required": true
+            },
+            {
+                "key": "registration_note",
+                "type": "text",
+                "label": "Marriage registration details (certificate no. and date, or \"not registered\")",
+                "required": true
+            },
+            {
+                "key": "last_residence",
+                "type": "textarea",
+                "label": "Place where they last lived together",
+                "required": true
+            },
+            {
+                "key": "jurisdiction_basis",
+                "type": "text",
+                "label": "Basis of jurisdiction (marriage solemnised \/ last residence \/ respondent resides)",
+                "required": true
+            },
+            {
+                "key": "separation_date",
+                "type": "date",
+                "label": "Living separately since",
+                "required": true
+            },
+            {
+                "key": "children_details",
+                "type": "textarea",
+                "label": "Children (names, ages, custody arrangement) or \"none\"",
+                "required": true
+            },
+            {
+                "key": "settlement_terms",
+                "type": "textarea",
+                "label": "Settlement: permanent alimony, stridhan, custody, property",
+                "required": true
+            },
+            {
+                "key": "advocate_name",
+                "type": "text",
+                "label": "Advocate name",
+                "required": true
+            },
+            {
+                "key": "place",
+                "type": "text",
+                "label": "Place",
+                "required": true
+            },
+            {
+                "key": "date",
+                "type": "date",
+                "label": "Date",
+                "required": true
+            }
+        ],
+        "attachments": [
+            "Marriage certificate or marriage photographs and invitation card",
+            "Identity and address proofs of both parties",
+            "Settlement \/ compromise deed (if any)",
+            "Affidavits of both parties",
+            "Vakalatnama"
+        ],
+        "usage_guidance": "Second motion must be moved after the statutory cooling-off period unless the Court waives it. The settlement terms need to be specific. Drafted on the standard statutory\/prescribed pattern for Uttar Pradesh practice. It must be checked by an enrolled advocate against the current law, rules and local court practice before it is published.",
+        "sample_values": {
+            "district_name": "Lucknow",
+            "suit_year": "10000",
+            "husband_name": "As per record",
+            "husband_address": "As per record",
+            "wife_name": "As per record",
+            "wife_address": "As per record",
+            "marriage_date": "2026-11-20",
+            "marriage_place": "As per record",
+            "registration_note": "As per record",
+            "last_residence": "As per record",
+            "jurisdiction_basis": "As per record",
+            "separation_date": "2026-11-20",
+            "children_details": "As per record",
+            "settlement_terms": "As per record",
+            "advocate_name": "Anita Verma",
+            "place": "Lucknow",
+            "date": "2026-12-01"
+        }
+    },
+    {
+        "title": "Application for maintenance of wife, children or parents (Section 144 BNSS)",
+        "category": "lawsuit",
+        "court": "Family Court \/ Judicial Magistrate",
+        "application_type": "Maintenance application",
+        "state": "Uttar Pradesh",
+        "audience": "lawyer",
+        "body": "<h2>IN THE COURT OF {{court}}, {{district_name}}<\/h2><p>Maintenance Case No. ________ of {{suit_year}}<\/p><p><strong>{{applicant_name}}<\/strong>, {{applicant_address}} ... <strong>Applicant<\/strong><\/p><p>Versus<\/p><p><strong>{{respondent_name}}<\/strong>, {{respondent_address}} ... <strong>Respondent<\/strong><\/p><h3>APPLICATION FOR MAINTENANCE UNDER SECTION 144 OF THE BHARATIYA NAGARIK SURAKSHA SANHITA, 2023<\/h3><ol><li>That the applicant is the {{relationship}} of the respondent. The marriage \/ relationship dates from {{relationship_date}}.<\/li><li>That the respondent has sufficient means: {{respondent_means}}<\/li><li>That the respondent has neglected \/ refused to maintain the applicant{{dependants_note}}, as follows: {{neglect_facts}}<\/li><li>That the applicant is unable to maintain herself \/ himself. Her \/ his needs and monthly expenses are: {{applicant_needs}}<\/li><li>That the applicant claims monthly maintenance of Rs. {{claim_amount}}\/- and interim maintenance during the pendency of the case.<\/li><li>That the applicant has not received maintenance from any other proceeding except as follows: {{other_proceedings}}.<\/li><\/ol><h3>PRAYER<\/h3><p>It is prayed that the respondent be directed to pay monthly maintenance of Rs. {{claim_amount}}\/- to the applicant from the date of the application, interim maintenance during the pendency of this application, and the costs of the proceedings.<\/p><p>{{advocate_name}}, Advocate for the Applicant · Place: {{place}} · Date: {{date}}<\/p>",
+        "fields": [
+            {
+                "key": "court",
+                "type": "text",
+                "label": "Court",
+                "required": true
+            },
+            {
+                "key": "district_name",
+                "type": "text",
+                "label": "District",
+                "required": true
+            },
+            {
+                "key": "suit_year",
+                "type": "number",
+                "label": "Year",
+                "required": true
+            },
+            {
+                "key": "applicant_name",
+                "type": "text",
+                "label": "Applicant name",
+                "required": true
+            },
+            {
+                "key": "applicant_address",
+                "type": "textarea",
+                "label": "Applicant address",
+                "required": true
+            },
+            {
+                "key": "respondent_name",
+                "type": "text",
+                "label": "Respondent name",
+                "required": true
+            },
+            {
+                "key": "respondent_address",
+                "type": "textarea",
+                "label": "Respondent address",
+                "required": true
+            },
+            {
+                "key": "relationship",
+                "type": "select",
+                "label": "Applicant is the",
+                "required": true,
+                "options": [
+                    "wife",
+                    "minor child",
+                    "major child unable to maintain herself\/himself",
+                    "father or mother"
+                ]
+            },
+            {
+                "key": "relationship_date",
+                "type": "date",
+                "label": "Date of marriage \/ relationship",
+                "required": true
+            },
+            {
+                "key": "respondent_means",
+                "type": "textarea",
+                "label": "Respondent's occupation and income",
+                "required": true
+            },
+            {
+                "key": "dependants_note",
+                "type": "text",
+                "label": "Dependants note (e.g. \" and the minor children\"), optional"
+            },
+            {
+                "key": "neglect_facts",
+                "type": "textarea",
+                "label": "Facts showing neglect or refusal",
+                "required": true
+            },
+            {
+                "key": "applicant_needs",
+                "type": "textarea",
+                "label": "Applicant's needs and monthly expenses",
+                "required": true
+            },
+            {
+                "key": "claim_amount",
+                "type": "number",
+                "label": "Monthly maintenance claimed (Rs.)",
+                "required": true
+            },
+            {
+                "key": "other_proceedings",
+                "type": "text",
+                "label": "Other maintenance proceedings (write \"none\" if none)",
+                "required": true
+            },
+            {
+                "key": "advocate_name",
+                "type": "text",
+                "label": "Advocate name",
+                "required": true
+            },
+            {
+                "key": "place",
+                "type": "text",
+                "label": "Place",
+                "required": true
+            },
+            {
+                "key": "date",
+                "type": "date",
+                "label": "Date",
+                "required": true
+            }
+        ],
+        "attachments": [
+            "Marriage proof \/ birth certificates of children",
+            "Income proofs of both sides, if available",
+            "Affidavit of income and assets",
+            "Vakalatnama"
+        ],
+        "usage_guidance": "Courts expect an affidavit of income and assets from both parties. For incidents before 1 July 2024 the equivalent Section 125 CrPC wording applies. Drafted on the standard statutory\/prescribed pattern for Uttar Pradesh practice. It must be checked by an enrolled advocate against the current law, rules and local court practice before it is published.",
+        "sample_values": {
+            "court": "Court of the Civil Judge (Senior Division), Lucknow",
+            "district_name": "Lucknow",
+            "suit_year": "10000",
+            "applicant_name": "Ramesh Chandra Verma",
+            "applicant_address": "14\/2, Rana Pratap Marg, Hazratganj, Lucknow, Uttar Pradesh - 226001",
+            "respondent_name": "As per record",
+            "respondent_address": "As per record",
+            "relationship": "wife",
+            "relationship_date": "2026-11-20",
+            "respondent_means": "As per record",
+            "dependants_note": "As per record",
+            "neglect_facts": "As per record",
+            "applicant_needs": "As per record",
+            "claim_amount": "10000",
+            "other_proceedings": "As per record",
+            "advocate_name": "Anita Verma",
+            "place": "Lucknow",
+            "date": "2026-12-01"
+        }
+    },
+    {
+        "title": "Consumer complaint before the District Consumer Disputes Redressal Commission (Section 35, Consumer Protection Act, 2019)",
+        "category": "lawsuit",
+        "court": "District Consumer Disputes Redressal Commission",
+        "application_type": "Consumer complaint",
+        "state": "Uttar Pradesh",
+        "audience": "lawyer",
+        "body": "<h2>BEFORE THE DISTRICT CONSUMER DISPUTES REDRESSAL COMMISSION, {{district_name}}<\/h2><p>Consumer Complaint No. ________ of {{suit_year}}<\/p><p><strong>{{complainant_name}}<\/strong>, {{complainant_address}} ... <strong>Complainant<\/strong><\/p><p>Versus<\/p><p><strong>{{opposite_party_name}}<\/strong>, {{opposite_party_address}} ... <strong>Opposite Party<\/strong><\/p><h3>COMPLAINT UNDER SECTION 35 OF THE CONSUMER PROTECTION ACT, 2019<\/h3><ol><li>That the complainant is a consumer within the meaning of Section 2(7) of the Act, having {{purchase_nature}} from the opposite party on {{purchase_date}} for a consideration of Rs. {{amount_paid}}\/-, as evidenced by {{payment_proof}}.<\/li><li>That the opposite party is {{opposite_party_description}}.<\/li><li>That the deficiency in service \/ defect in goods \/ unfair trade practice is as follows: {{deficiency}}<\/li><li>That the complainant informed the opposite party about the grievance on {{grievance_date}} and sent a legal notice dated {{notice_date}}, but the opposite party failed to redress it.<\/li><li>That the cause of action arose on {{purchase_date}} and again on {{grievance_date}} when the grievance was reported. The complaint is within two years of the cause of action as required by Section 69.<\/li><li>That this Commission has pecuniary jurisdiction as the value of goods or services paid as consideration is Rs. {{amount_paid}}\/-, and territorial jurisdiction as the opposite party carries on business \/ the complainant resides within its area.<\/li><li>That no other complaint regarding the same dispute is pending before any other forum.<\/li><\/ol><h3>PRAYER<\/h3><p>It is prayed that the opposite party be directed to {{relief_sought}}, to pay compensation of Rs. {{compensation}}\/- for mental agony and harassment, and Rs. {{litigation_cost}}\/- as the cost of litigation, with interest.<\/p><p>{{advocate_name}}, Advocate for the Complainant · Place: {{place}} · Date: {{date}}<\/p>",
+        "fields": [
+            {
+                "key": "district_name",
+                "type": "text",
+                "label": "District Commission (place)",
+                "required": true
+            },
+            {
+                "key": "suit_year",
+                "type": "number",
+                "label": "Year",
+                "required": true
+            },
+            {
+                "key": "complainant_name",
+                "type": "text",
+                "label": "Complainant name",
+                "required": true
+            },
+            {
+                "key": "complainant_address",
+                "type": "textarea",
+                "label": "Complainant address",
+                "required": true
+            },
+            {
+                "key": "opposite_party_name",
+                "type": "text",
+                "label": "Opposite party name",
+                "required": true
+            },
+            {
+                "key": "opposite_party_address",
+                "type": "textarea",
+                "label": "Opposite party address",
+                "required": true
+            },
+            {
+                "key": "opposite_party_description",
+                "type": "text",
+                "label": "Opposite party description (builder, bank, insurer, shop ...)",
+                "required": true
+            },
+            {
+                "key": "purchase_nature",
+                "type": "text",
+                "label": "What was bought or hired (goods \/ service)",
+                "required": true
+            },
+            {
+                "key": "purchase_date",
+                "type": "date",
+                "label": "Date of purchase \/ service",
+                "required": true
+            },
+            {
+                "key": "amount_paid",
+                "type": "number",
+                "label": "Amount paid (Rs.)",
+                "required": true
+            },
+            {
+                "key": "payment_proof",
+                "type": "text",
+                "label": "Proof (invoice, receipt, bank statement)",
+                "required": true
+            },
+            {
+                "key": "deficiency",
+                "type": "textarea",
+                "label": "Defect, deficiency or unfair practice",
+                "required": true
+            },
+            {
+                "key": "grievance_date",
+                "type": "date",
+                "label": "Date grievance first reported",
+                "required": true
+            },
+            {
+                "key": "notice_date",
+                "type": "date",
+                "label": "Date of legal notice",
+                "required": true
+            },
+            {
+                "key": "relief_sought",
+                "type": "text",
+                "label": "Main relief (refund \/ replace \/ repair \/ complete the service)",
+                "required": true
+            },
+            {
+                "key": "compensation",
+                "type": "number",
+                "label": "Compensation claimed (Rs.)",
+                "required": true
+            },
+            {
+                "key": "litigation_cost",
+                "type": "number",
+                "label": "Cost of litigation (Rs.)",
+                "required": true
+            },
+            {
+                "key": "advocate_name",
+                "type": "text",
+                "label": "Advocate name",
+                "required": true
+            },
+            {
+                "key": "place",
+                "type": "text",
+                "label": "Place",
+                "required": true
+            },
+            {
+                "key": "date",
+                "type": "date",
+                "label": "Date",
+                "required": true
+            }
+        ],
+        "attachments": [
+            "Invoice, receipt or payment proof",
+            "Warranty, policy or agreement",
+            "Correspondence and legal notice",
+            "Affidavit of the complainant",
+            "Fee proof as prescribed"
+        ],
+        "usage_guidance": "Limitation is two years from the cause of action. Check the pecuniary jurisdiction and the filing fee that apply at the time of filing. Drafted on the standard statutory\/prescribed pattern for Uttar Pradesh practice. It must be checked by an enrolled advocate against the current law, rules and local court practice before it is published.",
+        "sample_values": {
+            "district_name": "Lucknow",
+            "suit_year": "10000",
+            "complainant_name": "As per record",
+            "complainant_address": "As per record",
+            "opposite_party_name": "As per record",
+            "opposite_party_address": "As per record",
+            "opposite_party_description": "As per record",
+            "purchase_nature": "As per record",
+            "purchase_date": "2026-11-20",
+            "amount_paid": "10000",
+            "payment_proof": "As per record",
+            "deficiency": "As per record",
+            "grievance_date": "2026-11-20",
+            "notice_date": "2026-11-20",
+            "relief_sought": "As per record",
+            "compensation": "10000",
+            "litigation_cost": "10000",
+            "advocate_name": "Anita Verma",
+            "place": "Lucknow",
+            "date": "2026-12-01"
+        }
+    },
+    {
+        "title": "Vakalatnama (authority to appear for a party)",
+        "category": "lawsuit",
+        "court": "Any court or tribunal",
+        "application_type": "Authority to advocate",
+        "state": "Uttar Pradesh",
+        "audience": "lawyer",
+        "body": "<h2>VAKALATNAMA<\/h2><p>IN THE COURT OF {{court}}<\/p><p>{{case_title}} · Case No. {{case_number}}<\/p><p>I \/ We, {{client_name}}, {{client_address}}, the {{party_capacity}} in the above matter, do hereby appoint and retain <strong>{{advocate_name}}<\/strong>, Advocate (Enrolment No. {{advocate_enrolment}}), {{advocate_address}}, to appear, act and plead for me \/ us in the above matter and in all proceedings arising from it, and authorise him \/ her:<\/p><ol><li>to sign, file and verify pleadings, petitions, applications, affidavits, appeals and all other documents;<\/li><li>to appear before the court, to examine and cross-examine witnesses and to argue the case;<\/li><li>to withdraw or compromise the matter and to receive payment, or deposit and withdraw money, on my \/ our behalf, subject to my \/ our written instructions; and<\/li><li>to engage another advocate with my \/ our consent, and to do all lawful acts necessary for the conduct of the matter.<\/li><\/ol><p>I \/ We agree to ratify all acts done by the advocate in pursuance of this authority and to pay the agreed professional fees. The advocate shall have a lien on the case papers for unpaid fees to the extent permitted by law.<\/p><p>Executed at {{place}} on {{date}}.<\/p><p>Accepted: {{advocate_name}} (Advocate) · Signature of the party: {{client_name}}<\/p>",
+        "fields": [
+            {
+                "key": "court",
+                "type": "text",
+                "label": "Court \/ tribunal",
+                "required": true
+            },
+            {
+                "key": "case_title",
+                "type": "text",
+                "label": "Case title",
+                "required": true
+            },
+            {
+                "key": "case_number",
+                "type": "text",
+                "label": "Case number (or \"to be assigned\")",
+                "required": true
+            },
+            {
+                "key": "client_name",
+                "type": "text",
+                "label": "Client name",
+                "required": true
+            },
+            {
+                "key": "client_address",
+                "type": "textarea",
+                "label": "Client address",
+                "required": true
+            },
+            {
+                "key": "party_capacity",
+                "type": "select",
+                "label": "Client is the",
+                "required": true,
+                "options": [
+                    "Plaintiff",
+                    "Defendant",
+                    "Petitioner",
+                    "Respondent",
+                    "Appellant",
+                    "Applicant",
+                    "Accused",
+                    "Complainant"
+                ]
+            },
+            {
+                "key": "advocate_name",
+                "type": "text",
+                "label": "Advocate name",
+                "required": true
+            },
+            {
+                "key": "advocate_enrolment",
+                "type": "text",
+                "label": "Enrolment number",
+                "required": true
+            },
+            {
+                "key": "advocate_address",
+                "type": "textarea",
+                "label": "Advocate address",
+                "required": true
+            },
+            {
+                "key": "place",
+                "type": "text",
+                "label": "Place",
+                "required": true
+            },
+            {
+                "key": "date",
+                "type": "date",
+                "label": "Date",
+                "required": true
+            }
+        ],
+        "attachments": [
+            "Revenue \/ court-fee stamp as required by the court"
+        ],
+        "usage_guidance": "To be signed by the client in the presence of the advocate. Courts require the welfare stamp and the advocate's enrolment number. Drafted on the standard statutory\/prescribed pattern for Uttar Pradesh practice. It must be checked by an enrolled advocate against the current law, rules and local court practice before it is published.",
+        "sample_values": {
+            "court": "Court of the Civil Judge (Senior Division), Lucknow",
+            "case_title": "As per record",
+            "case_number": "As per record",
+            "client_name": "Mohd. Irfan Ansari",
+            "client_address": "As per record",
+            "party_capacity": "Plaintiff",
+            "advocate_name": "Anita Verma",
+            "advocate_enrolment": "UP\/3319\/2014",
+            "advocate_address": "Chamber No. 18, Lucknow Bench Bar Association, Lucknow",
+            "place": "Lucknow",
+            "date": "2026-12-01"
+        }
+    },
+    {
+        "title": "Sale deed of immovable property",
+        "category": "deed",
+        "state": "Uttar Pradesh",
+        "audience": "lawyer",
+        "deed_type": "sale",
+        "body": "<h2>विक्रय पत्र \/ SALE DEED<\/h2><p>This Sale Deed is executed at {{place}} on {{date}} between:<\/p><p><strong>{{seller_name}}<\/strong>, son\/daughter\/wife of {{seller_parentage}}, resident of {{seller_address}} (hereinafter the <strong>\"Seller\"<\/strong>, which expression includes heirs, executors and assigns) of the ONE PART<\/p><p>AND<\/p><p><strong>{{buyer_name}}<\/strong>, son\/daughter\/wife of {{buyer_parentage}}, resident of {{buyer_address}} (hereinafter the <strong>\"Buyer\"<\/strong>, which expression includes heirs, executors and assigns) of the OTHER PART.<\/p><h3>Whereas<\/h3><ol><li>The Seller is the sole and absolute owner in possession of the property described in the Schedule below, having acquired it as follows: {{source_of_title}}<\/li><li>The Seller has agreed to sell, and the Buyer has agreed to purchase, the property free from all encumbrances for a total consideration of Rs. {{consideration}}\/- ({{consideration_words}}).<\/li><\/ol><h3>Now this deed witnesses<\/h3><ol><li>That in consideration of Rs. {{consideration}}\/-, paid by the Buyer to the Seller by {{payment_mode}}, the receipt of which the Seller hereby acknowledges, the Seller transfers, conveys and assigns to the Buyer the property described in the Schedule, with all rights, easements and appurtenances, absolutely and forever.<\/li><li>That the Seller has delivered vacant and peaceful possession of the property to the Buyer on {{possession_date}}.<\/li><li>That the Seller assures the Buyer that the property is free from mortgage, charge, lien, attachment, litigation, lease and any other encumbrance, and that the Seller has full right to sell it. If any claim arises from a defect in the Seller's title, the Seller shall indemnify the Buyer.<\/li><li>That the Seller shall clear all taxes, dues and charges up to the date of this deed; thereafter they are the Buyer's responsibility.<\/li><li>That the Buyer is entitled to apply for mutation of the revenue \/ municipal records in the Buyer's name, and the Seller shall sign any paper necessary for it.<\/li><li>That the stamp duty has been paid by e-stamp certificate No. {{estamp_number}} and the registration expenses are borne by the Buyer.<\/li><\/ol><h3>Schedule of the property<\/h3><p>{{property_description}}, situated at {{village_locality}}, Tehsil {{tehsil}}, District {{district_name}}, bearing {{property_identifier}}, measuring {{area}} {{area_unit}}, bounded as follows:<\/p><ul><li>North \/ उत्तर: {{boundary_north}}<\/li><li>South \/ दक्षिण: {{boundary_south}}<\/li><li>East \/ पूर्व: {{boundary_east}}<\/li><li>West \/ पश्चिम: {{boundary_west}}<\/li><\/ul><h3>Witnesses \/ गवाह<\/h3>{{#witnesses}}<p>{{@number}}. {{name}}, son\/daughter\/wife of {{parentage}}, resident of {{address}}<\/p>{{\/witnesses}}<p>In witness whereof the parties have signed this deed on the date first written above, in the presence of the witnesses.<\/p><p>Seller: {{seller_name}} · Buyer: {{buyer_name}}<\/p>",
+        "fields": [
+            {
+                "key": "place",
+                "type": "text",
+                "label": "Place",
+                "required": true
+            },
+            {
+                "key": "date",
+                "type": "date",
+                "label": "Date",
+                "required": true
+            },
+            {
+                "key": "seller_name",
+                "type": "text",
+                "label": "Seller name",
+                "required": true
+            },
+            {
+                "key": "seller_parentage",
+                "type": "text",
+                "label": "Seller father \/ husband name",
+                "required": true
+            },
+            {
+                "key": "seller_address",
+                "type": "textarea",
+                "label": "Seller address",
+                "required": true
+            },
+            {
+                "key": "seller_id",
+                "type": "text",
+                "label": "Seller identity (Aadhaar last four digits \/ PAN)"
+            },
+            {
+                "key": "buyer_name",
+                "type": "text",
+                "label": "Buyer name",
+                "required": true
+            },
+            {
+                "key": "buyer_parentage",
+                "type": "text",
+                "label": "Buyer father \/ husband name",
+                "required": true
+            },
+            {
+                "key": "buyer_address",
+                "type": "textarea",
+                "label": "Buyer address",
+                "required": true
+            },
+            {
+                "key": "buyer_id",
+                "type": "text",
+                "label": "Buyer identity (Aadhaar last four digits \/ PAN)"
+            },
+            {
+                "key": "property_description",
+                "type": "textarea",
+                "label": "Description of the property",
+                "required": true
+            },
+            {
+                "key": "property_identifier",
+                "type": "text",
+                "label": "Khasra \/ plot \/ property number",
+                "required": true
+            },
+            {
+                "key": "village_locality",
+                "type": "text",
+                "label": "Village \/ locality",
+                "required": true
+            },
+            {
+                "key": "tehsil",
+                "type": "text",
+                "label": "Tehsil",
+                "required": true
+            },
+            {
+                "key": "district_name",
+                "type": "text",
+                "label": "District",
+                "required": true
+            },
+            {
+                "key": "area",
+                "type": "number",
+                "label": "Area",
+                "required": true
+            },
+            {
+                "key": "area_unit",
+                "type": "select",
+                "label": "Unit",
+                "required": true,
+                "options": [
+                    "sq. metre",
+                    "sq. ft",
+                    "biswa",
+                    "hectare",
+                    "acre"
+                ]
+            },
+            {
+                "key": "boundary_north",
+                "type": "text",
+                "label": "Boundary - North \/ उत्तर",
+                "required": true
+            },
+            {
+                "key": "boundary_south",
+                "type": "text",
+                "label": "Boundary - South \/ दक्षिण",
+                "required": true
+            },
+            {
+                "key": "boundary_east",
+                "type": "text",
+                "label": "Boundary - East \/ पूर्व",
+                "required": true
+            },
+            {
+                "key": "boundary_west",
+                "type": "text",
+                "label": "Boundary - West \/ पश्चिम",
+                "required": true
+            },
+            {
+                "key": "source_of_title",
+                "type": "textarea",
+                "label": "How the Seller acquired the property (deed \/ inheritance details)",
+                "required": true
+            },
+            {
+                "key": "consideration",
+                "type": "number",
+                "label": "Consideration (Rs.)",
+                "required": true
+            },
+            {
+                "key": "consideration_words",
+                "type": "text",
+                "label": "Consideration in words",
+                "required": true
+            },
+            {
+                "key": "payment_mode",
+                "type": "text",
+                "label": "Mode of payment (cheque \/ RTGS \/ DD, with references)",
+                "required": true
+            },
+            {
+                "key": "possession_date",
+                "type": "date",
+                "label": "Date possession given",
+                "required": true
+            },
+            {
+                "key": "estamp_number",
+                "type": "text",
+                "label": "e-stamp certificate number",
+                "required": true
+            },
+            {
+                "key": "witnesses",
+                "type": "repeat",
+                "label": "Witnesses",
+                "required": true,
+                "min": 2,
+                "fields": [
+                    {
+                        "key": "name",
+                        "type": "text",
+                        "label": "Witness name",
+                        "required": true
+                    },
+                    {
+                        "key": "parentage",
+                        "type": "text",
+                        "label": "Father \/ husband name",
+                        "required": true
+                    },
+                    {
+                        "key": "address",
+                        "type": "text",
+                        "label": "Witness address",
+                        "required": true
+                    }
+                ]
+            }
+        ],
+        "attachments": [
+            "Previous title deed of the Seller",
+            "Khatauni \/ revenue record extract",
+            "Encumbrance certificate",
+            "Identity and address proofs of the parties",
+            "e-stamp certificate",
+            "Passport-size photographs of the parties and witnesses"
+        ],
+        "usage_guidance": "The deed records the parties' declarations only. It does not verify title, compute stamp duty or register the document; those are done by the advocate and the Sub-Registrar. Drafted on the standard statutory\/prescribed pattern for Uttar Pradesh practice. It must be checked by an enrolled advocate against the current law, rules and local court practice before it is published.",
+        "sample_values": {
+            "place": "Lucknow",
+            "date": "2026-12-01",
+            "seller_name": "Suresh Kumar Tiwari",
+            "seller_parentage": "Shri Ram Lal Tiwari",
+            "seller_address": "Village Mohanlalganj, Tehsil Mohanlalganj, District Lucknow",
+            "seller_id": "As per record",
+            "buyer_name": "Anita Devi Mishra",
+            "buyer_parentage": "Shri Rajendra Prasad Mishra",
+            "buyer_address": "22, Gomti Nagar Extension, Lucknow",
+            "buyer_id": "As per record",
+            "property_description": "Residential plot with a double-storey house constructed thereon, situated in Vibhuti Khand, Gomti Nagar, Lucknow",
+            "property_identifier": "Khasra No. 412\/3, Khata No. 00187",
+            "village_locality": "Vibhuti Khand, Gomti Nagar",
+            "tehsil": "Lucknow Sadar",
+            "district_name": "Lucknow",
+            "area": "167.40",
+            "area_unit": "sq. metre",
+            "boundary_north": "Plot No. 412\/2 of Shri Mahesh Chandra",
+            "boundary_south": "12 metre wide public road",
+            "boundary_east": "House of Smt. Kamla Devi",
+            "boundary_west": "Plot No. 412\/4 of Shri Arvind Kumar",
+            "source_of_title": "The Seller acquired the property by a registered sale deed dated 12 March 2011, registered in Book No. 1, Volume 4821, at pages 101 to 126, Sub-Registrar Lucknow.",
+            "consideration": "4850000",
+            "consideration_words": "Rupees Forty-Eight Lakh Fifty Thousand only",
+            "payment_mode": "Bank transfer (RTGS) and demand draft",
+            "possession_date": "2026-12-01",
+            "estamp_number": "IN-UP12345678901234X",
+            "witnesses": [
+                {
+                    "name": "Rakesh Kumar Srivastava",
+                    "parentage": "Shri Hari Shankar Srivastava",
+                    "address": "9, Aliganj, Lucknow"
+                },
+                {
+                    "name": "Pradeep Kumar Gupta",
+                    "parentage": "Shri Om Prakash Gupta",
+                    "address": "31, Indira Nagar, Lucknow"
+                }
+            ]
+        }
+    },
+    {
+        "title": "Gift deed of immovable property",
+        "category": "deed",
+        "state": "Uttar Pradesh",
+        "audience": "lawyer",
+        "deed_type": "gift",
+        "body": "<h2>दान पत्र \/ GIFT DEED<\/h2><p>This Gift Deed is executed at {{place}} on {{date}} by:<\/p><p><strong>{{seller_name}}<\/strong>, son\/daughter\/wife of {{seller_parentage}}, resident of {{seller_address}} (the <strong>\"Donor\"<\/strong>)<\/p><p>in favour of<\/p><p><strong>{{buyer_name}}<\/strong>, son\/daughter\/wife of {{buyer_parentage}}, resident of {{buyer_address}}, being the Donor's {{relationship}} (the <strong>\"Donee\"<\/strong>).<\/p><h3>Whereas<\/h3><ol><li>The Donor is the absolute owner in possession of the property described in the Schedule, having acquired it as follows: {{source_of_title}}<\/li><li>Out of natural love and affection for the Donee, and without any consideration in money or money's worth, the Donor wishes to give the property to the Donee voluntarily, free from any coercion, fraud or undue influence.<\/li><\/ol><h3>Now this deed witnesses<\/h3><ol><li>That the Donor hereby gives, transfers and conveys the property described in the Schedule to the Donee absolutely and forever, with all rights, title and interest, as a gift under Sections 122 and 123 of the Transfer of Property Act, 1882.<\/li><li>That the Donee has accepted the gift, and the Donor has delivered possession on {{possession_date}}.<\/li><li>That the Donor declares that the property is free from any mortgage, charge, lien, litigation or other encumbrance and that the Donor has full right to make this gift.<\/li><li>That the value of the property for the purpose of stamp duty is Rs. {{property_value}}\/-, and stamp duty has been paid by e-stamp certificate No. {{estamp_number}}.<\/li><li>That the Donee may get the revenue \/ municipal records mutated in the Donee's name; the Donor shall sign any paper necessary for it.<\/li><\/ol><h3>Schedule of the property<\/h3><p>{{property_description}}, situated at {{village_locality}}, Tehsil {{tehsil}}, District {{district_name}}, bearing {{property_identifier}}, measuring {{area}} {{area_unit}}, bounded as follows:<\/p><ul><li>North \/ उत्तर: {{boundary_north}}<\/li><li>South \/ दक्षिण: {{boundary_south}}<\/li><li>East \/ पूर्व: {{boundary_east}}<\/li><li>West \/ पश्चिम: {{boundary_west}}<\/li><\/ul><h3>Witnesses \/ गवाह<\/h3>{{#witnesses}}<p>{{@number}}. {{name}}, son\/daughter\/wife of {{parentage}}, resident of {{address}}<\/p>{{\/witnesses}}<p>Donor: {{seller_name}} · Donee (accepting): {{buyer_name}}<\/p>",
+        "fields": [
+            {
+                "key": "place",
+                "type": "text",
+                "label": "Place",
+                "required": true
+            },
+            {
+                "key": "date",
+                "type": "date",
+                "label": "Date",
+                "required": true
+            },
+            {
+                "key": "seller_name",
+                "type": "text",
+                "label": "Donor name",
+                "required": true
+            },
+            {
+                "key": "seller_parentage",
+                "type": "text",
+                "label": "Donor father \/ husband name",
+                "required": true
+            },
+            {
+                "key": "seller_address",
+                "type": "textarea",
+                "label": "Donor address",
+                "required": true
+            },
+            {
+                "key": "seller_id",
+                "type": "text",
+                "label": "Donor identity (Aadhaar last four digits \/ PAN)"
+            },
+            {
+                "key": "buyer_name",
+                "type": "text",
+                "label": "Donee name",
+                "required": true
+            },
+            {
+                "key": "buyer_parentage",
+                "type": "text",
+                "label": "Donee father \/ husband name",
+                "required": true
+            },
+            {
+                "key": "buyer_address",
+                "type": "textarea",
+                "label": "Donee address",
+                "required": true
+            },
+            {
+                "key": "buyer_id",
+                "type": "text",
+                "label": "Donee identity (Aadhaar last four digits \/ PAN)"
+            },
+            {
+                "key": "relationship",
+                "type": "select",
+                "label": "Donee is the Donor's",
+                "required": true,
+                "options": [
+                    "son",
+                    "daughter",
+                    "wife",
+                    "husband",
+                    "grandson",
+                    "granddaughter",
+                    "brother",
+                    "sister",
+                    "other relative"
+                ]
+            },
+            {
+                "key": "property_description",
+                "type": "textarea",
+                "label": "Description of the property",
+                "required": true
+            },
+            {
+                "key": "property_identifier",
+                "type": "text",
+                "label": "Khasra \/ plot \/ property number",
+                "required": true
+            },
+            {
+                "key": "village_locality",
+                "type": "text",
+                "label": "Village \/ locality",
+                "required": true
+            },
+            {
+                "key": "tehsil",
+                "type": "text",
+                "label": "Tehsil",
+                "required": true
+            },
+            {
+                "key": "district_name",
+                "type": "text",
+                "label": "District",
+                "required": true
+            },
+            {
+                "key": "area",
+                "type": "number",
+                "label": "Area",
+                "required": true
+            },
+            {
+                "key": "area_unit",
+                "type": "select",
+                "label": "Unit",
+                "required": true,
+                "options": [
+                    "sq. metre",
+                    "sq. ft",
+                    "biswa",
+                    "hectare",
+                    "acre"
+                ]
+            },
+            {
+                "key": "boundary_north",
+                "type": "text",
+                "label": "Boundary - North \/ उत्तर",
+                "required": true
+            },
+            {
+                "key": "boundary_south",
+                "type": "text",
+                "label": "Boundary - South \/ दक्षिण",
+                "required": true
+            },
+            {
+                "key": "boundary_east",
+                "type": "text",
+                "label": "Boundary - East \/ पूर्व",
+                "required": true
+            },
+            {
+                "key": "boundary_west",
+                "type": "text",
+                "label": "Boundary - West \/ पश्चिम",
+                "required": true
+            },
+            {
+                "key": "source_of_title",
+                "type": "textarea",
+                "label": "How the Donor acquired the property",
+                "required": true
+            },
+            {
+                "key": "possession_date",
+                "type": "date",
+                "label": "Date possession given",
+                "required": true
+            },
+            {
+                "key": "property_value",
+                "type": "number",
+                "label": "Value of the property (Rs.)",
+                "required": true
+            },
+            {
+                "key": "estamp_number",
+                "type": "text",
+                "label": "e-stamp certificate number",
+                "required": true
+            },
+            {
+                "key": "witnesses",
+                "type": "repeat",
+                "label": "Witnesses",
+                "required": true,
+                "min": 2,
+                "fields": [
+                    {
+                        "key": "name",
+                        "type": "text",
+                        "label": "Witness name",
+                        "required": true
+                    },
+                    {
+                        "key": "parentage",
+                        "type": "text",
+                        "label": "Father \/ husband name",
+                        "required": true
+                    },
+                    {
+                        "key": "address",
+                        "type": "text",
+                        "label": "Witness address",
+                        "required": true
+                    }
+                ]
+            }
+        ],
+        "attachments": [
+            "Title deed of the Donor",
+            "Khatauni extract",
+            "Identity and address proofs of Donor and Donee",
+            "e-stamp certificate",
+            "Passport-size photographs"
+        ],
+        "usage_guidance": "A gift of immovable property must be in writing, attested by at least two witnesses and registered, and accepted by the donee during the donor's lifetime. Drafted on the standard statutory\/prescribed pattern for Uttar Pradesh practice. It must be checked by an enrolled advocate against the current law, rules and local court practice before it is published.",
+        "sample_values": {
+            "place": "Lucknow",
+            "date": "2026-12-01",
+            "seller_name": "Suresh Kumar Tiwari",
+            "seller_parentage": "Shri Ram Lal Tiwari",
+            "seller_address": "Village Mohanlalganj, Tehsil Mohanlalganj, District Lucknow",
+            "seller_id": "As per record",
+            "buyer_name": "Anita Devi Mishra",
+            "buyer_parentage": "Shri Rajendra Prasad Mishra",
+            "buyer_address": "22, Gomti Nagar Extension, Lucknow",
+            "buyer_id": "As per record",
+            "relationship": "son",
+            "property_description": "Residential plot with a double-storey house constructed thereon, situated in Vibhuti Khand, Gomti Nagar, Lucknow",
+            "property_identifier": "Khasra No. 412\/3, Khata No. 00187",
+            "village_locality": "Vibhuti Khand, Gomti Nagar",
+            "tehsil": "Lucknow Sadar",
+            "district_name": "Lucknow",
+            "area": "167.40",
+            "area_unit": "sq. metre",
+            "boundary_north": "Plot No. 412\/2 of Shri Mahesh Chandra",
+            "boundary_south": "12 metre wide public road",
+            "boundary_east": "House of Smt. Kamla Devi",
+            "boundary_west": "Plot No. 412\/4 of Shri Arvind Kumar",
+            "source_of_title": "The Seller acquired the property by a registered sale deed dated 12 March 2011, registered in Book No. 1, Volume 4821, at pages 101 to 126, Sub-Registrar Lucknow.",
+            "possession_date": "2026-12-01",
+            "property_value": "10000",
+            "estamp_number": "IN-UP12345678901234X",
+            "witnesses": [
+                {
+                    "name": "Rakesh Kumar Srivastava",
+                    "parentage": "Shri Hari Shankar Srivastava",
+                    "address": "9, Aliganj, Lucknow"
+                },
+                {
+                    "name": "Pradeep Kumar Gupta",
+                    "parentage": "Shri Om Prakash Gupta",
+                    "address": "31, Indira Nagar, Lucknow"
+                }
+            ]
+        }
+    },
+    {
+        "title": "Residential lease deed (rent agreement for eleven months)",
+        "category": "deed",
+        "state": "Uttar Pradesh",
+        "audience": "lawyer",
+        "deed_type": "lease",
+        "body": "<h2>पट्टा \/ किरायानामा — LEASE DEED<\/h2><p>This Lease Deed is made at {{place}} on {{date}} between:<\/p><p><strong>{{seller_name}}<\/strong>, son\/daughter\/wife of {{seller_parentage}}, resident of {{seller_address}} (the <strong>\"Lessor\"<\/strong>)<\/p><p>AND<\/p><p><strong>{{buyer_name}}<\/strong>, son\/daughter\/wife of {{buyer_parentage}}, resident of {{buyer_address}} (the <strong>\"Lessee\"<\/strong>).<\/p><p>The Lessor is the owner of the premises described in the Schedule and has agreed to let it to the Lessee on the following terms:<\/p><ol><li><strong>Term.<\/strong> The lease is for {{lease_months}} months from {{lease_start}}, and may be renewed by mutual written consent.<\/li><li><strong>Rent.<\/strong> The Lessee shall pay a monthly rent of Rs. {{monthly_rent}}\/- by {{rent_mode}} on or before the {{rent_due_day}} of each month.<\/li><li><strong>Security deposit.<\/strong> The Lessee has paid an interest-free refundable security deposit of Rs. {{security_deposit}}\/-, to be returned within {{refund_days}} days of vacating, after deducting any dues and the cost of damage beyond normal wear and tear.<\/li><li><strong>Use.<\/strong> The premises shall be used only for {{permitted_use}} and not for any unlawful or hazardous purpose. The Lessee shall not sublet or part with possession.<\/li><li><strong>Charges.<\/strong> Electricity, water, maintenance and other usage charges are payable by {{charges_payable_by}}. Property tax is paid by the Lessor.<\/li><li><strong>Repairs.<\/strong> The Lessee shall keep the premises in good condition. Structural repairs are the Lessor's responsibility. The Lessee shall not make structural changes without written consent.<\/li><li><strong>Termination.<\/strong> Either party may terminate by giving {{notice_period}} days' written notice. On expiry or termination the Lessee shall hand back vacant possession in the same condition.<\/li><li><strong>Inspection.<\/strong> The Lessor may inspect the premises at reasonable times on prior notice.<\/li><li><strong>Stamp duty and registration.<\/strong> Stamp duty is paid by e-stamp certificate No. {{estamp_number}}; the expenses of the deed are borne equally by the parties.<\/li><\/ol><h3>Schedule of the property<\/h3><p>{{property_description}}, situated at {{village_locality}}, Tehsil {{tehsil}}, District {{district_name}}, bearing {{property_identifier}}, measuring {{area}} {{area_unit}}, bounded as follows:<\/p><ul><li>North \/ उत्तर: {{boundary_north}}<\/li><li>South \/ दक्षिण: {{boundary_south}}<\/li><li>East \/ पूर्व: {{boundary_east}}<\/li><li>West \/ पश्चिम: {{boundary_west}}<\/li><\/ul><h3>Witnesses \/ गवाह<\/h3>{{#witnesses}}<p>{{@number}}. {{name}}, son\/daughter\/wife of {{parentage}}, resident of {{address}}<\/p>{{\/witnesses}}<p>Lessor: {{seller_name}} · Lessee: {{buyer_name}}<\/p>",
+        "fields": [
+            {
+                "key": "place",
+                "type": "text",
+                "label": "Place",
+                "required": true
+            },
+            {
+                "key": "date",
+                "type": "date",
+                "label": "Date",
+                "required": true
+            },
+            {
+                "key": "seller_name",
+                "type": "text",
+                "label": "Lessor name",
+                "required": true
+            },
+            {
+                "key": "seller_parentage",
+                "type": "text",
+                "label": "Lessor father \/ husband name",
+                "required": true
+            },
+            {
+                "key": "seller_address",
+                "type": "textarea",
+                "label": "Lessor address",
+                "required": true
+            },
+            {
+                "key": "seller_id",
+                "type": "text",
+                "label": "Lessor identity (Aadhaar last four digits \/ PAN)"
+            },
+            {
+                "key": "buyer_name",
+                "type": "text",
+                "label": "Lessee name",
+                "required": true
+            },
+            {
+                "key": "buyer_parentage",
+                "type": "text",
+                "label": "Lessee father \/ husband name",
+                "required": true
+            },
+            {
+                "key": "buyer_address",
+                "type": "textarea",
+                "label": "Lessee address",
+                "required": true
+            },
+            {
+                "key": "buyer_id",
+                "type": "text",
+                "label": "Lessee identity (Aadhaar last four digits \/ PAN)"
+            },
+            {
+                "key": "property_description",
+                "type": "textarea",
+                "label": "Description of the property",
+                "required": true
+            },
+            {
+                "key": "property_identifier",
+                "type": "text",
+                "label": "Khasra \/ plot \/ property number",
+                "required": true
+            },
+            {
+                "key": "village_locality",
+                "type": "text",
+                "label": "Village \/ locality",
+                "required": true
+            },
+            {
+                "key": "tehsil",
+                "type": "text",
+                "label": "Tehsil",
+                "required": true
+            },
+            {
+                "key": "district_name",
+                "type": "text",
+                "label": "District",
+                "required": true
+            },
+            {
+                "key": "area",
+                "type": "number",
+                "label": "Area",
+                "required": true
+            },
+            {
+                "key": "area_unit",
+                "type": "select",
+                "label": "Unit",
+                "required": true,
+                "options": [
+                    "sq. metre",
+                    "sq. ft",
+                    "biswa",
+                    "hectare",
+                    "acre"
+                ]
+            },
+            {
+                "key": "boundary_north",
+                "type": "text",
+                "label": "Boundary - North \/ उत्तर",
+                "required": true
+            },
+            {
+                "key": "boundary_south",
+                "type": "text",
+                "label": "Boundary - South \/ दक्षिण",
+                "required": true
+            },
+            {
+                "key": "boundary_east",
+                "type": "text",
+                "label": "Boundary - East \/ पूर्व",
+                "required": true
+            },
+            {
+                "key": "boundary_west",
+                "type": "text",
+                "label": "Boundary - West \/ पश्चिम",
+                "required": true
+            },
+            {
+                "key": "lease_months",
+                "type": "number",
+                "label": "Term (months)",
+                "required": true
+            },
+            {
+                "key": "lease_start",
+                "type": "date",
+                "label": "Lease starts on",
+                "required": true
+            },
+            {
+                "key": "monthly_rent",
+                "type": "number",
+                "label": "Monthly rent (Rs.)",
+                "required": true
+            },
+            {
+                "key": "rent_mode",
+                "type": "select",
+                "label": "Rent payable by",
+                "required": true,
+                "options": [
+                    "bank transfer",
+                    "cheque",
+                    "UPI"
+                ]
+            },
+            {
+                "key": "rent_due_day",
+                "type": "select",
+                "label": "Rent due on or before",
+                "required": true,
+                "options": [
+                    "5th",
+                    "7th",
+                    "10th"
+                ]
+            },
+            {
+                "key": "security_deposit",
+                "type": "number",
+                "label": "Security deposit (Rs.)",
+                "required": true
+            },
+            {
+                "key": "refund_days",
+                "type": "select",
+                "label": "Deposit refunded within (days)",
+                "required": true,
+                "options": [
+                    "15",
+                    "30"
+                ]
+            },
+            {
+                "key": "permitted_use",
+                "type": "text",
+                "label": "Permitted use (e.g. residential purposes only)",
+                "required": true
+            },
+            {
+                "key": "charges_payable_by",
+                "type": "select",
+                "label": "Usage charges payable by",
+                "required": true,
+                "options": [
+                    "the Lessee",
+                    "the Lessor"
+                ]
+            },
+            {
+                "key": "notice_period",
+                "type": "select",
+                "label": "Notice period (days)",
+                "required": true,
+                "options": [
+                    "30",
+                    "60"
+                ]
+            },
+            {
+                "key": "estamp_number",
+                "type": "text",
+                "label": "e-stamp certificate number",
+                "required": true
+            },
+            {
+                "key": "witnesses",
+                "type": "repeat",
+                "label": "Witnesses",
+                "required": true,
+                "min": 2,
+                "fields": [
+                    {
+                        "key": "name",
+                        "type": "text",
+                        "label": "Witness name",
+                        "required": true
+                    },
+                    {
+                        "key": "parentage",
+                        "type": "text",
+                        "label": "Father \/ husband name",
+                        "required": true
+                    },
+                    {
+                        "key": "address",
+                        "type": "text",
+                        "label": "Witness address",
+                        "required": true
+                    }
+                ]
+            }
+        ],
+        "attachments": [
+            "Ownership document of the Lessor",
+            "Identity and address proofs of both parties",
+            "Police verification form for the tenant (as locally required)",
+            "e-stamp certificate"
+        ],
+        "usage_guidance": "A lease of up to eleven months is not compulsorily registrable; longer terms must be registered. Local rent-control and police verification rules apply. Drafted on the standard statutory\/prescribed pattern for Uttar Pradesh practice. It must be checked by an enrolled advocate against the current law, rules and local court practice before it is published.",
+        "sample_values": {
+            "place": "Lucknow",
+            "date": "2026-12-01",
+            "seller_name": "Suresh Kumar Tiwari",
+            "seller_parentage": "Shri Ram Lal Tiwari",
+            "seller_address": "Village Mohanlalganj, Tehsil Mohanlalganj, District Lucknow",
+            "seller_id": "As per record",
+            "buyer_name": "Anita Devi Mishra",
+            "buyer_parentage": "Shri Rajendra Prasad Mishra",
+            "buyer_address": "22, Gomti Nagar Extension, Lucknow",
+            "buyer_id": "As per record",
+            "property_description": "Residential plot with a double-storey house constructed thereon, situated in Vibhuti Khand, Gomti Nagar, Lucknow",
+            "property_identifier": "Khasra No. 412\/3, Khata No. 00187",
+            "village_locality": "Vibhuti Khand, Gomti Nagar",
+            "tehsil": "Lucknow Sadar",
+            "district_name": "Lucknow",
+            "area": "167.40",
+            "area_unit": "sq. metre",
+            "boundary_north": "Plot No. 412\/2 of Shri Mahesh Chandra",
+            "boundary_south": "12 metre wide public road",
+            "boundary_east": "House of Smt. Kamla Devi",
+            "boundary_west": "Plot No. 412\/4 of Shri Arvind Kumar",
+            "lease_months": "10000",
+            "lease_start": "2026-11-20",
+            "monthly_rent": "10000",
+            "rent_mode": "bank transfer",
+            "rent_due_day": "5th",
+            "security_deposit": "10000",
+            "refund_days": "15",
+            "permitted_use": "As per record",
+            "charges_payable_by": "the Lessee",
+            "notice_period": "30",
+            "estamp_number": "IN-UP12345678901234X",
+            "witnesses": [
+                {
+                    "name": "Rakesh Kumar Srivastava",
+                    "parentage": "Shri Hari Shankar Srivastava",
+                    "address": "9, Aliganj, Lucknow"
+                },
+                {
+                    "name": "Pradeep Kumar Gupta",
+                    "parentage": "Shri Om Prakash Gupta",
+                    "address": "31, Indira Nagar, Lucknow"
+                }
+            ]
+        }
+    },
+    {
+        "title": "Partition deed among co-owners (family settlement)",
+        "category": "deed",
+        "state": "Uttar Pradesh",
+        "audience": "lawyer",
+        "deed_type": "partition",
+        "body": "<h2>बँटवारानामा \/ PARTITION DEED<\/h2><p>This Partition Deed is made at {{place}} on {{date}} among the following co-owners:<\/p>{{#coowners}}<p>{{@number}}. <strong>{{name}}<\/strong>, son\/daughter\/wife of {{parentage}}, resident of {{address}} — share: {{share}}<\/p>{{\/coowners}}<p>(together the <strong>\"Co-owners\"<\/strong>)<\/p><h3>Whereas<\/h3><ol><li>The Co-owners jointly own the property described in the Schedule, which came to them as follows: {{source_of_title}}<\/li><li>The Co-owners wish to divide the property by metes and bounds so that each holds his \/ her share separately, and have agreed on the division below, voluntarily and without coercion.<\/li><\/ol><h3>Now this deed witnesses<\/h3><ol><li>That the Co-owners have divided the property and each Co-owner takes the portion allotted to him \/ her below, as the exclusive owner, with the right to use, enjoy, mutate and transfer it.<\/li><li>That the allotment is as follows: {{allotment_details}}<\/li><li>That each Co-owner acknowledges that he \/ she has received the share due to him \/ her, that the partition is final and that no one has any further claim on the portion of another.<\/li><li>That the Co-owners shall keep common passages, drains and boundary walls in common use as described: {{common_areas}}<\/li><li>That, if owelty or equalisation money is payable, it is: {{equalisation}}<\/li><li>That stamp duty is paid by e-stamp certificate No. {{estamp_number}} and the expenses are shared in proportion to the shares.<\/li><\/ol><h3>Schedule of the property<\/h3><p>{{property_description}}, situated at {{village_locality}}, Tehsil {{tehsil}}, District {{district_name}}, bearing {{property_identifier}}, measuring {{area}} {{area_unit}}, bounded as follows:<\/p><ul><li>North \/ उत्तर: {{boundary_north}}<\/li><li>South \/ दक्षिण: {{boundary_south}}<\/li><li>East \/ पूर्व: {{boundary_east}}<\/li><li>West \/ पश्चिम: {{boundary_west}}<\/li><\/ul><h3>Witnesses \/ गवाह<\/h3>{{#witnesses}}<p>{{@number}}. {{name}}, son\/daughter\/wife of {{parentage}}, resident of {{address}}<\/p>{{\/witnesses}}<p>Signed by all the Co-owners as named above.<\/p>",
+        "fields": [
+            {
+                "key": "place",
+                "type": "text",
+                "label": "Place",
+                "required": true
+            },
+            {
+                "key": "date",
+                "type": "date",
+                "label": "Date",
+                "required": true
+            },
+            {
+                "key": "coowners",
+                "type": "repeat",
+                "label": "Co-owners",
+                "required": true,
+                "min": 2,
+                "fields": [
+                    {
+                        "key": "name",
+                        "type": "text",
+                        "label": "Name",
+                        "required": true
+                    },
+                    {
+                        "key": "parentage",
+                        "type": "text",
+                        "label": "Father \/ husband name",
+                        "required": true
+                    },
+                    {
+                        "key": "address",
+                        "type": "text",
+                        "label": "Address",
+                        "required": true
+                    },
+                    {
+                        "key": "share",
+                        "type": "text",
+                        "label": "Share (e.g. 1\/3)",
+                        "required": true
+                    }
+                ]
+            },
+            {
+                "key": "property_description",
+                "type": "textarea",
+                "label": "Description of the property",
+                "required": true
+            },
+            {
+                "key": "property_identifier",
+                "type": "text",
+                "label": "Khasra \/ plot \/ property number",
+                "required": true
+            },
+            {
+                "key": "village_locality",
+                "type": "text",
+                "label": "Village \/ locality",
+                "required": true
+            },
+            {
+                "key": "tehsil",
+                "type": "text",
+                "label": "Tehsil",
+                "required": true
+            },
+            {
+                "key": "district_name",
+                "type": "text",
+                "label": "District",
+                "required": true
+            },
+            {
+                "key": "area",
+                "type": "number",
+                "label": "Area",
+                "required": true
+            },
+            {
+                "key": "area_unit",
+                "type": "select",
+                "label": "Unit",
+                "required": true,
+                "options": [
+                    "sq. metre",
+                    "sq. ft",
+                    "biswa",
+                    "hectare",
+                    "acre"
+                ]
+            },
+            {
+                "key": "boundary_north",
+                "type": "text",
+                "label": "Boundary - North \/ उत्तर",
+                "required": true
+            },
+            {
+                "key": "boundary_south",
+                "type": "text",
+                "label": "Boundary - South \/ दक्षिण",
+                "required": true
+            },
+            {
+                "key": "boundary_east",
+                "type": "text",
+                "label": "Boundary - East \/ पूर्व",
+                "required": true
+            },
+            {
+                "key": "boundary_west",
+                "type": "text",
+                "label": "Boundary - West \/ पश्चिम",
+                "required": true
+            },
+            {
+                "key": "source_of_title",
+                "type": "textarea",
+                "label": "How the Co-owners came to own the property",
+                "required": true
+            },
+            {
+                "key": "allotment_details",
+                "type": "textarea",
+                "label": "Portion allotted to each Co-owner (with boundaries)",
+                "required": true
+            },
+            {
+                "key": "common_areas",
+                "type": "text",
+                "label": "Common passage \/ drain \/ wall arrangement",
+                "required": true
+            },
+            {
+                "key": "equalisation",
+                "type": "text",
+                "label": "Equalisation money, if any (write \"none\" if none)",
+                "required": true
+            },
+            {
+                "key": "estamp_number",
+                "type": "text",
+                "label": "e-stamp certificate number",
+                "required": true
+            },
+            {
+                "key": "witnesses",
+                "type": "repeat",
+                "label": "Witnesses",
+                "required": true,
+                "min": 2,
+                "fields": [
+                    {
+                        "key": "name",
+                        "type": "text",
+                        "label": "Witness name",
+                        "required": true
+                    },
+                    {
+                        "key": "parentage",
+                        "type": "text",
+                        "label": "Father \/ husband name",
+                        "required": true
+                    },
+                    {
+                        "key": "address",
+                        "type": "text",
+                        "label": "Witness address",
+                        "required": true
+                    }
+                ]
+            }
+        ],
+        "attachments": [
+            "Title deed or succession documents",
+            "Khatauni extract",
+            "Identity and address proofs of all Co-owners",
+            "Site plan or map showing the division",
+            "e-stamp certificate"
+        ],
+        "usage_guidance": "A partition of immovable property by a written instrument must be registered. For agricultural land confirm local partition procedure under the Revenue Code before using this form. Drafted on the standard statutory\/prescribed pattern for Uttar Pradesh practice. It must be checked by an enrolled advocate against the current law, rules and local court practice before it is published.",
+        "sample_values": {
+            "place": "Lucknow",
+            "date": "2026-12-01",
+            "coowners": [
+                {
+                    "name": "Mahesh Prasad Dwivedi",
+                    "parentage": "Late Shri Brij Mohan Dwivedi",
+                    "address": "7, Civil Lines, Kanpur",
+                    "share": "1\/2"
+                },
+                {
+                    "name": "Suresh Prasad Dwivedi",
+                    "parentage": "Late Shri Brij Mohan Dwivedi",
+                    "address": "7, Civil Lines, Kanpur",
+                    "share": "1\/2"
+                }
+            ],
+            "property_description": "Residential plot with a double-storey house constructed thereon, situated in Vibhuti Khand, Gomti Nagar, Lucknow",
+            "property_identifier": "Khasra No. 412\/3, Khata No. 00187",
+            "village_locality": "Vibhuti Khand, Gomti Nagar",
+            "tehsil": "Lucknow Sadar",
+            "district_name": "Lucknow",
+            "area": "167.40",
+            "area_unit": "sq. metre",
+            "boundary_north": "Plot No. 412\/2 of Shri Mahesh Chandra",
+            "boundary_south": "12 metre wide public road",
+            "boundary_east": "House of Smt. Kamla Devi",
+            "boundary_west": "Plot No. 412\/4 of Shri Arvind Kumar",
+            "source_of_title": "The Seller acquired the property by a registered sale deed dated 12 March 2011, registered in Book No. 1, Volume 4821, at pages 101 to 126, Sub-Registrar Lucknow.",
+            "allotment_details": "As per record",
+            "common_areas": "As per record",
+            "equalisation": "As per record",
+            "estamp_number": "IN-UP12345678901234X",
+            "witnesses": [
+                {
+                    "name": "Rakesh Kumar Srivastava",
+                    "parentage": "Shri Hari Shankar Srivastava",
+                    "address": "9, Aliganj, Lucknow"
+                },
+                {
+                    "name": "Pradeep Kumar Gupta",
+                    "parentage": "Shri Om Prakash Gupta",
+                    "address": "31, Indira Nagar, Lucknow"
+                }
+            ]
+        }
+    }
+]

@@ -1,17 +1,19 @@
 <?php
 
-namespace OmEpsilon\Platform\Http\Controllers;
+namespace HighEpsilon\Platform\Http\Controllers;
 
+use HighEpsilon\Platform\Api\Api;
+use HighEpsilon\Platform\Models\User;
+use HighEpsilon\Platform\Support\Audit;
+use HighEpsilon\Platform\Support\PasswordPolicy;
+use HighEpsilon\Platform\Support\SignIn;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rules\Password as PasswordRule;
 use Illuminate\Validation\ValidationException;
-use OmEpsilon\Platform\Models\User;
-use OmEpsilon\Platform\Support\Audit;
 
 class AccountController extends Controller
 {
@@ -29,7 +31,7 @@ class AccountController extends Controller
         abort_unless(config('platform.surface') === 'website', 404);
         $data = $request->validate([
             'name' => 'required|string|max:150', 'email' => 'required|email|max:255|unique:users',
-            'mobile' => 'required|string|max:30', 'password' => ['required', 'confirmed', \OmEpsilon\Platform\Support\PasswordPolicy::rule()],
+            'mobile' => 'required|string|max:30', 'password' => ['required', 'confirmed', PasswordPolicy::rule()],
             'account_type' => 'required|in:lawyer,client',
         ]);
         $user = DB::transaction(function () use ($data) {
@@ -51,7 +53,7 @@ class AccountController extends Controller
     public function login(Request $request)
     {
         $request->validate(['email' => 'required|email', 'password' => 'required|string', 'code' => 'nullable|string|max:40']);
-        Auth::login(\OmEpsilon\Platform\Support\SignIn::verify($request, config('platform.login_types', [])));
+        Auth::login(SignIn::verify($request, config('platform.login_types', [])));
         $request->session()->regenerate();
 
         return $this->session($request);
@@ -75,12 +77,14 @@ class AccountController extends Controller
             abort_unless($user->account_status === 'unverified', 403);
             $user->email_verified_at = now();
             $user->account_status = 'active';
-            $user->public_id = match ($user->account_type) { 'lawyer' => 'LAW-', 'staff' => 'STF-', default => 'CLI-' }.Str::ulid();
+            $user->public_id = match ($user->account_type) {
+                'lawyer' => 'LAW-', 'staff' => 'STF-', default => 'CLI-'
+            }.Str::ulid();
             $user->save();
             Audit::record($user->id, 'account.activated', 'user', $user->id);
         });
 
-        if (\OmEpsilon\Platform\Api\Api::isPage($request)) {
+        if (Api::isPage($request)) {
             return redirect('/dashboard')->with('status', 'Email verified. Your basic account is active.');
         }
 
@@ -109,7 +113,7 @@ class AccountController extends Controller
     public function reset(Request $request)
     {
         $data = $request->validate(['email' => 'required|email', 'token' => 'required|string',
-            'password' => ['required', 'confirmed', \OmEpsilon\Platform\Support\PasswordPolicy::rule()]]);
+            'password' => ['required', 'confirmed', PasswordPolicy::rule()]]);
         if (! User::where('email', $data['email'])->whereIn('account_type', config('platform.login_types', []))->exists()) {
             throw ValidationException::withMessages(['token' => ['The recovery link could not be verified.']]);
         }

@@ -1,6 +1,6 @@
 <?php
 
-namespace OmEpsilon\Platform\Notifications;
+namespace HighEpsilon\Platform\Notifications;
 
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Bus\Queueable;

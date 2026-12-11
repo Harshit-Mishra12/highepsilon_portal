@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use HighEpsilon\Platform\Models\User;
+use HighEpsilon\Platform\Support\Audit;
+use HighEpsilon\Platform\Support\Entitlements;
+use HighEpsilon\Platform\Support\Health;
+use HighEpsilon\Platform\Support\Money;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use OmEpsilon\Platform\Support\Audit;
-use OmEpsilon\Platform\Support\Entitlements;
-use OmEpsilon\Platform\Support\Health;
-use OmEpsilon\Platform\Support\Money;
-use OmEpsilon\Platform\Support\PracticeAccess;
 
 class OperationsController extends Controller
 {
@@ -27,7 +28,7 @@ class OperationsController extends Controller
     {
         $data = $request->validate(['lawyer_seats' => 'required|integer|min:1|max:500', 'expires_on' => 'required|date|after:today',
             'payment_reference' => 'required|string|min:4|max:120', 'reason' => 'required|string|min:10|max:2000', 'confirm_verified' => 'accepted']);
-        $action = Entitlements::record($request->user(), $practice, (int) $data['lawyer_seats'], \Illuminate\Support\Carbon::parse($data['expires_on'], config('workspace.display_timezone'))->endOfDay()->utc(),
+        $action = Entitlements::record($request->user(), $practice, (int) $data['lawyer_seats'], Carbon::parse($data['expires_on'], config('workspace.display_timezone'))->endOfDay()->utc(),
             $data['payment_reference'], $data['reason']);
 
         return back()->with('status', "Plan term recorded ($action). Seat limits apply to invitations, approvals and reactivations immediately.");
@@ -70,7 +71,10 @@ class OperationsController extends Controller
         $accounts = DB::table('users')->whereIn('account_type', ['lawyer', 'client', 'staff'])
             ->when($data['q'] ?? null, fn ($q, $term) => $q->where(fn ($part) => $part->where('name', 'like', '%'.$term.'%')->orWhere('email', 'like', '%'.$term.'%')->orWhere('public_id', $term)))
             ->when($data['status'] ?? null, fn ($q, $status) => $q->where('account_status', $status))->orderByDesc('id')->paginate(25)->withQueryString();
-        return view('operations.accounts', compact('accounts'));
+        $actions = DB::table('account_actions')->join('users as admins', 'admins.id', '=', 'account_actions.actor_id')->whereIn('account_actions.user_id', $accounts->pluck('id'))
+            ->orderByDesc('account_actions.id')->get(['account_actions.*', 'admins.name as admin_name'])->groupBy('user_id');
+
+        return view('operations.accounts', compact('accounts', 'actions'));
     }
 
     public function account(Request $request, int $user)
@@ -84,27 +88,31 @@ class OperationsController extends Controller
             abort_if($record->account_status === $data['status'], 409, 'No account state change.');
             DB::table('users')->where('id', $user)->update(['account_status' => $data['status'], 'remember_token' => null, 'updated_at' => now()]);
             DB::table('sessions')->where('user_id', $user)->delete();
-            DB::table('personal_access_tokens')->where(['tokenable_type' => \OmEpsilon\Platform\Models\User::class, 'tokenable_id' => $user])->delete();
+            DB::table('personal_access_tokens')->where(['tokenable_type' => User::class, 'tokenable_id' => $user])->delete();
             $id = DB::table('account_actions')->insertGetId(['user_id' => $user, 'actor_id' => $request->user()->id, 'previous_status' => $record->account_status, 'status' => $data['status'], 'reason' => $data['reason'], 'created_at' => now()]);
             Audit::record($request->user()->id, 'account.'.$data['status'], 'account_action', $id);
         });
+
         return back()->with('status', 'Account state changed and sessions revoked. Professional approval and plan requirements still apply.');
     }
 
     public function plans()
     {
         $plans = DB::table('subscription_plans')->orderByDesc('id')->paginate(25);
+
         return view('operations.plans', compact('plans'));
     }
 
     public function createPlan(Request $request)
     {
         $data = $request->validate(['name' => 'required|string|max:150', 'term' => 'required|in:monthly,yearly', 'amount' => 'required|string', 'lawyer_seats' => 'required|integer|min:1|max:100000']);
-        $minor = Money::minor($data['amount']); abort_unless($minor > 0, 422);
+        $minor = Money::minor($data['amount']);
+        abort_unless($minor > 0, 422);
         DB::transaction(function () use ($data, $minor, $request) {
             $id = DB::table('subscription_plans')->insertGetId(['name' => $data['name'], 'term' => $data['term'], 'price_minor' => $minor, 'currency' => 'INR', 'lawyer_seats' => $data['lawyer_seats'], 'active' => false, 'created_at' => now(), 'updated_at' => now()]);
             Audit::record($request->user()->id, 'plan.draft_version_created', 'subscription_plan', $id);
         });
+
         return back()->with('status', 'Immutable draft plan version created. Billing/provider activation remains unavailable; no practice entitlement was granted.');
     }
 
@@ -130,8 +138,8 @@ class OperationsController extends Controller
             ->when($data['practice'] ?? null, fn ($q, $v) => $q->where('audit_events.practice_id', $v))
             ->when($data['subject_type'] ?? null, fn ($q, $v) => $q->where('audit_events.subject_type', $v))
             ->when($data['subject_id'] ?? null, fn ($q, $v) => $q->where('audit_events.subject_id', $v))
-            ->when($data['from'] ?? null, fn ($q, $v) => $q->where('audit_events.created_at', '>=', \Illuminate\Support\Carbon::parse($v, $tz)->startOfDay()->utc()))
-            ->when($data['to'] ?? null, fn ($q, $v) => $q->where('audit_events.created_at', '<=', \Illuminate\Support\Carbon::parse($v, $tz)->endOfDay()->utc()))
+            ->when($data['from'] ?? null, fn ($q, $v) => $q->where('audit_events.created_at', '>=', Carbon::parse($v, $tz)->startOfDay()->utc()))
+            ->when($data['to'] ?? null, fn ($q, $v) => $q->where('audit_events.created_at', '<=', Carbon::parse($v, $tz)->endOfDay()->utc()))
             ->orderByDesc('audit_events.id');
 
         return [$query, $data];
@@ -149,7 +157,7 @@ class OperationsController extends Controller
                 $out = fopen('php://output', 'w');
                 fputcsv($out, ['id', 'time_ist', 'actor_id', 'actor_email', 'actor_role', 'practice_id', 'action', 'subject_type', 'subject_id', 'observed_ip']);
                 foreach ($query->limit(5000)->get() as $e) {
-                    fputcsv($out, [$e->id, \Illuminate\Support\Carbon::parse($e->created_at, 'UTC')->timezone($tz)->format('Y-m-d H:i:s'), $e->actor_id, $e->actor_email, $e->actor_role, $e->practice_id, $e->action, $e->subject_type, $e->subject_id, $e->ip_address]);
+                    fputcsv($out, [$e->id, Carbon::parse($e->created_at, 'UTC')->timezone($tz)->format('Y-m-d H:i:s'), $e->actor_id, $e->actor_email, $e->actor_role, $e->practice_id, $e->action, $e->subject_type, $e->subject_id, $e->ip_address]);
                 }
                 fclose($out);
             }, 'audit-events.csv', ['Content-Type' => 'text/csv; charset=UTF-8', 'Cache-Control' => 'no-store']);

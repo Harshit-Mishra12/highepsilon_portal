@@ -2,15 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use HighEpsilon\Platform\Http\Controllers\ProfileController;
+use HighEpsilon\Platform\Models\User;
+use HighEpsilon\Platform\Support\AdminAccess;
+use HighEpsilon\Platform\Support\Audit;
+use HighEpsilon\Platform\Support\Settings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
-use OmEpsilon\Platform\Http\Controllers\ProfileController;
-use OmEpsilon\Platform\Models\User;
-use OmEpsilon\Platform\Support\AdminAccess;
-use OmEpsilon\Platform\Support\Audit;
-use OmEpsilon\Platform\Support\Settings;
 
 /** SA-01 profile publication review, SA-05 settings and administrative staff capabilities. */
 class GovernanceController extends Controller

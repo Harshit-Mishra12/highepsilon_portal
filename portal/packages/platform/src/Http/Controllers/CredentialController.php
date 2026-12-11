@@ -1,12 +1,12 @@
 <?php
 
-namespace OmEpsilon\Platform\Http\Controllers;
+namespace HighEpsilon\Platform\Http\Controllers;
 
+use HighEpsilon\Platform\Jobs\ScanCredential;
+use HighEpsilon\Platform\Support\Audit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use OmEpsilon\Platform\Jobs\ScanCredential;
-use OmEpsilon\Platform\Support\Audit;
 
 class CredentialController extends Controller
 {

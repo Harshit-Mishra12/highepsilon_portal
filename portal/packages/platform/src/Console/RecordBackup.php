@@ -1,10 +1,10 @@
 <?php
 
-namespace OmEpsilon\Platform\Console;
+namespace HighEpsilon\Platform\Console;
 
+use HighEpsilon\Platform\Support\Audit;
+use HighEpsilon\Platform\Support\Health;
 use Illuminate\Console\Command;
-use OmEpsilon\Platform\Support\Audit;
-use OmEpsilon\Platform\Support\Health;
 
 class RecordBackup extends Command
 {

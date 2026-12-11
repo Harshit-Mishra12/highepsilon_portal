@@ -1,12 +1,12 @@
 <?php
 
-namespace OmEpsilon\Platform\Support;
+namespace HighEpsilon\Platform\Support;
 
+use HighEpsilon\Platform\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
-use OmEpsilon\Platform\Models\User;
 
 /** PL-01 credential check shared by the token API and the Admin web sign-in: attempt limits, closed accounts, then the optional second step. */
 class SignIn

@@ -2,11 +2,12 @@
 
 namespace Tests\Feature;
 
+use HighEpsilon\Platform\Support\Entitlements;
+use HighEpsilon\Platform\Testing\FoundationFixtures;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
-use OmEpsilon\Platform\Support\Entitlements;
-use OmEpsilon\Platform\Testing\FoundationFixtures;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\TestCase;
 use Tests\WebsiteRoundTrip;
 
@@ -74,7 +75,7 @@ class SeatScenarioTest extends TestCase
         try {
             $call();
             $this->fail('The change should have been refused.');
-        } catch (\Symfony\Component\HttpKernel\Exception\HttpException $e) {
+        } catch (HttpException $e) {
             $this->assertSame(409, $e->getStatusCode());
         }
     }

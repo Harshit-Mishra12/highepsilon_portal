@@ -1,17 +1,17 @@
 <?php
 
-namespace OmEpsilon\Platform\Console;
+namespace HighEpsilon\Platform\Console;
 
+use HighEpsilon\Platform\Payments\Payments;
+use HighEpsilon\Platform\Payments\Settlement;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
-use OmEpsilon\Platform\Payments\Payments;
-use OmEpsilon\Platform\Payments\Settlement;
 
 /**
  * Local-only cast for exercising every scenario: six approved, publicly listed Lawyers (own practices, simulated plans, open slots),
- * six verified Clients and bookings in different states. Everything is synthetic, uses @demo.om-epsilon.test addresses and goes
+ * six verified Clients and bookings in different states. Everything is synthetic, uses @demo.highepsilon.test addresses and goes
  * through the same payment code as real use. Safe to run again: existing demo accounts are kept. Login details are written to the
  * ignored storage/local-setup/LOCAL-ACCESS.txt, never printed.
  */
@@ -45,7 +45,7 @@ class DemoData extends Command
         $lawyers = [];
         foreach (self::LAWYERS as $i => [$name, $city, $languages, $areas, $courts, $fee, $years]) {
             $n = $i + 1;
-            $email = "demo.lawyer$n@demo.om-epsilon.test";
+            $email = "demo.lawyer$n@demo.highepsilon.test";
             $user = DB::table('users')->where('email', $email)->first() ?? $this->user($name, $email, 'lawyer', $password, $made);
             $lawyers[] = $user;
             if (DB::table('lawyer_applications')->where('user_id', $user->id)->exists()) {
@@ -70,7 +70,7 @@ class DemoData extends Command
         }
         $clients = [];
         foreach (self::CLIENTS as $i => $name) {
-            $email = 'demo.client'.($i + 1).'@demo.om-epsilon.test';
+            $email = 'demo.client'.($i + 1).'@demo.highepsilon.test';
             $clients[] = DB::table('users')->where('email', $email)->first() ?? $this->user($name, $email, 'client', $password, $made);
         }
         if (! DB::table('bookings')->whereIn('client_id', collect($clients)->pluck('id'))->exists()) {
@@ -140,7 +140,7 @@ class DemoData extends Command
         if (! app()->environment('local') || ! is_dir(dirname($path))) {
             return;
         }
-        $lines = ["\nSynthetic demo cast (".now()->toDateString().") — one shared password for all of them, local development only", 'Password: '.$password];
+        $lines = ["\nSynthetic demo cast (".now()->toDateString().') — one shared password for all of them, local development only', 'Password: '.$password];
         foreach ($made as [$type, $email]) {
             $lines[] = ucfirst($type).': '.$email;
         }

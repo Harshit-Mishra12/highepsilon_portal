@@ -1,14 +1,13 @@
 <?php
 
-namespace OmEpsilon\Platform\Http\Controllers;
+namespace HighEpsilon\Platform\Http\Controllers;
 
+use HighEpsilon\Platform\Payments\Payments;
+use HighEpsilon\Platform\Support\Audit;
+use HighEpsilon\Platform\Support\Entitlements;
+use HighEpsilon\Platform\Support\PracticeAccess as Access;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use OmEpsilon\Platform\Payments\Payments;
-use OmEpsilon\Platform\Payments\Settlement;
-use OmEpsilon\Platform\Support\Audit;
-use OmEpsilon\Platform\Support\Entitlements;
-use OmEpsilon\Platform\Support\PracticeAccess as Access;
 
 /** Plan billing, checkout, the provider event endpoint and receipts. Every screen says when the provider is a simulator. */
 class PaymentController extends Controller
@@ -40,6 +39,8 @@ class PaymentController extends Controller
         $data = $request->validate(['plan_id' => 'required|integer']);
         $plan = DB::table('subscription_plans')->where(['id' => $data['plan_id'], 'active' => true])->first();
         abort_unless($plan, 404);
+        // Never take money for a plan that cannot be applied.
+        abort_if($short = Entitlements::seatShortfall($practice, (int) $plan->lawyer_seats), 409, (string) $short);
         // One open checkout per practice and plan: repeating the click returns the same order instead of a second charge.
         $open = DB::table('payment_orders')->where(['practice_id' => $practice, 'purpose' => 'plan', 'subject_id' => $plan->id, 'status' => 'created'])->where('payer_id', $request->user()->id)->first();
         $order = $open ?: Payments::order('plan', $request->user()->id, $practice, $plan->id, (int) $plan->price_minor,

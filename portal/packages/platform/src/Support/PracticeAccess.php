@@ -1,14 +1,16 @@
 <?php
 
-namespace OmEpsilon\Platform\Support;
+namespace HighEpsilon\Platform\Support;
 
+use HighEpsilon\Platform\Models\User;
+use HighEpsilon\Platform\Payments\Payments;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
-use OmEpsilon\Platform\Models\User;
 
 final class PracticeAccess
 {
     public const LAWYERS = ['firm_administrator', 'senior_lawyer', 'junior_lawyer'];
+
     public const ROLES = ['firm_administrator', 'senior_lawyer', 'junior_lawyer', 'clerk', 'accountant'];
 
     public static function membership(User $user, int $practice, bool $write = false): object
@@ -25,6 +27,7 @@ final class PracticeAccess
         if ($write) {
             self::entitlement($practice);
         }
+
         return $member;
     }
 
@@ -34,9 +37,10 @@ final class PracticeAccess
         $demo = $record && $record->source === 'local_demo' && app()->environment(['local', 'testing'])
             && DB::table('practices')->where('id', $practice)->where('is_demo', true)->exists();
         $recorded = $record && $record->source === 'admin_recorded' && config('workspace.admin_plan_assignment') && $record->verified_payment_reference;
-        $simulated = $record && $record->source === 'simulated' && \OmEpsilon\Platform\Payments\Payments::simulated() && $record->verified_payment_reference;
-        abort_unless($record && ($demo || $recorded || $simulated || ($record->source === 'provider' && $record->verified_payment_reference)), 403, 'An eligible practice plan is required. Live billing is not configured.');
+        $simulated = $record && $record->source === 'simulated' && Payments::simulated() && $record->verified_payment_reference;
+        abort_unless($record && ($demo || $recorded || $simulated || ($record->source === 'provider' && $record->verified_payment_reference)), 403, 'Your practice needs an active plan to do this. Open your practice, choose a plan under Plan & billing, then try again.');
         abort_if(self::usedSeats($practice) > $record->lawyer_seats, 409, 'Resolve excess lawyer memberships.');
+
         return $record;
     }
 
@@ -53,8 +57,11 @@ final class PracticeAccess
 
     public static function allows(object $member, string $action): bool
     {
-        if ($member->role === 'firm_administrator') return true;
+        if ($member->role === 'firm_administrator') {
+            return true;
+        }
         $permissions = json_decode($member->permissions ?? '[]', true) ?: [];
+
         return match ($action) {
             'manage_team' => false,
             'fees' => $member->role === 'senior_lawyer' || ($member->role === 'accountant' && in_array('fees', $permissions, true)),
@@ -77,6 +84,7 @@ final class PracticeAccess
             $query->whereExists(fn (Builder $q) => $q->selectRaw('1')->from('case_assignments')
                 ->whereColumn('case_assignments.legal_case_id', 'legal_cases.id')->where('case_assignments.user_id', $user->id)->where('case_assignments.active', true));
         }
+
         return $query;
     }
 
@@ -86,6 +94,7 @@ final class PracticeAccess
         self::require($member, $action);
         $record = self::cases($user, $member)->where('legal_cases.id', $case)->first();
         abort_unless($record, 404);
+
         return [$member, $record];
     }
 }

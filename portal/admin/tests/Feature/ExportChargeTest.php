@@ -2,14 +2,15 @@
 
 namespace Tests\Feature;
 
+use HighEpsilon\Platform\Documents\Templates;
+use HighEpsilon\Platform\Payments\Payments;
+use HighEpsilon\Platform\Support\Rates;
+use HighEpsilon\Platform\Testing\FoundationFixtures;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
-use OmEpsilon\Platform\Documents\Templates;
-use OmEpsilon\Platform\Payments\Payments;
-use OmEpsilon\Platform\Support\Rates;
-use OmEpsilon\Platform\Testing\FoundationFixtures;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 use Tests\WebsiteRoundTrip;
 
@@ -37,7 +38,7 @@ class ExportChargeTest extends TestCase
         $practice = $this->practiceFor($owner);
         $this->actingAs($owner)->post("/practices/$practice/drafts", ['kind' => 'application', 'title' => 'Name change', 'template_revision_id' => $revision])->assertRedirect();
         $draft = DB::table('drafts')->value('id');
-        $this->actingAs($owner)->post("/practices/$practice/drafts/$draft", ['title' => 'Name change', 'values' => ['name' => 'Asha Rao'], 'base_revision' => 1, 'change_key' => (string) \Illuminate\Support\Str::uuid()])->assertRedirect();
+        $this->actingAs($owner)->post("/practices/$practice/drafts/$draft", ['title' => 'Name change', 'values' => ['name' => 'Asha Rao'], 'base_revision' => 1, 'change_key' => (string) Str::uuid()])->assertRedirect();
 
         return [$admin, $owner, $practice, $draft];
     }

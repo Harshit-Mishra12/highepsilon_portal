@@ -1,9 +1,9 @@
 <?php
 
-namespace OmEpsilon\Platform\Support;
+namespace HighEpsilon\Platform\Support;
 
+use HighEpsilon\Platform\Models\User;
 use Illuminate\Support\Facades\DB;
-use OmEpsilon\Platform\Models\User;
 
 /**
  * PL-06 membership rules. Eligibility is recomputed on every access, so a revoked link, assignment or membership removes

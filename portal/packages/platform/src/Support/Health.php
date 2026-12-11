@@ -1,9 +1,10 @@
 <?php
 
-namespace OmEpsilon\Platform\Support;
+namespace HighEpsilon\Platform\Support;
 
+use HighEpsilon\Platform\Documents\PdfRenderer;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use OmEpsilon\Platform\Documents\PdfRenderer;
 
 /**
  * SA-05 integration and backup status. Every check reports ok, warn or fail with a plain reason and never exposes secrets,
@@ -38,7 +39,7 @@ final class Health
         $queue = config('queue.default');
         $pending = $queue === 'database' ? DB::table('jobs')->count() : null;
         $oldest = $queue === 'database' ? DB::table('jobs')->min('created_at') : null;
-        $stale = $oldest && (int) abs(now()->diffInMinutes(\Illuminate\Support\Carbon::createFromTimestamp((int) $oldest))) > 15;
+        $stale = $oldest && (int) abs(now()->diffInMinutes(Carbon::createFromTimestamp((int) $oldest))) > 15;
         $checks[] = self::item('Queue worker', $failed > 0 || $stale ? 'warn' : 'ok',
             "Driver: $queue. ".($pending !== null ? "$pending waiting. " : '').($stale ? 'The oldest job has waited over 15 minutes; check that the worker is running. ' : '').
             ($failed > 0 ? "$failed job(s) failed in the last 24 hours." : 'No failed jobs in the last 24 hours.').($queue === 'sync' ? ' Jobs run immediately; a queued worker is required in production.' : ''));
@@ -46,7 +47,7 @@ final class Health
         $beat = DB::table('operations_heartbeats')->where('name', 'scheduler')->first();
         $checks[] = $beat && abs(now()->diffInMinutes($beat->recorded_at)) <= 5
             ? self::item('Scheduler', 'ok', 'Last run '.(int) abs(now()->diffInMinutes($beat->recorded_at)).' minute(s) ago.')
-            : self::item('Scheduler', 'warn', $beat ? 'Last ran '.\Illuminate\Support\Carbon::parse($beat->recorded_at)->diffForHumans().'. Reminders are not being sent; check that schedule:work is running.' : 'No run has been recorded. Start schedule:work or add the cron entry.');
+            : self::item('Scheduler', 'warn', $beat ? 'Last ran '.Carbon::parse($beat->recorded_at)->diffForHumans().'. Reminders are not being sent; check that schedule:work is running.' : 'No run has been recorded. Start schedule:work or add the cron entry.');
 
         $mailer = config('mail.default');
         $checks[] = in_array($mailer, ['log', 'array'], true)
@@ -57,6 +58,23 @@ final class Health
         $checks[] = $binary && is_file($binary)
             ? self::item('Malware scanner', 'ok', 'Scanner program found. Uploads are scanned before anyone can open them.')
             : self::item('Malware scanner', 'fail', 'No scanner is configured. Uploads stay unreadable (fail closed) until one is.');
+
+        $waiting = DB::table('stored_files')->whereIn('scan_status', ['pending_scan', 'scanner_unavailable'])->where('updated_at', '<', now()->subMinutes(30))->count()
+            + DB::table('credential_files')->whereIn('scan_status', ['pending_scan', 'scanner_unavailable'])->where('updated_at', '<', now()->subMinutes(30))->count();
+        $checks[] = $waiting > 0
+            ? self::item('File scan backlog', 'warn', "$waiting file(s) have waited over 30 minutes for a safety scan and stay unreadable meanwhile. Check the worker and scanner; platform:rescan-files queues them again.")
+            : self::item('File scan backlog', 'ok', 'No file is waiting for a safety scan.');
+
+        $push = config('workspace.push_driver', 'none');
+        $devices = DB::table('device_tokens')->whereNull('revoked_at')->count();
+        $checks[] = $push === 'none'
+            ? self::item('Push notifications', 'warn', "No push provider is configured; $devices phone(s) are registered but nothing is sent. Notices still appear in the app.")
+            : self::item('Push notifications', $push === 'fake' ? 'warn' : 'ok', $push === 'fake' ? 'Test sender is active (messages are recorded, not delivered).' : "Provider '$push' is configured; $devices phone(s) registered.");
+
+        $payments = config('workspace.payments_driver', 'none');
+        $checks[] = $payments === 'none'
+            ? self::item('Payments', 'warn', 'No payment provider is configured. Plan purchases and bookings cannot be paid.')
+            : self::item('Payments', $payments === 'simulated' ? 'warn' : 'ok', $payments === 'simulated' ? 'Simulator is active. No real money moves.' : "Provider '$payments' is configured.");
 
         $path = storage_path('app');
         $free = @disk_free_space($path);
@@ -91,6 +109,15 @@ final class Health
             $backup->status !== 'ok' => self::item('Backup', 'fail', 'The last backup was recorded as failed'.($backup->detail ? ': '.$backup->detail : '.')),
             $age > self::BACKUP_MAX_HOURS => self::item('Backup', 'warn', "The last good backup was recorded $age hours ago."),
             default => self::item('Backup', 'ok', "Last good backup recorded $age hour(s) ago".($backup->detail ? ' ('.$backup->detail.')' : '').'.'),
+        };
+
+        $restore = DB::table('operations_heartbeats')->where('name', 'restore_check')->first();
+        $restoreAge = $restore ? (int) abs(now()->diffInDays($restore->recorded_at)) : null;
+        $checks[] = match (true) {
+            ! $restore => self::item('Restore test', 'warn', 'No restore test has been recorded. A backup is only proven once it has been restored: run platform:restore-check.'),
+            $restore->status !== 'ok' => self::item('Restore test', 'fail', 'The last restore test failed'.($restore->detail ? ': '.$restore->detail : '.')),
+            $restoreAge > 35 => self::item('Restore test', 'warn', "The last restore test was $restoreAge days ago."),
+            default => self::item('Restore test', 'ok', 'Last restore test passed ('.$restore->detail.').'),
         };
 
         $triggers = DB::getDriverName() === 'mysql' ? count(DB::select("SHOW TRIGGERS WHERE `Table` = 'audit_events'")) : 0;

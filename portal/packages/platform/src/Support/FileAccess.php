@@ -1,9 +1,10 @@
 <?php
 
-namespace OmEpsilon\Platform\Support;
+namespace HighEpsilon\Platform\Support;
 
+use HighEpsilon\Platform\Models\User;
 use Illuminate\Support\Facades\DB;
-use OmEpsilon\Platform\Models\User;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /** Single decision point for every stored-file read: owner, practice/case permission, or an active explicit share. */
 final class FileAccess
@@ -63,7 +64,7 @@ final class FileAccess
     {
         try {
             return PracticeAccess::membership($user, $practice);
-        } catch (\Symfony\Component\HttpKernel\Exception\HttpException) {
+        } catch (HttpException) {
             return null;
         }
     }

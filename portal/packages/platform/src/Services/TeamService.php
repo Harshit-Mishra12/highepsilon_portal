@@ -1,13 +1,13 @@
 <?php
 
-namespace OmEpsilon\Platform\Services;
+namespace HighEpsilon\Platform\Services;
 
+use HighEpsilon\Platform\Models\User;
+use HighEpsilon\Platform\Notifications\TeamInvitation;
+use HighEpsilon\Platform\Support\Audit;
+use HighEpsilon\Platform\Support\PracticeAccess;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
-use OmEpsilon\Platform\Models\User;
-use OmEpsilon\Platform\Support\Audit;
-use OmEpsilon\Platform\Support\PracticeAccess;
-use OmEpsilon\Platform\Notifications\TeamInvitation;
 
 final class TeamService
 {
@@ -31,6 +31,7 @@ final class TeamService
                 'expires_at' => now()->addDays(config('workspace.invitation_days', 7)), 'created_at' => now(), 'updated_at' => now()]);
             Audit::record($actor->id, 'team.invited', 'team_invitation', $id);
             Notification::route('mail', $email)->notify((new TeamInvitation($id))->afterCommit());
+
             return $id;
         });
     }
@@ -38,7 +39,8 @@ final class TeamService
     public function accept(User $actor, int $invitation): void
     {
         DB::transaction(function () use ($actor, $invitation) {
-            $initial = DB::table('team_invitations')->find($invitation); abort_unless($initial, 404);
+            $initial = DB::table('team_invitations')->find($invitation);
+            abort_unless($initial, 404);
             DB::table('practices')->where('id', $initial->practice_id)->lockForUpdate()->first();
             $invite = DB::table('team_invitations')->where('id', $invitation)->lockForUpdate()->first();
             abort_unless(strcasecmp($invite->email, $actor->email) === 0 && $actor->account_status === 'active' && $actor->hasVerifiedEmail(), 403);
@@ -48,6 +50,7 @@ final class TeamService
             $plan = PracticeAccess::entitlement($invite->practice_id);
             if ($lawyer && ! DB::table('lawyer_applications')->where(['user_id' => $actor->id, 'status' => 'approved'])->exists()) {
                 DB::table('team_invitations')->where('id', $invitation)->update(['status' => 'awaiting_approval', 'updated_at' => now()]);
+
                 return;
             }
             abort_if($lawyer && PracticeAccess::usedSeats($invite->practice_id) + PracticeAccess::reservedSeats($invite->practice_id) > $plan->lawyer_seats, 409, 'Seat capacity changed.');
@@ -65,7 +68,8 @@ final class TeamService
             PracticeAccess::require(PracticeAccess::membership($actor, $practice), 'manage_team');
             $changed = DB::table('team_invitations')->where(['id' => $id, 'practice_id' => $practice])->whereIn('status', ['pending', 'awaiting_approval'])
                 ->update(['status' => 'cancelled', 'updated_at' => now()]);
-            abort_unless($changed, 409); Audit::record($actor->id, 'team.invitation_cancelled', 'team_invitation', $id);
+            abort_unless($changed, 409);
+            Audit::record($actor->id, 'team.invitation_cancelled', 'team_invitation', $id);
         });
     }
 
@@ -78,7 +82,9 @@ final class TeamService
             abort_if($user === $record->owner_id, 409, 'The practice owner cannot be deactivated here.');
             $member = DB::table('memberships')->where(['practice_id' => $practice, 'user_id' => $user])->lockForUpdate()->first();
             abort_unless($member, 404);
-            if ($member->status === $status) return;
+            if ($member->status === $status) {
+                return;
+            }
             if ($status === 'active') {
                 $plan = PracticeAccess::entitlement($practice);
                 $target = User::findOrFail($user);
@@ -86,7 +92,9 @@ final class TeamService
                 if (in_array($member->role, PracticeAccess::LAWYERS, true)) {
                     abort_unless($target->account_type === 'lawyer' && DB::table('lawyer_applications')->where(['user_id' => $user, 'status' => 'approved'])->exists(), 403);
                     abort_if(PracticeAccess::usedSeats($practice) + PracticeAccess::reservedSeats($practice) >= $plan->lawyer_seats, 409, 'No lawyer seat available for reactivation.');
-                } else abort_unless($target->account_type === 'staff', 403);
+                } else {
+                    abort_unless($target->account_type === 'staff', 403);
+                }
             } else {
                 DB::table('case_assignments')->where('user_id', $user)->whereIn('legal_case_id', DB::table('legal_cases')->where('practice_id', $practice)->select('id'))
                     ->update(['active' => false, 'updated_at' => now()]);

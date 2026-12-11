@@ -1,6 +1,6 @@
 <?php
 
-namespace OmEpsilon\Platform\Support;
+namespace HighEpsilon\Platform\Support;
 
 use Illuminate\Validation\ValidationException;
 
@@ -12,6 +12,7 @@ final class Money
             throw ValidationException::withMessages(['amount' => 'Enter a nonnegative amount with up to two decimal places.']);
         }
         [$whole, $fraction] = array_pad(explode('.', $amount, 2), 2, '');
+
         return (int) $whole * 100 + (int) str_pad($fraction, 2, '0');
     }
 

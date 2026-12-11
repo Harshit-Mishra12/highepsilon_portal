@@ -1,17 +1,18 @@
 <?php
 
-namespace OmEpsilon\Platform\Http\Controllers;
+namespace HighEpsilon\Platform\Http\Controllers;
 
+use HighEpsilon\Platform\Jobs\ScanStoredFile;
+use HighEpsilon\Platform\Models\User;
+use HighEpsilon\Platform\Support\Audit;
+use HighEpsilon\Platform\Support\FileAccess;
+use HighEpsilon\Platform\Support\Notices;
+use HighEpsilon\Platform\Support\PracticeAccess as Access;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use OmEpsilon\Platform\Jobs\ScanStoredFile;
-use OmEpsilon\Platform\Models\User;
-use OmEpsilon\Platform\Support\Audit;
-use OmEpsilon\Platform\Support\FileAccess;
-use OmEpsilon\Platform\Support\Notices;
-use OmEpsilon\Platform\Support\PracticeAccess as Access;
 
 class FileController extends Controller
 {
@@ -29,7 +30,7 @@ class FileController extends Controller
             return ['upload', null];
         }
         abort_unless($request->user()->account_type === 'lawyer', 403, 'Scanner and GPS capture are available to Lawyer accounts.');
-        $meta = ['device_captured_at' => isset($data['captured_at']) ? \Illuminate\Support\Carbon::parse($data['captured_at'])->utc()->toIso8601String() : null, 'server_received_at' => now()->utc()->toIso8601String(), 'device_reported' => true];
+        $meta = ['device_captured_at' => isset($data['captured_at']) ? Carbon::parse($data['captured_at'])->utc()->toIso8601String() : null, 'server_received_at' => now()->utc()->toIso8601String(), 'device_reported' => true];
         if ($data['capture_source'] === 'gps_photo') {
             $meta += ['latitude' => round((float) $data['latitude'], 6), 'longitude' => round((float) $data['longitude'], 6), 'accuracy_m' => round((float) $data['accuracy_m'], 1)];
         }
@@ -88,7 +89,8 @@ class FileController extends Controller
 
     public function practiceFiles(Request $request, int $practice)
     {
-        $member = Access::membership($request->user(), $practice); Access::require($member, 'case_records');
+        $member = Access::membership($request->user(), $practice);
+        Access::require($member, 'case_records');
         $cases = Access::cases($request->user(), $member)->pluck('id');
         $files = DB::table('stored_files')->where('practice_id', $practice)->whereNull('deleted_at')
             ->where(fn ($q) => $q->whereNull('legal_case_id')->orWhereIn('legal_case_id', $cases))->orderByDesc('id')->paginate(30);
@@ -104,7 +106,8 @@ class FileController extends Controller
 
     public function uploadPractice(Request $request, int $practice)
     {
-        $member = Access::membership($request->user(), $practice, true); Access::require($member, 'case_records');
+        $member = Access::membership($request->user(), $practice, true);
+        Access::require($member, 'case_records');
         $data = $request->validate($this->rules());
         self::store($request->user(), $request->file('file'), 'practice', $practice, null, $data['tags'] ?? null, $data['upload_key'] ?? null);
 

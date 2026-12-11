@@ -2,12 +2,16 @@
 
 namespace Tests\Feature;
 
+use HighEpsilon\Platform\Payments\Payments;
+use HighEpsilon\Platform\Payments\Reconciliation;
+use HighEpsilon\Platform\Payments\Settlement;
+use HighEpsilon\Platform\Payments\SimulatedGateway;
+use HighEpsilon\Platform\Support\Entitlements;
+use HighEpsilon\Platform\Testing\FoundationFixtures;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
-use OmEpsilon\Platform\Payments\Payments;
-use OmEpsilon\Platform\Payments\Settlement;
-use OmEpsilon\Platform\Testing\FoundationFixtures;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 use Tests\WebsiteRoundTrip;
 
@@ -108,7 +112,7 @@ class PaymentSimulationTest extends TestCase
         $wrong = json_encode(['event_id' => 'SIM-EVT-X', 'type' => 'payment.succeeded', 'order_ref' => $ref, 'amount_minor' => 1, 'currency' => 'INR']);
         $other = $this->ref($this->actingAs($owner)->post("/practices/$practice/billing/checkout", ['plan_id' => $this->plan(5, 200000)])->headers->get('Location'));
         $wrong = json_encode(['event_id' => 'SIM-EVT-Y', 'type' => 'payment.succeeded', 'order_ref' => $other, 'amount_minor' => 1, 'currency' => 'INR']);
-        $this->call('POST', '/api/v1/payments/webhook', [], [], [], ['HTTP_X_SIGNATURE' => \OmEpsilon\Platform\Payments\SimulatedGateway::sign($wrong)], $wrong)->assertOk()->assertJson(['result' => 'rejected_amount']);
+        $this->call('POST', '/api/v1/payments/webhook', [], [], [], ['HTTP_X_SIGNATURE' => SimulatedGateway::sign($wrong)], $wrong)->assertOk()->assertJson(['result' => 'rejected_amount']);
         $this->assertSame('exception', DB::table('payment_orders')->where('provider_ref', $other)->value('status'));
     }
 
@@ -142,7 +146,7 @@ class PaymentSimulationTest extends TestCase
         $this->actingAs($owner)->get("/practices/$practice/billing")->assertOk()->assertSee('PAYMENT SIMULATOR');
     }
 
-    public function test_renewing_extends_the_active_term_and_a_too_small_plan_becomes_an_exception(): void
+    public function test_renewing_extends_the_active_term_and_a_too_small_plan_cannot_be_bought(): void
     {
         [$owner, $practice] = $this->bareFirm();
         $big = $this->plan(3);
@@ -152,13 +156,26 @@ class PaymentSimulationTest extends TestCase
         $this->assertGreaterThan(strtotime($firstEnd) + 25 * 86400, strtotime(DB::table('practice_entitlements')->where('practice_id', $practice)->value('expires_at')));
         $this->assertSame('renewed', DB::table('practice_entitlement_history')->where('practice_id', $practice)->orderByDesc('id')->value('action'));
 
-        $this->member($practice, 'junior_lawyer');
-        $this->member($practice, 'senior_lawyer');
+        // A checkout opened while the team still fitted, then the team grew before payment: paid exception, plan unchanged.
         $small = $this->plan(1);
         $ref = $this->ref($this->actingAs($owner)->post("/practices/$practice/billing/checkout", ['plan_id' => $small])->headers->get('Location'));
+        $this->member($practice, 'junior_lawyer');
+        $this->member($practice, 'senior_lawyer');
         $this->pay($owner, $ref)->assertRedirect();
         $this->assertSame('exception', DB::table('payment_orders')->where('provider_ref', $ref)->value('status'));
         $this->assertSame(3, (int) DB::table('practice_entitlements')->where('practice_id', $practice)->value('lawyer_seats'));
+
+        // Now the team is too big: no new order is created and nothing is charged.
+        $orders = DB::table('payment_orders')->count();
+        $this->actingAs($owner)->post("/practices/$practice/billing/checkout", ['plan_id' => $small])->assertStatus(409)
+            ->assertJsonPath('message', 'This plan has 1 lawyer seat, but your practice has 3 lawyers. Choose a plan with at least 3 seats, or free a seat under Team & seats. You have not been charged.');
+        $this->assertSame($orders, DB::table('payment_orders')->count());
+        $this->actingAs($owner)->get("/practices/$practice/billing")->assertOk()->assertSee('<button disabled>Not enough seats</button>', false)->assertSee('Pay for this plan');
+
+        // A plan that fits still goes through.
+        $fits = $this->ref($this->actingAs($owner)->post("/practices/$practice/billing/checkout", ['plan_id' => $big])->headers->get('Location'));
+        $this->pay($owner, $fits)->assertRedirect();
+        $this->assertSame('paid', DB::table('payment_orders')->where('provider_ref', $fits)->value('status'));
     }
 
     public function test_only_the_firm_administrator_can_buy_a_plan(): void
@@ -234,11 +251,11 @@ class PaymentSimulationTest extends TestCase
         $this->assertSame(['held' => 0, 'available' => 45000, 'reserved' => 0, 'paid_out' => 0], Settlement::balances($lawyer->id));
         $this->assertSame(1, DB::table('ledger_entries')->where('reference', "booking:{$booking->id}:release-in")->count());
 
-        $this->actingAs($lawyer)->post('/earnings/withdraw', ['amount' => '100', 'token' => (string) \Illuminate\Support\Str::uuid()])->assertStatus(409); // no bank account
+        $this->actingAs($lawyer)->post('/earnings/withdraw', ['amount' => '100', 'token' => (string) Str::uuid()])->assertStatus(409); // no bank account
         $this->actingAs($lawyer)->post('/earnings/beneficiary', ['holder_name' => 'A Lawyer', 'account_number' => '123456789012', 'ifsc' => 'ICIC0000001'])->assertRedirect();
         $this->assertSame('••••••••9012', DB::table('beneficiaries')->value('account_masked'));
         $this->assertStringNotContainsString('123456789012', (string) DB::table('beneficiaries')->value('account_encrypted'));
-        $token = (string) \Illuminate\Support\Str::uuid();
+        $token = (string) Str::uuid();
         $this->actingAs($lawyer)->post('/earnings/withdraw', ['amount' => '99999', 'token' => $token])->assertStatus(409); // more than available
         $this->actingAs($lawyer)->post('/earnings/withdraw', ['amount' => '200', 'token' => $token])->assertRedirect();
         $this->actingAs($lawyer)->post('/earnings/withdraw', ['amount' => '200', 'token' => $token])->assertRedirect(); // same click again
@@ -257,11 +274,11 @@ class PaymentSimulationTest extends TestCase
         $this->actingAs($lawyer)->post("/bookings/{$booking->id}/respond", ['response' => 'completed']);
 
         $this->actingAs($lawyer)->post('/earnings/beneficiary', ['holder_name' => 'A Lawyer', 'account_number' => '123456780000', 'ifsc' => 'ICIC0000001']);
-        $this->actingAs($lawyer)->post('/earnings/withdraw', ['amount' => '100', 'token' => (string) \Illuminate\Support\Str::uuid()])->assertRedirect();
+        $this->actingAs($lawyer)->post('/earnings/withdraw', ['amount' => '100', 'token' => (string) Str::uuid()])->assertRedirect();
         $this->assertSame(['failed', 45000, 0], [DB::table('payouts')->value('status'), Settlement::balances($lawyer->id)['available'], Settlement::balances($lawyer->id)['reserved']]);
 
         $this->actingAs($lawyer)->post('/earnings/beneficiary', ['holder_name' => 'A Lawyer', 'account_number' => '123456789999', 'ifsc' => 'ICIC0000001']);
-        $this->actingAs($lawyer)->post('/earnings/withdraw', ['amount' => '100', 'token' => (string) \Illuminate\Support\Str::uuid()])->assertRedirect();
+        $this->actingAs($lawyer)->post('/earnings/withdraw', ['amount' => '100', 'token' => (string) Str::uuid()])->assertRedirect();
         $unknown = DB::table('payouts')->where('status', 'unknown')->first();
         $this->assertSame([35000, 10000], [Settlement::balances($lawyer->id)['available'], Settlement::balances($lawyer->id)['reserved']]);
 
@@ -325,7 +342,7 @@ class PaymentSimulationTest extends TestCase
         $this->actingAs($client)->post("/bookings/{$booking->id}/respond", ['response' => 'completed']);
         $this->actingAs($lawyer)->post("/bookings/{$booking->id}/respond", ['response' => 'completed']);
         $this->actingAs($lawyer)->post('/earnings/beneficiary', ['holder_name' => 'A Lawyer', 'account_number' => '123456781234', 'ifsc' => 'ICIC0000001']);
-        $this->actingAs($lawyer)->post('/earnings/withdraw', ['amount' => '300', 'token' => (string) \Illuminate\Support\Str::uuid()]);
+        $this->actingAs($lawyer)->post('/earnings/withdraw', ['amount' => '300', 'token' => (string) Str::uuid()]);
 
         $admin = $this->account('admin');
         $this->actingAs($admin)->post(self::ADMIN."/transactions/{$order->id}/refund", ['reason' => 'Goodwill after the event'])->assertRedirect();
@@ -344,7 +361,7 @@ class PaymentSimulationTest extends TestCase
         [$ref, $order] = $this->book($client, $slot);
         $this->actingAs($this->account('client'))->get("/payments/$ref")->assertStatus(404);
         $this->actingAs($this->account('client'))->get("/payments/$ref/receipt")->assertStatus(404);
-        $this->actingAs($client)->get("/payments/$ref")->assertOk()->assertSee('PAYMENT SIMULATOR')->assertSee('Simulate successful payment');
+        $this->actingAs($client)->get("/payments/$ref")->assertOk()->assertSee('PAYMENT SIMULATOR')->assertSee('Pay INR')->assertSee('Payment successful');
         $this->pay($client, $ref);
         $this->actingAs($lawyer)->get("/payments/$ref/receipt")->assertOk();
         $this->actingAs($lawyer)->get("/payments/$ref")->assertStatus(404); // only the payer pays
@@ -367,7 +384,7 @@ class PaymentSimulationTest extends TestCase
 
         $checkout = $this->actingAs($owner)->post("/practices/$practice/billing/checkout", ['plan_id' => $this->plan()])->headers->get('Location');
         $this->assertStringContainsString('/receipt', $follow($owner, $checkout));
-        $this->assertSame('active', \OmEpsilon\Platform\Support\Entitlements::capacity($practice)['state']);
+        $this->assertSame('active', Entitlements::capacity($practice)['state']);
         $this->assertSame('paid', DB::table('payment_orders')->where('purpose', 'plan')->value('status'));
 
         [$lawyer, $client, $slot] = $this->consultation();
@@ -376,6 +393,38 @@ class PaymentSimulationTest extends TestCase
         $this->assertSame(['confirmed', 'booked', 45000], [DB::table('bookings')->value('status'), DB::table('availability_slots')->find($slot)->status, Settlement::balances($lawyer->id)['held']]);
         $this->actingAs($client)->get(parse_url($location, PHP_URL_PATH))->assertOk()->assertSee('View receipt'); // revisiting a paid order never charges again
         $this->assertSame(1, DB::table('payment_events')->where('type', 'payment.succeeded')->where('payment_order_id', DB::table('payment_orders')->where('purpose', 'booking')->value('id'))->count());
+    }
+
+    public function test_lawyer_filters_bookings_and_adds_the_booker_as_a_client(): void
+    {
+        [$lawyer, $client, $slot] = $this->consultation();
+        [$ref] = $this->book($client, $slot);
+        $this->pay($client, $ref);
+        $booking = DB::table('bookings')->value('id');
+
+        $this->actingAs($lawyer)->get('/bookings')->assertOk()->assertSee($client->name)->assertSee('Create your practice');
+        $this->actingAs($lawyer)->get('/bookings?when=upcoming&status=confirmed&mode=online')->assertOk()->assertSee($client->name);
+        $this->actingAs($lawyer)->get('/bookings?when=past')->assertOk()->assertSee('No bookings match these filters.');
+        $day = now()->addDays(2)->timezone(config('workspace.display_timezone'))->toDateString();
+        $this->actingAs($lawyer)->get("/bookings?date=$day")->assertOk()->assertSee($client->name);
+
+        $practice = DB::table('practices')->insertGetId(['name' => 'Desk firm', 'owner_id' => $lawyer->id, 'is_demo' => false, 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('memberships')->insert(['practice_id' => $practice, 'user_id' => $lawyer->id, 'role' => 'firm_administrator', 'status' => 'active', 'created_at' => now(), 'updated_at' => now()]);
+        $this->actingAs($lawyer)->post("/bookings/$booking/add-client")->assertStatus(403); // no plan yet
+        $order = $this->ref($this->actingAs($lawyer)->post("/practices/$practice/billing/checkout", ['plan_id' => $this->plan()])->headers->get('Location'));
+        $this->pay($lawyer, $order);
+
+        $this->actingAs($this->approvedLawyer())->post("/bookings/$booking/add-client")->assertStatus(404); // someone else's booking
+        $this->actingAs($client)->post("/bookings/$booking/add-client")->assertStatus(404);
+        $this->actingAs($lawyer)->post("/bookings/$booking/add-client")->assertRedirect();
+        $this->actingAs($lawyer)->post("/bookings/$booking/add-client")->assertRedirect();
+        $records = DB::table('practice_clients')->where('practice_id', $practice)->get();
+        $this->assertCount(1, $records);
+        $this->assertNull($records[0]->portal_user_id); // the Client has not confirmed yet
+        $this->actingAs($lawyer)->get('/bookings')->assertSee('waiting for them to confirm');
+
+        $this->actingAs($client)->post("/client-links/{$records[0]->id}/confirm")->assertRedirect();
+        $this->actingAs($lawyer)->get('/bookings')->assertSee('Already your client');
     }
 
     public function test_only_publicly_listed_lawyers_can_be_booked(): void
@@ -413,5 +462,120 @@ class PaymentSimulationTest extends TestCase
         $this->actingAs($admin)->post(self::ADMIN."/plans/$plan/deactivate")->assertRedirect();
         $this->actingAs($owner)->get("/practices/$practice/billing")->assertDontSee('Pay for this plan');
         $this->assertSame(2, DB::table('audit_events')->whereIn('action', ['plan.activated', 'plan.deactivated'])->count());
+    }
+
+    // ---- PAY-20..22 and ADM-02: finance screens ---------------------------------
+
+    /** A lawyer who completed a consultation and has a verified account with money available. */
+    private function earner(): array
+    {
+        [$lawyer, $client, $slot] = $this->consultation(50000);
+        [$ref, , $booking] = $this->book($client, $slot);
+        $this->pay($client, $ref);
+        $this->finished($booking->id);
+        $this->actingAs($client)->post("/bookings/{$booking->id}/respond", ['response' => 'completed']);
+        $this->actingAs($lawyer)->post("/bookings/{$booking->id}/respond", ['response' => 'completed']);
+        $this->actingAs($lawyer)->post('/earnings/beneficiary', ['holder_name' => 'A Lawyer', 'account_number' => '123456780000', 'ifsc' => 'ICIC0000001']);
+
+        return [$lawyer, $client, $booking];
+    }
+
+    public function test_payout_screen_reconcile_retry_and_hold_are_audited_and_safe(): void
+    {
+        [$lawyer] = $this->earner();
+        $admin = $this->account('admin');
+        $this->actingAs($lawyer)->post('/earnings/withdraw', ['amount' => '100', 'token' => (string) Str::uuid()])->assertRedirect();
+        $failed = DB::table('payouts')->where('status', 'failed')->first();
+        $this->assertNotNull($failed);
+
+        $this->actingAs($admin)->get(self::ADMIN.'/payouts')->assertOk()->assertSee('Retry payout');
+        $this->actingAs($admin)->post(self::ADMIN."/payouts/{$failed->id}/retry")->assertRedirect();
+        $count = DB::table('payouts')->count();
+        $this->assertSame(2, $count);
+        $this->actingAs($admin)->post(self::ADMIN."/payouts/{$failed->id}/retry")->assertRedirect(); // same click again: same retry, no second payout
+        $this->assertSame($count, DB::table('payouts')->count());
+        $this->assertSame(2, DB::table('audit_events')->where('action', 'payout.retried')->count()); // each click is audited
+
+        // unknown outcome -> manual resolution needs an administrator, keeps who and why
+        $this->actingAs($lawyer)->post('/earnings/beneficiary', ['holder_name' => 'A Lawyer', 'account_number' => '123456789999', 'ifsc' => 'ICIC0000001']);
+        $this->actingAs($lawyer)->post('/earnings/withdraw', ['amount' => '100', 'token' => (string) Str::uuid()])->assertRedirect();
+        $unknown = DB::table('payouts')->where('status', 'unknown')->first();
+        $this->assertNotNull($unknown);
+        $this->actingAs($lawyer)->post(self::ADMIN."/payouts/{$unknown->id}/reconcile", ['outcome' => 'paid'])->assertStatus(403);
+        $this->actingAs($admin)->post(self::ADMIN."/payouts/{$unknown->id}/reconcile", ['outcome' => 'paid', 'note' => 'Bank statement line 42'])->assertRedirect();
+        $row = DB::table('payouts')->find($unknown->id);
+        $this->assertSame(['paid', 'Bank statement line 42', $admin->id], [$row->status, $row->resolution_note, (int) $row->resolved_by]);
+        $this->assertSame(1, DB::table('audit_events')->where('action', 'payout.reconciled_paid')->count());
+
+        // hold stops withdrawals; releasing restores them
+        $this->actingAs($admin)->post(self::ADMIN."/payout-holds/{$lawyer->id}", ['reason' => 'x'])->assertSessionHasErrors('reason');
+        $this->actingAs($admin)->post(self::ADMIN."/payout-holds/{$lawyer->id}", ['reason' => 'Dispute under review'])->assertRedirect();
+        $this->actingAs($lawyer)->post('/earnings/withdraw', ['amount' => '100', 'token' => (string) Str::uuid()])->assertStatus(409);
+        $this->actingAs($admin)->get(self::ADMIN.'/payouts')->assertSee('Dispute under review');
+        $this->actingAs($admin)->post(self::ADMIN."/payout-holds/{$lawyer->id}/release")->assertRedirect();
+        $this->actingAs($admin)->post(self::ADMIN."/payout-holds/{$lawyer->id}/release")->assertStatus(409);
+        $this->assertSame(1, DB::table('audit_events')->where('action', 'payout.hold_released')->count());
+        $this->assertSame(1, DB::table('audit_events')->where('action', 'payout.hold_set')->count());
+    }
+
+    public function test_refund_queue_lists_and_drives_the_two_step_refund(): void
+    {
+        [$lawyer, $client, $slot] = $this->consultation(50000);
+        [$ref, $order, $booking] = $this->book($client, $slot);
+        $this->pay($client, $ref);
+        $this->actingAs($client)->post("/bookings/{$booking->id}/cancel", ['reason' => 'Cannot attend this consultation'])->assertRedirect();
+        $refund = DB::table('refunds')->first();
+        $this->assertSame('requested', $refund->status);
+        $admin = $this->account('admin');
+        $this->actingAs($admin)->get(self::ADMIN.'/refunds')->assertOk()->assertSee($ref)->assertSee('Approve');
+        $this->actingAs($admin)->get(self::ADMIN.'/refunds?status=processed')->assertOk()->assertDontSee($ref);
+        $this->actingAs($admin)->post(self::ADMIN."/refunds/{$refund->id}/approve")->assertRedirect();
+        $this->actingAs($admin)->get(self::ADMIN.'/refunds')->assertSee('Send to provider');
+        $this->actingAs($admin)->post(self::ADMIN."/refunds/{$refund->id}/process")->assertRedirect();
+        $this->assertSame('processed', DB::table('refunds')->value('status'));
+    }
+
+    public function test_reconciliation_is_clean_after_normal_flows_and_flags_damage(): void
+    {
+        [$lawyer, , $booking] = $this->earner();
+        $admin = $this->account('admin');
+        $this->actingAs($admin)->get(self::ADMIN.'/reconciliation')->assertOk()->assertSee('All internal checks agree')->assertSee('not proof that the bank agrees');
+        $this->assertSame(0, Reconciliation::problems(Reconciliation::run()));
+
+        DB::table('ledger_entries')->where('reference', "booking:{$booking->id}:release-in")->delete(); // damage: release without its posting
+        DB::table('payment_orders')->where('id', $booking->payment_order_id)->update(['tax_minor' => 1]); // damage: amount no longer base + tax
+        $report = collect(Reconciliation::run())->keyBy('check');
+        $this->assertSame(1, $report['Released booking has release postings']['count']);
+        $this->assertSame(1, $report['Order amount is base plus tax']['count']);
+        $this->actingAs($admin)->get(self::ADMIN.'/reconciliation')->assertSee('need attention')->assertSee("booking #{$booking->id}");
+    }
+
+    public function test_csv_reports_are_capability_gated_audited_and_formula_safe(): void
+    {
+        [$lawyer, $client, $booking] = $this->earner();
+        DB::table('users')->where('id', $client->id)->update(['name' => '=HYPERLINK("http://evil")']);
+        $admin = $this->account('admin');
+        $r = $this->actingAs($admin)->get(self::ADMIN.'/reports/orders.csv');
+        $r->assertOk();
+        $this->assertStringContainsString('text/csv', $r->headers->get('Content-Type'));
+        $body = $r->streamedContent();
+        $this->assertStringContainsString('reference,purpose,status,payer_id,payer_email,base_inr', $body);
+        $this->assertStringContainsString('500.00', $body);
+        $accounts = $this->actingAs($admin)->get(self::ADMIN.'/reports/accounts.csv')->streamedContent();
+        $this->assertStringContainsString("\"'=HYPERLINK", $accounts);
+        $this->assertStringNotContainsString(',=HYPERLINK', $accounts);
+        $ledger = $this->actingAs($admin)->get(self::ADMIN.'/reports/ledger.csv?from=2000-01-01&to=2100-01-01')->streamedContent();
+        $this->assertStringContainsString('booking_paid', $ledger);
+        $this->assertStringContainsString('-', $ledger); // negative amounts stay numbers
+        $this->assertStringNotContainsString("'-", $ledger);
+        $this->actingAs($admin)->get(self::ADMIN.'/reports/nothing.csv')->assertForbidden();
+        $this->assertSame(3, DB::table('audit_events')->where('action', 'report.exported')->count());
+
+        $support = $this->account('admin');
+        DB::table('users')->where('id', $support->id)->update(['admin_role' => 'support_executive', 'admin_capabilities' => json_encode(['manage_accounts'])]);
+        $this->actingAs($support->fresh())->get(self::ADMIN.'/reports/orders.csv')->assertForbidden();
+        $this->actingAs($support->fresh())->get(self::ADMIN.'/reports/accounts.csv')->assertOk();
+        $this->actingAs($support->fresh())->get(self::ADMIN.'/refunds')->assertForbidden();
+        $this->actingAs($client)->get(self::ADMIN.'/reports')->assertForbidden();
     }
 }

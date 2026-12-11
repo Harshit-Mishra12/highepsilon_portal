@@ -1,11 +1,15 @@
 <?php
 
-namespace OmEpsilon\Platform\Http\Controllers;
+namespace HighEpsilon\Platform\Http\Controllers;
 
+use HighEpsilon\Platform\Payments\Payments;
+use HighEpsilon\Platform\Payments\Settlement;
+use HighEpsilon\Platform\Support\Audit;
+use HighEpsilon\Platform\Support\Notices;
+use HighEpsilon\Platform\Support\PracticeAccess as Access;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use OmEpsilon\Platform\Payments\Payments;
-use OmEpsilon\Platform\Payments\Settlement;
 
 /** CL-02 booking, LW-06 consultation desk, completion responses and cancellations. */
 class BookingController extends Controller
@@ -15,12 +19,63 @@ class BookingController extends Controller
         $user = $request->user();
         abort_unless(in_array($user->account_type, ['client', 'lawyer'], true), 403);
         $column = $user->account_type === 'lawyer' ? 'lawyer_id' : 'client_id';
+        $filters = $request->validate(['when' => 'nullable|in:upcoming,past', 'status' => 'nullable|string|max:30', 'mode' => 'nullable|string|max:30', 'date' => 'nullable|date_format:Y-m-d']);
+        $now = now()->utc()->toDateTimeString();
+        $day = ($filters['date'] ?? null) ? Carbon::createFromFormat('Y-m-d', $filters['date'], config('workspace.display_timezone'))->startOfDay()->utc() : null;
         $bookings = DB::table('bookings')->join('users as c', 'c.id', '=', 'bookings.client_id')->join('users as l', 'l.id', '=', 'bookings.lawyer_id')
             ->leftJoin('payment_orders', 'payment_orders.id', '=', 'bookings.payment_order_id')->where('bookings.'.$column, $user->id)
+            ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('bookings.status', $status))
+            ->when($filters['mode'] ?? null, fn ($q, $mode) => $q->where('bookings.mode', $mode))
+            ->when($day, fn ($q) => $q->where('bookings.starts_at', '>=', $day->toDateTimeString())->where('bookings.starts_at', '<', $day->copy()->addDay()->toDateTimeString()))
+            ->when(($filters['when'] ?? null) === 'upcoming', fn ($q) => $q->where('bookings.ends_at', '>', $now))
+            ->when(($filters['when'] ?? null) === 'past', fn ($q) => $q->where('bookings.ends_at', '<=', $now))
             ->select('bookings.*', 'c.name as client_name', 'l.name as lawyer_name', 'payment_orders.provider_ref', 'payment_orders.status as payment_status', 'payment_orders.amount_minor')
-            ->orderByDesc('bookings.starts_at')->paginate(10);
+            ->orderBy('bookings.starts_at', ($filters['when'] ?? null) === 'upcoming' ? 'asc' : 'desc')->paginate(10)->withQueryString();
 
-        return view('platform::bookings', ['bookings' => $bookings, 'role' => $user->account_type, 'enabled' => Payments::enabled()]);
+        // For a lawyer, say on each booking whether that person is already a client of the lawyer's own practice.
+        $practice = $user->account_type === 'lawyer' ? DB::table('practices')->where('owner_id', $user->id)->value('id') : null;
+        if ($practice) {
+            $records = DB::table('practice_clients')->where('practice_id', $practice)->get(['portal_user_id', 'pending_portal_user_id']);
+            $bookings->getCollection()->transform(function ($b) use ($records) {
+                $b->client_link = $records->contains('portal_user_id', $b->client_id) ? 'linked' : ($records->contains('pending_portal_user_id', $b->client_id) ? 'pending' : null);
+
+                return $b;
+            });
+        }
+        $own = fn () => DB::table('bookings')->where($column, $user->id);
+
+        return view('platform::bookings', ['bookings' => $bookings, 'role' => $user->account_type, 'enabled' => Payments::enabled(), 'filters' => $filters, 'practice' => $practice,
+            'statuses' => $own()->distinct()->orderBy('status')->pluck('status'), 'modes' => $own()->distinct()->orderBy('mode')->pluck('mode'),
+            'upcoming' => $own()->where('status', 'confirmed')->where('ends_at', '>', $now)->count()]);
+    }
+
+    /** A lawyer turns a booking into a client record. Nothing is shared until the Client confirms the link. */
+    public function addClient(Request $request, int $booking)
+    {
+        $user = $request->user();
+        $record = DB::table('bookings')->where(['id' => $booking, 'lawyer_id' => $user->id])->whereIn('status', ['confirmed', 'completed', 'needs_resolution'])->first();
+        abort_unless($user->account_type === 'lawyer' && $record, 404);
+        $practice = DB::table('practices')->where('owner_id', $user->id)->value('id');
+        abort_unless($practice, 409, 'Create your practice first.');
+        Access::require(Access::membership($user, $practice, true), 'share');
+        $client = DB::table('users')->where(['id' => $record->client_id, 'account_status' => 'active'])->first();
+        abort_unless($client, 409, 'This Client account is not active.');
+        $message = DB::transaction(function () use ($user, $practice, $client) {
+            DB::table('practices')->where('id', $practice)->lockForUpdate()->first();
+            $exists = DB::table('practice_clients')->where('practice_id', $practice)
+                ->where(fn ($q) => $q->where('portal_user_id', $client->id)->orWhere('pending_portal_user_id', $client->id))->exists();
+            if ($exists) {
+                return $client->name.' is already in your client list.';
+            }
+            $id = DB::table('practice_clients')->insertGetId(['practice_id' => $practice, 'name' => $client->name, 'pending_portal_user_id' => $client->id, 'created_at' => now(), 'updated_at' => now()]);
+            Audit::record($user->id, 'client.record_created', 'practice_client', $id, $practice);
+            Audit::record($user->id, 'client.link_requested', 'practice_client', $id, $practice);
+            Notices::send($client->id, "client.link.{$id}", 'Your lawyer asked to link with you. Please confirm it.', '/shared-with-me');
+
+            return $client->name.' was added to your clients. They need to confirm the link before you can share anything.';
+        });
+
+        return back()->with('status', $message);
     }
 
     public function book(Request $request, int $slot)

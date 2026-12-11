@@ -2,17 +2,17 @@
 
 namespace Tests\Feature;
 
+use HighEpsilon\Platform\Console\SeedSampleTemplates;
+use HighEpsilon\Platform\Documents\Html;
+use HighEpsilon\Platform\Documents\TemplateEngine;
+use HighEpsilon\Platform\Documents\Templates;
+use HighEpsilon\Platform\Testing\FoundationFixtures;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use OmEpsilon\Platform\Console\SeedSampleTemplates;
-use OmEpsilon\Platform\Documents\Html;
-use OmEpsilon\Platform\Documents\TemplateEngine;
-use OmEpsilon\Platform\Documents\Templates;
-use OmEpsilon\Platform\Testing\FoundationFixtures;
 use Tests\TestCase;
 use Tests\WebsiteRoundTrip;
 
@@ -96,6 +96,7 @@ class DocumentDraftTest extends TestCase
         [$owner, $practice, , $case, $draft] = $this->deedSetup();
         $values = $this->completeValues();
         $key = (string) Str::uuid();
+        $this->actingAs($owner)->get("/practices/$practice/drafts/$draft")->assertOk()->assertSee('The final PDF cannot be produced yet');
         $this->save($owner, $practice, $draft, 1, $values, $key)->assertRedirect();
         $this->save($owner, $practice, $draft, 1, $values, $key)->assertRedirect();
         $this->assertSame(2, DB::table('draft_revisions')->where('draft_id', $draft)->count());
@@ -105,7 +106,7 @@ class DocumentDraftTest extends TestCase
         $this->actingAs($owner)->post("/practices/$practice/drafts/$draft", ['title' => 'Sale deed', 'values' => $values, 'base_revision' => 2,
             'change_key' => (string) Str::uuid(), 'body' => '<p>REWRITTEN</p>'])->assertRedirect();
         $this->assertStringNotContainsString('REWRITTEN', DB::table('draft_revisions')->where(['draft_id' => $draft, 'revision' => 3])->value('body'));
-        $this->actingAs($owner)->get("/practices/$practice/drafts/$draft")->assertOk()->assertSee('SYNTHETIC');
+        $this->actingAs($owner)->get("/practices/$practice/drafts/$draft")->assertOk()->assertSee('SYNTHETIC')->assertDontSee('The final PDF cannot be produced yet');
         $this->actingAs($owner)->get("/practices/$practice/drafts/$draft/revisions/3/preview")->assertOk()->assertHeader('Content-Type', 'application/pdf');
     }
 
@@ -126,7 +127,10 @@ class DocumentDraftTest extends TestCase
         $this->save($owner, $practice, $draft, 1, $this->completeValues())->assertRedirect();
         $base = "/practices/$practice/drafts/$draft/revisions/2";
         $this->actingAs($owner)->post("$base/finalise")->assertStatus(409);
+        // The page says what the deed is still waiting for.
+        $this->actingAs($owner)->get("/practices/$practice/drafts/$draft")->assertSee('Before the final PDF it still needs')->assertSee('Your lawyer review:')->assertSee('Client’s confirmation:');
         $this->actingAs($owner)->post("$base/review", ['confirm_review' => '1'])->assertRedirect();
+        $this->actingAs($owner)->get("/practices/$practice/drafts/$draft")->assertDontSee('Your lawyer review:')->assertSee('Client’s confirmation:');
         $this->actingAs($owner)->post("$base/request-confirmation", ['confirm_recipient' => '1'])->assertRedirect();
         $request = DB::table('confirmation_requests')->value('id');
         $this->actingAs($client)->get('/shared-with-me')->assertOk()->assertSee('Documents to review');
@@ -144,6 +148,7 @@ class DocumentDraftTest extends TestCase
         $request = DB::table('confirmation_requests')->where('status', 'pending')->value('id');
         $this->actingAs($client)->post("/confirmations/$request", ['decision' => 'confirmed'])->assertSessionHasErrors('confirm_details');
         $this->actingAs($client)->post("/confirmations/$request", ['decision' => 'confirmed', 'confirm_details' => '1'])->assertRedirect();
+        $this->actingAs($owner)->get("/practices/$practice/drafts/$draft")->assertDontSee('Before the final PDF it still needs');
         $this->actingAs($owner)->post("$base/finalise")->assertRedirect();
         $output = DB::table('draft_outputs')->first();
         $this->assertSame('final', $output->kind);
@@ -155,6 +160,53 @@ class DocumentDraftTest extends TestCase
         $this->actingAs($owner)->post("/practices/$practice/drafts/$draft/outputs/{$output->id}/case-file")->assertRedirect();
         $this->assertDatabaseHas('stored_files', ['source' => 'rendered', 'scan_status' => 'clean', 'sha256' => $output->artifact_sha256]);
         $this->assertDatabaseHas('audit_events', ['action' => 'document.exported']);
+    }
+
+    public function test_every_gap_that_stops_the_final_pdf_is_named_next_to_its_field(): void
+    {
+        $owner = $this->approvedLawyer();
+        $practice = $this->practiceFor($owner);
+        $template = $this->sample('lawsuit');
+        $case = $this->caseFor($practice, $this->clientRecord($practice), [$owner]);
+        $this->actingAs($owner)->post("/practices/$practice/drafts", ['kind' => 'lawsuit', 'title' => 'Suit', 'legal_case_id' => $case, 'template_revision_id' => $template]);
+        $url = "/practices/$practice/drafts/".DB::table('drafts')->value('id');
+        $body = DB::table('draft_revisions')->value('body');
+        $values = SeedSampleTemplates::samples()[0][1]['sample_values'];
+        $save = fn (int $base, array $values, string $body) => $this->actingAs($owner)->post($url, ['title' => 'Suit', 'values' => $values, 'body' => $body,
+            'base_revision' => $base, 'change_key' => (string) Str::uuid()])->assertRedirect();
+
+        // Optional fields still block the PDF when the text uses them, and each one is named at the top and on its field.
+        $save(1, [...$values, 'place' => '', 'date' => ''], $body);
+        $this->actingAs($owner)->get($url)->assertOk()->assertSee('Still needed (2)')
+            ->assertSee('href="#f-place"', false)->assertSee('href="#f-date"', false)
+            ->assertSee('<span class="field-problem">Place is empty, but the document text uses it.</span>', false)
+            ->assertSee('<span class="field-problem">Date is empty, but the document text uses it.</span>', false);
+        $this->actingAs($owner)->post("$url/revisions/2/finalise")->assertStatus(422)
+            ->assertJsonPath('message', 'Complete these details first: Place is empty, but the document text uses it. Date is empty, but the document text uses it.');
+
+        // A blank required field, and a placeholder typed into the text that no field matches.
+        $save(2, [...$values, 'court' => ''], $body.'<p>{{witness}}</p>');
+        $this->actingAs($owner)->get($url)->assertOk()->assertSee('Still needed (2)')
+            ->assertSee('<span class="field-problem">Court is required.</span>', false)
+            ->assertSee('The document text contains {{witness}}, which is not one of the fields.');
+        $this->actingAs($owner)->post("$url/revisions/3/finalise")->assertStatus(422);
+        $this->assertSame(0, DB::table('draft_outputs')->count());
+
+        // Once everything is filled the warnings go away and the PDF is produced.
+        $save(3, $values, $body);
+        $this->actingAs($owner)->get($url)->assertOk()->assertDontSee('cannot be produced yet')->assertDontSee('class="field-problem"', false);
+        $this->actingAs($owner)->post("$url/revisions/4/finalise")->assertRedirect();
+        $this->assertSame(1, DB::table('draft_outputs')->count());
+    }
+
+    public function test_gaps_inside_a_repeating_group_name_the_row(): void
+    {
+        $fields = [['key' => 'rows', 'label' => 'Rows', 'type' => 'repeat', 'fields' => [['key' => 'item', 'label' => 'Item', 'type' => 'text'], ['key' => 'qty', 'label' => 'Quantity', 'type' => 'text']]]];
+        $body = '{{#rows}}{{item}} {{qty}}{{/rows}}';
+        $this->assertSame(['rows.1.qty' => 'Rows #2 — Quantity is empty, but the document text uses it.'],
+            TemplateEngine::finalProblems($body, $fields, ['rows' => [['item' => 'A', 'qty' => '1'], ['item' => 'B', 'qty' => '']]]));
+        $this->assertSame(['rows' => 'Rows is empty, but the document text uses it.'], TemplateEngine::finalProblems($body, $fields, ['rows' => []]));
+        $this->assertSame([], TemplateEngine::finalProblems($body, $fields, ['rows' => [['item' => 'A', 'qty' => '1']]]));
     }
 
     public function test_signature_image_placement_is_bound_to_revision_and_page_bounds(): void
@@ -175,15 +227,24 @@ class DocumentDraftTest extends TestCase
         imagefill($image, 0, 0, imagecolorallocate($image, 250, 250, 250));
         imagesetthickness($image, 6);
         imageline($image, 30, 100, 370, 40, imagecolorallocate($image, 10, 10, 60));
-        ob_start(); imagepng($image); $png = ob_get_clean();
+        ob_start();
+        imagepng($image);
+        $png = ob_get_clean();
         $this->actingAs($owner)->post('/signatures', ['signature' => UploadedFile::fake()->createWithContent('sig.png', $png)])->assertRedirect();
         $sig = DB::table('signature_images')->first();
         $this->actingAs($this->account('lawyer'))->get("/signatures/{$sig->id}/image")->assertNotFound();
 
         $base = "/practices/$practice/drafts/$draft/revisions/2";
         $this->actingAs($owner)->post("$base/sign", ['signature_image_id' => $sig->id, 'pages' => 'all', 'x' => 190, 'y' => 250, 'w' => 60, 'consent' => '1'])->assertStatus(422);
+        $this->actingAs($owner)->get("/practices/$practice/drafts/$draft")->assertOk()->assertSee('Place my Signature Image on this revision')->assertDontSee('Your signature is placed');
         $this->actingAs($owner)->post("$base/sign", ['signature_image_id' => $sig->id, 'pages' => 'all', 'x' => 140, 'y' => 250, 'w' => 45, 'consent' => '1'])->assertRedirect();
         $application = DB::table('signature_applications')->value('id');
+        // A confirmed placement is announced and already selected for the final PDF; unsigned stays available.
+        $this->actingAs($owner)->get("/practices/$practice/drafts/$draft")->assertOk()->assertSee('Your signature is placed on page')->assertSee('Change where my signature goes')
+            ->assertSee('<option value="'.$application.'" selected>With my signature on page', false)->assertSee('<option value="">Without signature image</option>', false);
+        $this->actingAs($owner)->post("$base/sign", ['signature_image_id' => $sig->id, 'pages' => '1', 'x' => 130, 'y' => 240, 'w' => 45, 'consent' => '1'])->assertRedirect();
+        $latest = DB::table('signature_applications')->max('id');
+        $this->actingAs($owner)->get("/practices/$practice/drafts/$draft")->assertSee('<option value="'.$latest.'" selected>', false)->assertDontSee('<option value="'.$application.'" selected>', false);
         $this->actingAs($owner)->post("/practices/$practice/drafts/$draft/revisions/1/finalise", ['signature_application_id' => $application])->assertStatus(422);
         $this->actingAs($owner)->post("$base/finalise", ['signature_application_id' => $application])->assertRedirect();
         $this->assertSame($application, DB::table('draft_outputs')->value('signature_application_id'));

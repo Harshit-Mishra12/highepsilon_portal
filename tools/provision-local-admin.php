@@ -2,8 +2,8 @@
 
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
-use OmEpsilon\Platform\Models\User;
-use OmEpsilon\Platform\Support\Audit;
+use HighEpsilon\Platform\Models\User;
+use HighEpsilon\Platform\Support\Audit;
 
 // Operator-authorised local development setup only. No production credentials are seeded.
 require __DIR__.'/../portal/admin/vendor/autoload.php';

@@ -1,12 +1,13 @@
 <?php
 
-namespace OmEpsilon\Platform\Http\Controllers;
+namespace HighEpsilon\Platform\Http\Controllers;
 
+use HighEpsilon\Platform\Models\User;
+use HighEpsilon\Platform\Support\AdminAccess;
+use HighEpsilon\Platform\Support\Audit;
+use HighEpsilon\Platform\Support\Notices;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use OmEpsilon\Platform\Support\AdminAccess;
-use OmEpsilon\Platform\Support\Audit;
-use OmEpsilon\Platform\Support\Notices;
 
 /** SA-05 support: requesters see only their own tickets; staff with the support capability work the queue (Admin app). */
 class SupportController extends Controller
@@ -84,7 +85,7 @@ class SupportController extends Controller
         $ticket = DB::table('support_tickets')->join('users', 'users.id', '=', 'support_tickets.requester_id')->where('support_tickets.id', $id)
             ->first(['support_tickets.*', 'users.name as requester', 'users.email as requester_email', 'users.account_type']);
         abort_unless($ticket, 404);
-        $staff = DB::table('users')->where(['account_type' => 'admin', 'account_status' => 'active'])->get()->filter(fn ($u) => AdminAccess::can(\OmEpsilon\Platform\Models\User::find($u->id), 'support'))->values();
+        $staff = DB::table('users')->where(['account_type' => 'admin', 'account_status' => 'active'])->get()->filter(fn ($u) => AdminAccess::can(User::find($u->id), 'support'))->values();
         Audit::record($request->user()->id, 'support.ticket_viewed', 'support_ticket', $id);
 
         return view('platform::support-ticket', ['ticket' => $ticket, 'replies' => self::thread($id), 'staff' => true, 'staffList' => $staff, 'categories' => self::CATEGORIES]);
@@ -96,7 +97,7 @@ class SupportController extends Controller
         $ticket = DB::table('support_tickets')->find($id);
         abort_unless($ticket, 404);
         if ($data['assigned_to'] ?? null) {
-            $assignee = \OmEpsilon\Platform\Models\User::find($data['assigned_to']);
+            $assignee = User::find($data['assigned_to']);
             abort_unless($assignee && AdminAccess::can($assignee, 'support'), 422, 'Assign only to staff with the support capability.');
         }
         // PL-06: support chat is limited to assigned duties. Only the member of staff the ticket ends up assigned to can write to the requester.

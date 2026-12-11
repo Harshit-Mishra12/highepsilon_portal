@@ -1,8 +1,8 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "om-epsilon/website",
+    "name": "highepsilon/website",
     "type": "project",
-    "description": "Om Epsilon website Laravel application",
+    "description": "HighEpsilon website Laravel application",
     "keywords": [
         "laravel",
         "framework"
@@ -12,7 +12,7 @@
         "php": "^8.2",
         "laravel/framework": "^12.0",
         "laravel/tinker": "^2.10.1",
-        "om-epsilon/platform": "^0.3"
+        "highepsilon/platform": "^0.3"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",

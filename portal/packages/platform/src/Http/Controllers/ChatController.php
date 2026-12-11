@@ -1,17 +1,18 @@
 <?php
 
-namespace OmEpsilon\Platform\Http\Controllers;
+namespace HighEpsilon\Platform\Http\Controllers;
 
+use HighEpsilon\Platform\Api\Api;
+use HighEpsilon\Platform\Events\MessagePosted;
+use HighEpsilon\Platform\Models\User;
+use HighEpsilon\Platform\Support\Audit;
+use HighEpsilon\Platform\Support\Chat;
+use HighEpsilon\Platform\Support\Notices;
+use HighEpsilon\Platform\Support\PracticeAccess as Access;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use OmEpsilon\Platform\Events\MessagePosted;
-use OmEpsilon\Platform\Models\User;
-use OmEpsilon\Platform\Support\Audit;
-use OmEpsilon\Platform\Support\Chat;
-use OmEpsilon\Platform\Support\FileAccess;
-use OmEpsilon\Platform\Support\Notices;
-use OmEpsilon\Platform\Support\PracticeAccess as Access;
 
 /** PL-06 persistent chat: practice-Client conversations and firm groups, with realtime delivery and a polling fallback. */
 class ChatController extends Controller
@@ -70,7 +71,7 @@ class ChatController extends Controller
     {
         return ['id' => $message->id, 'mine' => $message->sender_id === $viewer, 'sender' => $message->sender, 'body' => $message->body,
             'file' => $message->stored_file_id ? ['name' => $message->original_name, 'url' => '/messages/'.$message->conversation_id.'/files/'.$message->id] : null,
-            'at' => \Illuminate\Support\Carbon::parse($message->created_at, 'UTC')->timezone(config('workspace.display_timezone'))->format('d M H:i'),
+            'at' => Carbon::parse($message->created_at, 'UTC')->timezone(config('workspace.display_timezone'))->format('d M H:i'),
             'client_message_id' => $message->client_message_id];
     }
 
@@ -164,7 +165,7 @@ class ChatController extends Controller
             }
         }
         $this->markRead($id, $user->id, $existing->id);
-        if (! \OmEpsilon\Platform\Api\Api::isPage($request)) {
+        if (! Api::isPage($request)) {
             $message = $this->messages($id, $existing->id - 1, 1)->where('messages.id', $existing->id)->first();
 
             return response()->json(['message' => $this->payload($message, $user->id)]);

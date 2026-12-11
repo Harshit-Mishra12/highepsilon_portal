@@ -1,8 +1,8 @@
-OM EPSILON — PERSISTENT PROJECT REFERENCE
+HIGHEPSILON — PERSISTENT PROJECT REFERENCE
 Saved at the user's request on 7 December 2026.
 
 25-point development explanation:
-docs/prd/Om-Epsilon-25-point-project-understanding.txt
+docs/prd/HighEpsilon-25-point-project-understanding.txt
 
 Detailed end-to-end PRD understanding:
 docs/prd/PRDv2.2-understanding.txt
@@ -11,7 +11,7 @@ Future coding-agent context:
 AGENTS.md
 
 Full proposed development and delivery plan:
-docs/prd/Om-Epsilon-full-development-plan.txt
+docs/prd/HighEpsilon-full-development-plan.txt
 
 Final detailed Milestone 1 kickoff/readiness plan and post-kickoff handoff:
 docs/milestones/MILESTONE-01-KICKOFF-PLAN.md

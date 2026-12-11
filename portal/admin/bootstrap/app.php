@@ -3,6 +3,7 @@
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Env;
 
 // Both apps can run inside one PHP process (Laragon's Apache module). putenv() is process-wide there, so one app's
@@ -24,4 +25,18 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->shouldRenderJsonWhen(fn ($request) => $request->is('api/*') || $request->expectsJson());
+        // API-05: every 4xx/5xx JSON answer under /api/v1 carries a stable machine-readable `code` next to `message`.
+        $exceptions->respond(function ($response, Throwable $e, $request) {
+            if (! $request->is('api/*') || $response->getStatusCode() < 400 || ! $response instanceof JsonResponse) {
+                return $response;
+            }
+            $data = $response->getData(true);
+            if (is_array($data) && ! isset($data['code'])) {
+                $data['code'] = [400 => 'bad_request', 401 => 'unauthenticated', 402 => 'payment_required', 403 => 'forbidden', 404 => 'not_found', 405 => 'method_not_allowed', 409 => 'conflict',
+                    410 => 'gone', 413 => 'too_large', 419 => 'session_expired', 422 => 'validation_failed', 429 => 'too_many_requests'][$response->getStatusCode()] ?? ($response->getStatusCode() >= 500 ? 'server_error' : 'error');
+                $response->setData($data);
+            }
+
+            return $response;
+        });
     })->create();

@@ -1,17 +1,18 @@
 <?php
 
-namespace OmEpsilon\Platform\Http\Controllers;
+namespace HighEpsilon\Platform\Http\Controllers;
 
+use HighEpsilon\Platform\Api\Links;
+use HighEpsilon\Platform\Models\User;
+use HighEpsilon\Platform\Notifications\AccountLink;
+use HighEpsilon\Platform\Support\Audit;
+use HighEpsilon\Platform\Support\PasswordPolicy;
+use HighEpsilon\Platform\Support\Settings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\Rules\Password;
-use OmEpsilon\Platform\Models\User;
-use OmEpsilon\Platform\Notifications\AccountLink;
-use OmEpsilon\Platform\Support\Audit;
-use OmEpsilon\Platform\Support\Settings;
 
 /** PL-01 account settings: name, password, verified email change and a verified account deletion request (signed in or public web route). */
 class AccountSettingsController extends Controller
@@ -34,7 +35,7 @@ class AccountSettingsController extends Controller
 
     public function password(Request $request)
     {
-        $data = $request->validate(['current_password' => 'required|current_password', 'password' => ['required', 'confirmed', \OmEpsilon\Platform\Support\PasswordPolicy::rule()]]);
+        $data = $request->validate(['current_password' => 'required|current_password', 'password' => ['required', 'confirmed', PasswordPolicy::rule()]]);
         $user = $request->user();
         $user->forceFill(['password' => Hash::make($data['password']), 'remember_token' => null])->save();
         $current = method_exists($user, 'currentAccessToken') ? $user->currentAccessToken() : null;
@@ -49,7 +50,7 @@ class AccountSettingsController extends Controller
         $user = $request->user();
         $data = $request->validate(['email' => 'required|email:rfc|max:190|unique:users,email', 'current_password' => 'required|current_password']);
         $user->forceFill(['pending_email' => strtolower($data['email'])])->save();
-        $url = \OmEpsilon\Platform\Api\Links::signed('account.email.verify', ['id' => $user->id, 'hash' => sha1($user->pending_email)], now()->addHours(24));
+        $url = Links::signed('account.email.verify', ['id' => $user->id, 'hash' => sha1($user->pending_email)], now()->addHours(24));
         Notification::route('mail', $user->pending_email)->notify(new AccountLink('Confirm your new email address', 'Open this link to confirm the email change for your account. It expires in 24 hours.', $url, 'Confirm email'));
         $user->notify(new AccountLink('Email change requested', 'An email change was requested for your account. If this was not you, sign in, change your password and contact support.', null, null));
         Audit::record($user->id, 'account.email_change_requested', 'user', $user->id);
@@ -111,7 +112,7 @@ class AccountSettingsController extends Controller
         $user = User::where('email', strtolower($data['email']))->whereIn('account_type', ['lawyer', 'client', 'staff'])->where('account_status', '!=', 'closed')->first();
         if ($user && ! self::open($user->id)) {
             $id = DB::table('deletion_requests')->insertGetId(['user_id' => $user->id, 'channel' => 'web_public', 'status' => 'requested', 'created_at' => now(), 'updated_at' => now()]);
-            $url = \OmEpsilon\Platform\Api\Links::signed('account.deletion.confirm', ['deletion' => $id], now()->addHours(24));
+            $url = Links::signed('account.deletion.confirm', ['deletion' => $id], now()->addHours(24));
             $user->notify(new AccountLink('Confirm your account deletion request', 'Someone asked to delete your account using the public deletion page. If it was you, open the link to confirm. If not, ignore this email; nothing changes.', $url, 'Review request'));
             Audit::record(null, 'account.deletion_link_sent', 'deletion_request', $id);
         }

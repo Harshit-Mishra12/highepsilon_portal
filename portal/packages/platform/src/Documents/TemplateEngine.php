@@ -1,6 +1,6 @@
 <?php
 
-namespace OmEpsilon\Platform\Documents;
+namespace HighEpsilon\Platform\Documents;
 
 /**
  * Placeholder engine for reviewed formats. {{key}} inserts an escaped value; {{#group}}...{{/group}} repeats a section per row
@@ -21,6 +21,7 @@ final class TemplateEngine
             $key = $field['key'] ?? null;
             if (! is_string($key) || ! preg_match('/^'.self::KEY.'$/', $key)) {
                 $problems[] = 'Field '.($i + 1).' has an invalid key.';
+
                 continue;
             }
             if (isset($byKey[$key])) {
@@ -97,6 +98,7 @@ final class TemplateEngine
                         }
                     }
                 }
+
                 continue;
             }
             if ($message = self::fieldError($field, $values[$key] ?? null)) {
@@ -113,6 +115,7 @@ final class TemplateEngine
         if ($value === null || $value === '') {
             return ! empty($field['required']) ? "{$field['label']} is required." : null;
         }
+
         return match ($field['type']) {
             'number' => is_numeric($value) && (float) $value >= 0 ? null : "{$field['label']} must be a non-negative number.",
             'date' => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $value) ? null : "{$field['label']} must be a date.",
@@ -147,25 +150,55 @@ final class TemplateEngine
         return $clean;
     }
 
-    /** Escaped substitution. Missing values are shown as visible markers so a preview never hides a gap. */
-    public static function render(string $body, array $fields, array $values): string
+    /**
+     * Everything that stops a final PDF: required or invalid details, and any placeholder in the printable text with no value
+     * (an optional field still has to be filled when the text uses it).
+     *
+     * @return array<string,string> field key ("group.row.sub" inside a repeating group) => message
+     */
+    public static function finalProblems(string $body, array $fields, array $values): array
+    {
+        $problems = self::valueErrors($fields, $values);
+        $gaps = [];
+        self::render($body, $fields, $values, $gaps);
+        $known = array_column($fields, 'key');
+        foreach ($gaps as $key => $label) {
+            $problems[$key] ??= in_array(explode('.', $key)[0], $known, true)
+                ? "$label is empty, but the document text uses it."
+                : 'The document text contains {{'.$key.'}}, which is not one of the fields. Remove it from the text.';
+        }
+
+        return $problems;
+    }
+
+    /**
+     * Escaped substitution. Missing values are shown as visible markers so a preview never hides a gap.
+     *
+     * @param  array<string,string>  $gaps  filled with every placeholder that had no value: key => label
+     */
+    public static function render(string $body, array $fields, array $values, array &$gaps = []): string
     {
         $labels = collect($fields)->mapWithKeys(fn ($f) => [$f['key'] => $f])->all();
         $escape = fn ($v) => nl2br(htmlspecialchars((string) $v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'), false);
-        $missing = fn ($label) => '<span class="missing">[missing: '.htmlspecialchars($label, ENT_QUOTES, 'UTF-8').']</span>';
+        $missing = function (string $key, string $shown, ?string $label = null) use (&$gaps) {
+            $gaps[$key] ??= $label ?? $shown;
+
+            return '<span class="missing">[missing: '.htmlspecialchars($shown, ENT_QUOTES, 'UTF-8').']</span>';
+        };
         $body = preg_replace_callback('/\{\{#('.self::KEY.')\}\}(.*?)\{\{\/\1\}\}/s', function ($m) use ($values, $labels, $escape, $missing) {
+            $group = $labels[$m[1]]['label'] ?? $m[1];
             $subs = collect($labels[$m[1]]['fields'] ?? [])->mapWithKeys(fn ($f) => [$f['key'] => $f['label']]);
             $rows = $values[$m[1]] ?? [];
             if (! $rows) {
-                return $missing($labels[$m[1]]['label'] ?? $m[1]);
+                return $missing($m[1], $group);
             }
 
             return collect($rows)->values()->map(fn ($row, $i) => preg_replace_callback('/\{\{(@?'.self::KEY.')\}\}/', fn ($p) => $p[1] === '@number' ? (string) ($i + 1)
-                : (($row[$p[1]] ?? '') !== '' ? $escape($row[$p[1]]) : $missing($subs[$p[1]] ?? $p[1])), $m[2]))->implode('');
+                : (($row[$p[1]] ?? '') !== '' ? $escape($row[$p[1]]) : $missing("$m[1].$i.$p[1]", $subs[$p[1]] ?? $p[1], $group.' #'.($i + 1).' — '.($subs[$p[1]] ?? $p[1]))), $m[2]))->implode('');
         }, $body);
 
         return preg_replace_callback('/\{\{\s*('.self::KEY.')\s*\}\}/', fn ($m) => ($values[$m[1]] ?? '') !== '' && ! is_array($values[$m[1]] ?? null)
-            ? $escape($values[$m[1]]) : $missing($labels[$m[1]]['label'] ?? $m[1]), $body);
+            ? $escape($values[$m[1]]) : $missing($m[1], $labels[$m[1]]['label'] ?? $m[1]), $body);
     }
 
     public static function hasMissing(string $rendered): bool

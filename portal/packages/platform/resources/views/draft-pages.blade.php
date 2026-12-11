@@ -1,6 +1,6 @@
 @extends('platform::layout')
 @section('content')
-@include('platform::workspace-nav', ['practice' => $practice, 'member' => \OmEpsilon\Platform\Support\PracticeAccess::membership(auth()->user(), (int) $practice)])
+@include('platform::workspace-nav')
 <h2>Page count</h2>
 <section class="card"><p><strong>{{ $draft->title }}</strong> · revision {{ $revision->revision }}</p>
 <div class="status-grid"><article><span>PAGES (A4)</span><strong>{{ $pages }}</strong></article></div>

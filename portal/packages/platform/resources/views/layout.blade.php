@@ -1,5 +1,10 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="same-origin"><title>Om Epsilon — {{ config('platform.title') }}</title><link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ @filemtime(public_path('css/app.css')) }}"></head>
+@php
+    // The Website names the portal after whoever is signed in; visitors and practice staff see the combined name.
+    $portalLabel = config('platform.surface') !== 'website' ? 'Platform Administration'
+        : (['lawyer' => 'Lawyer Portal', 'client' => 'Client Portal'][auth()->user()?->account_type] ?? 'Lawyer & Client Portal');
+@endphp
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="same-origin"><title>HighEpsilon — {{ config('platform.surface') === 'website' ? $portalLabel : config('platform.title') }}</title><link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ @filemtime(public_path('css/app.css')) }}"></head>
 @php
     $website = config('platform.surface') === 'website';
     $shell = trim($__env->yieldContent('shell')) ?: (auth()->check() ? 'app' : 'public');
@@ -33,28 +38,29 @@
             if (in_array($user->account_type, ['lawyer', 'staff'])) $items[] = ['/practices', 'Practices', 'briefcase', null];
             if ($user->account_type === 'lawyer') $items[] = ['/profile', 'Profile', 'id', null];
             if ($user->account_type === 'client') $items[] = ['/shared-with-me', 'Shared with me', 'inbox', null];
-            if (\OmEpsilon\Platform\Api\Chrome::payments() !== 'none' && in_array($user->account_type, ['lawyer', 'client'])) $items[] = ['/bookings', $user->account_type === 'lawyer' ? 'Consultations' : 'My bookings', 'briefcase', null];
-            if (\OmEpsilon\Platform\Api\Chrome::payments() !== 'none' && $user->account_type === 'lawyer') $items[] = ['/earnings', 'Earnings', 'card', null];
+            if (\HighEpsilon\Platform\Api\Chrome::payments() !== 'none' && in_array($user->account_type, ['lawyer', 'client'])) $items[] = ['/bookings', $user->account_type === 'lawyer' ? 'Consultations' : 'My bookings', 'briefcase', null];
+            if (\HighEpsilon\Platform\Api\Chrome::payments() !== 'none' && $user->account_type === 'lawyer') $items[] = ['/earnings', 'Earnings', 'card', null];
             $items[] = ['/files', 'Files', 'file', null];
-            $items[] = ['/messages', 'Messages', 'chat', \OmEpsilon\Platform\Api\Chrome::messages()];
-            $items[] = ['/notifications', 'Notifications', 'bell', \OmEpsilon\Platform\Api\Chrome::notices()];
+            $items[] = ['/messages', 'Messages', 'chat', \HighEpsilon\Platform\Api\Chrome::messages()];
+            $items[] = ['/notifications', 'Notifications', 'bell', \HighEpsilon\Platform\Api\Chrome::notices()];
             $items[] = ['/support', 'Support', 'help', null];
             $items[] = ['/account', 'Account', 'user', null];
             $items[] = ['/security', 'Sign-in security', 'shield', null];
             $items[] = ['/lawyers', 'Find a lawyer', 'search', null];
             $items[] = ['/plans', 'Plans & pricing', 'card', null];
         } else {
-            $can = fn ($capability) => \OmEpsilon\Platform\Support\AdminAccess::can($user, $capability);
+            $can = fn ($capability) => \HighEpsilon\Platform\Support\AdminAccess::can($user, $capability);
             $items[] = ['/dashboard', 'Overview', 'grid', null];
             if ($can('review_lawyers')) { $items[] = ['/applications', 'Lawyer queue', 'check', null]; $items[] = ['/profiles', 'Profiles', 'id', null]; }
             if ($can('manage_accounts')) { $items[] = ['/accounts', 'Accounts', 'users', null]; $items[] = ['/practices', 'Practices', 'briefcase', null]; $items[] = ['/deletion-requests', 'Deletion requests', 'trash', null]; }
             if ($can('manage_plans')) { $items[] = ['/plans', 'Plans', 'card', null]; $items[] = ['/rates', 'Page rates', 'card', null]; }
-            if ($can('manage_refunds')) $items[] = ['/transactions', 'Transactions', 'card', null];
+            if ($can('manage_refunds')) { $items[] = ['/transactions', 'Transactions', 'card', null]; $items[] = ['/refunds', 'Refunds', 'card', null]; $items[] = ['/payouts', 'Payouts', 'card', null]; $items[] = ['/reconciliation', 'Reconciliation', 'check', null]; }
+            if ($can('manage_refunds') || $can('manage_accounts')) $items[] = ['/reports', 'Reports', 'file', null];
             if ($can('manage_templates')) $items[] = ['/templates', 'Templates', 'file', null];
             if ($can('support')) $items[] = ['/support', 'Support', 'help', null];
             if ($can('view_audit')) $items[] = ['/audit', 'Audit', 'shield', null];
             if ($can('manage_settings')) { $items[] = ['/health', 'System health', 'check', null]; $items[] = ['/settings', 'Settings', 'settings', null]; }
-            if (\OmEpsilon\Platform\Support\AdminAccess::isSuper($user)) $items[] = ['/staff', 'Staff', 'users', null];
+            if (\HighEpsilon\Platform\Support\AdminAccess::isSuper($user)) $items[] = ['/staff', 'Staff', 'users', null];
             $items[] = ['/security', 'Sign-in security', 'shield', null];
         }
     }
@@ -66,7 +72,7 @@
 <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true">
 <div class="app">
   <aside class="sidebar">
-    <a class="brand" href="{{ $website ? '/dashboard' : '/dashboard' }}"><span class="mark">Ω</span><span>Om Epsilon<small>{{ $website ? 'Lawyer & Client Portal' : 'Platform Administration' }}</small></span></a>
+    <a class="brand" href="{{ $website ? '/dashboard' : '/dashboard' }}"><span class="mark">Ω</span><span>HighEpsilon<small>{{ $portalLabel }}</small></span></a>
     <nav class="side-nav" aria-label="Main">
       @foreach($items as [$href, $label, $glyph, $count])
         <a href="{{ $href }}" @if($active($href)) aria-current="page" @endif>{!! $icon($glyph) !!}<span>{{ $label }}</span>@if($count)<span class="badge">{{ $count }}</span>@endif</a>
@@ -82,7 +88,7 @@
   <div class="main">
     <header class="topbar">
       <label for="nav-toggle" class="menu-button" title="Menu"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="sr">Menu</span></label>
-      <span class="topbar-title">{{ $website ? 'Lawyer & Client Portal' : 'Platform Administration' }}</span>
+      <span class="topbar-title">{{ $portalLabel }}</span>
       <span class="topbar-actions">@if($website)<a href="/notifications" class="icon-button" title="Notifications">{!! $icon('bell') !!}<span class="sr">Notifications</span></a>@endif<span class="avatar small" aria-hidden="true">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</span></span>
     </header>
     <main id="main" class="content">
@@ -97,7 +103,7 @@
 @elseif($shell === 'auth')
 <div class="auth">
   <aside class="auth-panel">
-    <a class="brand" href="/"><span class="mark">Ω</span><span>Om Epsilon<small>{{ $website ? 'Lawyer & Client Portal' : 'Platform Administration' }}</small></span></a>
+    <a class="brand" href="/"><span class="mark">Ω</span><span>HighEpsilon<small>{{ $portalLabel }}</small></span></a>
     <div class="auth-copy">
       <h1>More clarity.<br>Better legal work.</h1>
       <p>A private workspace for professional practice and client relationships.</p>
@@ -117,7 +123,7 @@
 @else
 <header class="site-header">
   <div class="wrap">
-    <a class="brand" href="/"><span class="mark">Ω</span><span>Om Epsilon<small>{{ $website ? 'Lawyer & Client Portal' : 'Platform Administration' }}</small></span></a>
+    <a class="brand" href="/"><span class="mark">Ω</span><span>HighEpsilon<small>{{ $portalLabel }}</small></span></a>
     <nav class="site-nav" aria-label="Main">
       @if($website)<a href="/" @if($active('/')) aria-current="page" @endif>Home</a><a href="/lawyers" @if($active('/lawyers')) aria-current="page" @endif>Find a lawyer</a><a href="/plans" @if($active('/plans')) aria-current="page" @endif>Plans</a>@else<span>Platform Administration</span>@endif
       @auth<a class="button" href="/dashboard">Open dashboard</a>@else<a class="text-link" href="/login">Sign in</a>@if($website)<a class="button" href="/register/lawyer">Get started</a>@endif @endauth

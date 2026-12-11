@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use HighEpsilon\Platform\Http\Controllers\LawyerApplicationController;
+use HighEpsilon\Platform\Support\AdminAccess;
+use HighEpsilon\Platform\Support\Health;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use OmEpsilon\Platform\Http\Controllers\LawyerApplicationController;
 
 class AdminPanelController extends Controller
 {
@@ -24,7 +26,14 @@ class AdminPanelController extends Controller
             'Published templates' => $count('template_revisions', ['status' => 'published']),
         ];
 
-        return view('dashboard', ['stats' => $stats]);
+        // Status panel: only staff who may open System health see it. The PDF probe is skipped here to keep the dashboard fast.
+        $health = null;
+        if (AdminAccess::can($request->user(), 'manage_settings')) {
+            $checks = Health::checks(false);
+            $health = ['overall' => Health::worst($checks), 'attention' => array_values(array_filter($checks, fn ($c) => $c['status'] !== 'ok'))];
+        }
+
+        return view('dashboard', ['stats' => $stats, 'health' => $health]);
     }
 
     public function applications(Request $request)

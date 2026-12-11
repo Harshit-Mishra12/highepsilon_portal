@@ -1,10 +1,11 @@
 <?php
 
-namespace OmEpsilon\Platform\Support;
+namespace HighEpsilon\Platform\Support;
 
+use HighEpsilon\Platform\Models\User;
+use HighEpsilon\Platform\Notifications\PlatformNotice;
+use HighEpsilon\Platform\Push\Push;
 use Illuminate\Support\Facades\DB;
-use OmEpsilon\Platform\Models\User;
-use OmEpsilon\Platform\Notifications\PlatformNotice;
 
 /** In-app notice with a unique event key (deduplicated) plus optional privacy-safe email. Delivery never changes business state. */
 final class Notices
@@ -13,6 +14,10 @@ final class Notices
     {
         $inserted = DB::table('platform_notices')->insertOrIgnore(['user_id' => $userId, 'event_key' => mb_substr($eventKey, 0, 255), 'title' => $title,
             'url' => $url, 'created_at' => now(), 'updated_at' => now()]) > 0;
+        if ($inserted) {
+            $id = (int) DB::table('platform_notices')->where(['user_id' => $userId, 'event_key' => mb_substr($eventKey, 0, 255)])->value('id');
+            Push::toUser($userId, $id);
+        }
         if ($inserted && $email && config('workspace.email_notices')) {
             $user = User::find($userId);
             if ($user && $user->account_status === 'active' && $user->hasVerifiedEmail()) {

@@ -6,7 +6,7 @@ Updated 9 December 2026. Everything still open for the mobile app. IDs → [BACK
 
 | Item | Milestone |
 | --- | --- |
-| Finish the UI/UX conversion of the older screens and test with large fonts, small phones and a screen reader ([DESIGN-SYSTEM.md](DESIGN-SYSTEM.md) §6) | M2 |
+| Run TalkBack and VoiceOver on physical devices, and extend the large-font / small-phone check to the screens not yet covered, including sign-in and iOS Dynamic Type ([DESIGN-SYSTEM.md](DESIGN-SYSTEM.md) §6) | M2 |
 | Device-check what is still unexercised: credential file upload, profile submit/publish, slot withdraw, deletion request, forgot-password, MFA (needs MFA enabled in config) | M2 |
 | MOB-OFF-1/2 verify offline conflict, restart, expiry and purge paths | M2 |
 | MOB-SIG, MOB-CHAT-ATT checks | M2 |

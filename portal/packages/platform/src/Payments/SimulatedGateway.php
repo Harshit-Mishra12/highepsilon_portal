@@ -1,6 +1,6 @@
 <?php
 
-namespace OmEpsilon\Platform\Payments;
+namespace HighEpsilon\Platform\Payments;
 
 use Illuminate\Support\Str;
 

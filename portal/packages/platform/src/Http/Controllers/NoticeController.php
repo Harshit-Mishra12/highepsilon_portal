@@ -1,6 +1,6 @@
 <?php
 
-namespace OmEpsilon\Platform\Http\Controllers;
+namespace HighEpsilon\Platform\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -19,6 +19,7 @@ class NoticeController extends Controller
         $notice = DB::table('platform_notices')->where(['id' => $id, 'user_id' => $request->user()->id])->first();
         abort_unless($notice, 404);
         DB::table('platform_notices')->where('id', $id)->whereNull('read_at')->update(['read_at' => now()]);
+
         // Only relative in-app paths are followed.
         return redirect(str_starts_with((string) $notice->url, '/') && ! str_starts_with((string) $notice->url, '//') ? $notice->url : '/notifications');
     }

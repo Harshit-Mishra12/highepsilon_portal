@@ -2,11 +2,11 @@
 
 namespace Tests\Feature;
 
+use HighEpsilon\Platform\Support\Reminders;
+use HighEpsilon\Platform\Testing\FoundationFixtures;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
-use OmEpsilon\Platform\Support\Reminders;
-use OmEpsilon\Platform\Testing\FoundationFixtures;
 use Tests\TestCase;
 use Tests\WebsiteRoundTrip;
 
@@ -38,6 +38,10 @@ class ProfileCalendarTest extends TestCase
         $profile = DB::table('lawyer_profiles')->first();
         DB::table('lawyer_profiles')->where('id', $profile->id)->update(['status' => 'published', 'published' => $profile->draft, 'published_revision' => 1, 'city' => 'Lucknow', 'district' => 'Lucknow']);
         $this->get('/lawyers?area=property')->assertOk()->assertSee('Adv. Test')->assertSee('self-declared');
+        // Name search is partial and ignores case; it combines with the other filters.
+        $this->get('/lawyers?name=adv.+te')->assertOk()->assertSee('Adv. Test');
+        $this->get('/lawyers?name=test&area=property')->assertOk()->assertSee('Adv. Test');
+        $this->get('/lawyers?name=nobody')->assertOk()->assertDontSee('Adv. Test');
         $this->get('/lawyers/'.$lawyer->public_id)->assertOk()->assertSee('Property');
 
         // A later edit stays private; the published snapshot remains until reviewed.
@@ -49,6 +53,15 @@ class ProfileCalendarTest extends TestCase
         $this->actingAs($lawyer)->post('/profile/visibility', ['visible' => 1]);
         DB::table('users')->where('id', $lawyer->id)->update(['account_status' => 'suspended']);
         $this->get('/lawyers/'.$lawyer->public_id)->assertNotFound();
+    }
+
+    public function test_portal_label_follows_the_signed_in_account(): void
+    {
+        $this->get('/lawyers')->assertOk()->assertSee('<small>Lawyer &amp; Client Portal</small>', false);
+        $this->actingAs($this->account('client'))->get('/dashboard')->assertOk()
+            ->assertSee('<small>Client Portal</small>', false)->assertSee('<span class="topbar-title">Client Portal</span>', false);
+        $this->actingAs($this->approvedLawyer())->get('/dashboard')->assertOk()
+            ->assertSee('<small>Lawyer Portal</small>', false)->assertSee('<span class="topbar-title">Lawyer Portal</span>', false);
     }
 
     public function test_unapproved_lawyer_cannot_submit_or_add_availability(): void

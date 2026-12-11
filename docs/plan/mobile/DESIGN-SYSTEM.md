@@ -26,7 +26,7 @@ Updated 9 December 2026. Code: `mobile/src/theme.ts` (tokens) and `mobile/src/ui
 
 ## 3. Components (`ui.tsx`)
 
-`Screen` (safe areas, keyboard, pull-to-refresh) · `H1` · `Section` · `GroupLabel` · `Card` · `Notice` (info, success, warning, error) · `Button` (primary, secondary, ghost, danger; icon, busy, disabled) · `Link` · `Field` (label, hint, error, focus ring, show/hide password) · `Chips` (single or multi-select, checkmark when selected) · `Badge` + `toneFor(status)` · `Avatar` · `StatTile` · `Row` + `Group` · `EmptyState` · `Loading` · `Pager`.
+`Screen` (safe areas, keyboard, pull-to-refresh) · `H1` · `Section` · `GroupLabel` · `Card` (optionally pressable) · `CardTitle` · `Meta` · `Line` (icon + fact) · `FormCard` (heading + form) · `Detail` (label/value for receipts) · `Notice` (info, success, warning, error) · `Button` (primary, secondary, ghost, danger; icon, busy, disabled) · `Link` · `Field` (label, hint, error, focus ring, show/hide password) · `Chips` (single or multi-select, checkmark when selected) · `Badge` + `toneFor(status)` · `Avatar` · `StatTile` · `Row` + `Group` · `EmptyState` · `Loading` · `Pager`.
 
 ## 4. Navigation
 
@@ -40,9 +40,10 @@ Roles and labels on buttons, links, headers and alerts; selected and disabled st
 
 ## 6. Still to do (design debt)
 
-- Convert the remaining older screens (Cases, CaseDetail, Drafts, Fees, Calendar, Files, Lawyers, LawyerDetail, Notifications, Conversation, Team, Billing, Plans, Checkout) from inline text styles to `Row`/`Badge`/`EmptyState`; they already inherit buttons, fields, cards and notices.
+- ~~Convert the older screens~~ Done 9 Dec 2026: every screen now uses the component set, including DraftEdit, DraftSign, Scanner, Profile, Security, AccountSettings and ForgotPassword. Only the GPS stamp overlay in Scanner keeps its own styling on purpose (it is burned into the photo).
 - Dark theme (tokens are centralised, so this is a token swap plus a review).
 - Skeleton loading instead of a spinner on slow lists; haptics on primary actions.
 - Brand assets: real logo, app icon, splash (owner input; the current mark is a placeholder icon).
-- Test with the largest font size, a small phone (360 × 640) and TalkBack/VoiceOver on a physical device.
+- Text scaling and small phone, tested 9 Dec 2026 on the emulator at 360 × 640 dp with system font 1.3× (Home, Practice, Cases, Messages, chat composer, Account) and 2.0× (Home, Account). Fixed: tab labels clipped (now capped at 1.1× and one line), practice name truncated, Account name/email truncated, avatar initials overflowing their circle (no scaling), stat values breaking mid-word (single line, shrink to fit). Known at 2.0×: short stat captions such as "Professional review" still break inside a word on a 360 dp screen. Not tested: sign-in screen at these sizes, every other screen, iOS Dynamic Type.
+- Screen reader: not run (no TalkBack here). Checked the Android accessibility tree on Home, Practice, Account, Credentials and the chat screen instead: every on-screen tappable element has a label and is at least 48 dp; tab buttons are announced as the tab name. Real TalkBack/VoiceOver on a physical device is still to do (focus order, announcements of status changes, reading of badges).
 - Hindi and other language strings (MOB-LANG) need layout checks for longer text.

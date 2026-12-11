@@ -1,6 +1,6 @@
 <?php
 
-use OmEpsilon\Platform\Models\User;
+use HighEpsilon\Platform\Models\User;
 
 return [
 

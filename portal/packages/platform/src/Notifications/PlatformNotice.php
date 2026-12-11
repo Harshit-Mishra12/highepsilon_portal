@@ -1,6 +1,6 @@
 <?php
 
-namespace OmEpsilon\Platform\Notifications;
+namespace HighEpsilon\Platform\Notifications;
 
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -23,7 +23,7 @@ class PlatformNotice extends Notification implements ShouldQueue
 
     public function toMail(object $notifiable): MailMessage
     {
-        return (new MailMessage)->subject('Om Epsilon notification')->line($this->title)
+        return (new MailMessage)->subject('HighEpsilon notification')->line($this->title)
             ->action('Sign in to view', rtrim(config('platform.website_url'), '/').($this->url ?? '/dashboard'))
             ->line('Details are only available after you sign in.');
     }

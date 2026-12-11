@@ -1,11 +1,12 @@
 <?php
 
+use HighEpsilon\Platform\Models\User;
+use HighEpsilon\Platform\Support\Audit;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
-use OmEpsilon\Platform\Models\User;
-use OmEpsilon\Platform\Support\Audit;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
@@ -32,5 +33,6 @@ Artisan::command('app:create-admin {email} {--name=Platform Administrator}', fun
 
 // The backend runs queue workers and scheduled jobs (ADR-003): `php artisan schedule:work` (or cron calling schedule:run)
 // beside `php artisan queue:work`.
-Illuminate\Support\Facades\Schedule::command('platform:send-reminders')->everyMinute()->withoutOverlapping();
-Illuminate\Support\Facades\Schedule::command('platform:expire-reservations')->everyMinute()->withoutOverlapping();
+Schedule::command('platform:send-reminders')->everyMinute()->withoutOverlapping();
+Schedule::command('platform:expire-reservations')->everyMinute()->withoutOverlapping();
+Schedule::command('platform:rescan-files')->everyTenMinutes()->withoutOverlapping();

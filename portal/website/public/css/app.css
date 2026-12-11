@@ -1,4 +1,4 @@
-/* Om Epsilon design system — shared by the Website and Admin applications.
+/* HighEpsilon design system — shared by the Website and Admin applications.
    Palette: ink navy, brass accent, warm paper. No third-party font or asset requests. */
 :root{
   --ink:#0f1d2e;--ink-2:#17293f;--ink-3:#22385a;
@@ -319,3 +319,12 @@ a.pager-btn:hover{border-color:var(--brass,#b08a4f);background:#faf6ee}
 .plan-card .price small{font-size:.9rem;font-weight:500;color:var(--muted,#5b6776)}
 .plan-card ul{margin:0;padding-left:18px;color:var(--muted,#5b6776)}
 .plan-card .actions{margin:auto 0 0}
+
+/* Missing details on a draft */
+.field-problem{display:block;margin:4px 0;padding:6px 10px;border-left:3px solid var(--danger);border-radius:4px;background:var(--danger-bg);color:#7c241c;font-size:13px;font-weight:600}
+.has-problem input,.has-problem select,.has-problem textarea{border-color:var(--danger);border-width:2px}
+.notice.error a{color:inherit;text-decoration:underline}
+#missing-details,[id^="f-"]{scroll-margin-top:96px}
+
+/* The hidden attribute wins over classes that set display (an empty .notice used to show as a red box). */
+[hidden]{display:none!important}

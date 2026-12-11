@@ -1,6 +1,6 @@
 # 05 — Master Plan
 
-Baseline: 9 December 2026. Durations are **working-day (wd) estimates for one engineer-plus-assistant pair**, used to order and size work. They are not promises. The PRD's conditional 58-working-day map ([full development plan](../../prd/Om-Epsilon-full-development-plan.txt), section 19) assumes a larger team and early owner inputs; this plan is the re-baselined path from the actual state. Re-estimate at each gate.
+Baseline: 9 December 2026. Durations are **working-day (wd) estimates for one engineer-plus-assistant pair**, used to order and size work. They are not promises. The PRD's conditional 58-working-day map ([full development plan](../../prd/HighEpsilon-full-development-plan.txt), section 19) assumes a larger team and early owner inputs; this plan is the re-baselined path from the actual state. Re-estimate at each gate.
 
 ## 1. Strategy
 

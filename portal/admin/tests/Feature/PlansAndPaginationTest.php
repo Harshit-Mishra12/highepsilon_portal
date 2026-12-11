@@ -2,10 +2,10 @@
 
 namespace Tests\Feature;
 
+use HighEpsilon\Platform\Api\Api;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
-use OmEpsilon\Platform\Api\Api;
 use Tests\TestCase;
 
 class PlansAndPaginationTest extends TestCase

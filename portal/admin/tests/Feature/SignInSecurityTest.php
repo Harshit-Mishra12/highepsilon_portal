@@ -2,13 +2,14 @@
 
 namespace Tests\Feature;
 
+use HighEpsilon\Platform\Models\User;
+use HighEpsilon\Platform\Support\Mfa;
+use HighEpsilon\Platform\Testing\FoundationFixtures;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\RateLimiter;
-use OmEpsilon\Platform\Models\User;
-use OmEpsilon\Platform\Support\Mfa;
-use OmEpsilon\Platform\Testing\FoundationFixtures;
+use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
 /** PL-01: optional two-step sign-in, recovery codes, attempt limits and signing out other devices. */
@@ -99,7 +100,7 @@ class SignInSecurityTest extends TestCase
         for ($i = 0; $i < 6; $i++) {
             $this->assertFalse(Mfa::consume($user->fresh(), '00000'.$i));
         }
-        $this->expectException(\Illuminate\Validation\ValidationException::class);
+        $this->expectException(ValidationException::class);
         Mfa::consume($user->fresh(), Mfa::code($secret, intdiv(time(), 30) + 1));
     }
 
@@ -130,7 +131,7 @@ class SignInSecurityTest extends TestCase
     public function test_admin_panel_sign_in_also_asks_for_the_code(): void
     {
         $admin = $this->account('admin');
-        $admin->forceFill(['mfa_secret' => \Illuminate\Support\Facades\Crypt::encryptString($secret = Mfa::newSecret()), 'mfa_confirmed_at' => now()])->save();
+        $admin->forceFill(['mfa_secret' => Crypt::encryptString($secret = Mfa::newSecret()), 'mfa_confirmed_at' => now()])->save();
         $this->from('/login')->post('/login', ['email' => $admin->email, 'password' => 'password'])->assertSessionHasErrors('code');
         $this->assertGuest();
         $this->post('/login', ['email' => $admin->email, 'password' => 'password', 'code' => Mfa::code($secret, intdiv(time(), 30))])->assertRedirect('/dashboard');

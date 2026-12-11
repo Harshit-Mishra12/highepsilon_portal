@@ -2,10 +2,11 @@
 
 namespace Tests\Feature;
 
+use HighEpsilon\Platform\Console\SeedSampleTemplates;
+use HighEpsilon\Platform\Testing\FoundationFixtures;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use OmEpsilon\Platform\Console\SeedSampleTemplates;
-use OmEpsilon\Platform\Testing\FoundationFixtures;
+use Illuminate\Testing\PendingCommand;
 use Tests\TestCase;
 
 /** SA-02: supplied format inventory is loaded only as unreviewed drafts, and coverage shows what is really reviewed. */
@@ -35,7 +36,7 @@ class FormatCatalogueTest extends TestCase
         return array_merge($meta, ['title' => 'Supplied format '.$sample.' '.($override['title'] ?? 'A')], $revision, $override);
     }
 
-    private function load(array $list, array $options = []): \Illuminate\Testing\PendingCommand
+    private function load(array $list, array $options = []): PendingCommand
     {
         file_put_contents($this->file, json_encode($list));
 

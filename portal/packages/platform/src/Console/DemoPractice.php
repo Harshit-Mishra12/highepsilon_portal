@@ -1,10 +1,10 @@
 <?php
 
-namespace OmEpsilon\Platform\Console;
+namespace HighEpsilon\Platform\Console;
 
+use HighEpsilon\Platform\Support\Audit;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
-use OmEpsilon\Platform\Support\Audit;
 
 /**
  * Local-only stand-in for a paid plan, so practice work can be exercised before payments exist. The practice is marked

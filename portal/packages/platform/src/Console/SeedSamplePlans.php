@@ -1,6 +1,6 @@
 <?php
 
-namespace OmEpsilon\Platform\Console;
+namespace HighEpsilon\Platform\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;

@@ -1,0 +1,8 @@
+{
+  "name": "highepsilon-load",
+  "private": true,
+  "type": "module",
+  "description": "RT-01 / SEC-07: live Reverb run and chat soak. See docs/plan/portal/TESTING.md",
+  "scripts": { "soak": "node reverb-soak.mjs" },
+  "dependencies": { "ws": "^8.18.0" }
+}

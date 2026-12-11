@@ -2,6 +2,11 @@
 
 namespace Tests\Feature;
 
+use HighEpsilon\Platform\Api\Links;
+use HighEpsilon\Platform\Jobs\ScanCredential;
+use HighEpsilon\Platform\Models\User;
+use HighEpsilon\Platform\Notifications\VerifyAccount;
+use HighEpsilon\Platform\Testing\FoundationFixtures;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -11,11 +16,6 @@ use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
-use OmEpsilon\Platform\Api\Links;
-use OmEpsilon\Platform\Jobs\ScanCredential;
-use OmEpsilon\Platform\Models\User;
-use OmEpsilon\Platform\Notifications\VerifyAccount;
-use OmEpsilon\Platform\Testing\FoundationFixtures;
 use Tests\TestCase;
 
 /** Public REST API (/api/v1): token sign-in, registration, verification, recovery and access boundaries. */

@@ -1,4 +1,4 @@
-OM EPSILON LEGAL SAAS — DETAILED PRD REFERENCE
+HIGHEPSILON LEGAL SAAS — DETAILED PRD REFERENCE
 Reviewed and saved: 7 December 2026
 
 SOURCE AND AUTHORITY
@@ -11,7 +11,7 @@ This file records understanding of the supplied PRD, not new requirements, an im
 The DOCX remains authoritative over these notes. PRDv2.2-full-text.txt retains body paragraphs and table content with XML body block locators such as [0084]; these are not page numbers. Headers/footers and note parts present in the package were also extracted. Watermark fragments and duplicate formatting artefacts are intentionally retained in that extraction. PRDv2.2-image-text.txt transcribes the final embedded image, whose substantive wording is absent from the extractable text. Both embedded images are retained under embedded-images. All body content, tables, available ancillary text and both embedded images were read. Word's stored metadata reports 42 pages; pagination was not independently rendered or verified. No tracked insertions/deletions or embedded attachments were found. These notes do not validate signatures or legal enforceability.
 
 1. PRODUCT, RELEASE BOUNDARY AND USERS
-Om Epsilon combines tenant-isolated legal practice management with a client directory, paid consultations and document preparation. Independent lawyers administer their own practice; a firm has one tenant and individual staff accounts. Clients have private account work as well as selectively shared practice material. Linking a client does not expose an entire matter.
+HighEpsilon combines tenant-isolated legal practice management with a client directory, paid consultations and document preparation. Independent lawyers administer their own practice; a firm has one tenant and individual staff accounts. Clients have private account work as well as selectively shared practice material. Linking a client does not expose an entire matter.
 
 Delivery surfaces: three responsive web panels (Super Admin, Lawyer/Law Firm, Client), separate Lawyer Android and iOS apps, and separate Client Android and iOS apps. Administrative and support staff use the standalone web panel; there are no separate staff mobile apps.
 
@@ -49,7 +49,7 @@ Every API/query/search/report/export/file access checks tenant, ownership, role 
 
 PL-03 — Draft editor, dictation and PDF output [0146–0176]
 Title, text/basic formatting, approved structured template inputs, save/reopen, English/Hindi/Hinglish dictation controls, transcript review/correction/insertion, paginated preview, page count, finalise/download/print. Lawyers also use LW-04; clients can make private drafts and guided forms. Connected devices access authorised versions; only Lawyer mobile has the bounded offline cache.
-Hinglish is a tested mixed-speech mode, not a universally available recognizer language. Test each browser/device/language/network combination. Speech may depend on network even through native APIs. Unsupported engines, denied permissions and recognition/network failures preserve existing text and offer manual entry. OS/browser speech processing and network use need consent; Om Epsilon does not routinely retain/upload dictation audio.
+Hinglish is a tested mixed-speech mode, not a universally available recognizer language. Test each browser/device/language/network combination. Speech may depend on network even through native APIs. Unsupported engines, denied permissions and recognition/network failures preserve existing text and offer manual entry. OS/browser speech processing and network use need consent; HighEpsilon does not routinely retain/upload dictation audio.
 One canonical rendering/pagination model governs preview, pricing, signatures and final PDFs. Use Hindi/Latin-compatible fonts. Finalise the selected reviewed version only. Chargeable outputs require verified payment; included lawyer exports require eligible plans. Template outputs include version and generation date. The same entitled final file can be retrieved again.
 
 PL-04 — Transparent signature placement [0180–0204]
@@ -142,7 +142,7 @@ Lock order category/version or hash/page count/rate/tax/amount/currency and disp
 
 TX-03 — Provider-held allocations, platform fee and payout [0717–0742]
 Approved provider collects and retains funds under its hold/delayed-settlement arrangement. Confirmed completion or authorised recorded resolution releases eligible lawyer earnings net of approved fee/adjustments. Dispute/refund-pending freezes release. Client history is not a wallet; clients cannot deposit/transfer/withdraw.
-Separate gross/platform fee/held/available/reserved/paid-out values and reference-linked credits/debits. Beneficiary must be onboarded and verified. Withdrawal reserves available funds; confirmed provider payout makes the reduction permanent. Release reservation after verified provider failure only; unknown/conflicting outcomes remain pending reconciliation. Prevent duplicate release/refund/payout and overdrawing. Crediting earnings differs from bank settlement. If supported approved hold/payout pathway is unavailable, paid consultation checkout stays disabled pending written scope approval. Om Epsilon does not independently hold a stored-value wallet.
+Separate gross/platform fee/held/available/reserved/paid-out values and reference-linked credits/debits. Beneficiary must be onboarded and verified. Withdrawal reserves available funds; confirmed provider payout makes the reduction permanent. Release reservation after verified provider failure only; unknown/conflicting outcomes remain pending reconciliation. Prevent duplicate release/refund/payout and overdrawing. Crediting earnings differs from bank settlement. If supported approved hold/payout pathway is unavailable, paid consultation checkout stays disabled pending written scope approval. HighEpsilon does not independently hold a stored-value wallet.
 
 8. CROSS-MODULE INVARIANTS AND DEPENDENCIES
 - Email activation, credential review, membership, subscription and record authorisation are separate checks. None substitutes for the others.

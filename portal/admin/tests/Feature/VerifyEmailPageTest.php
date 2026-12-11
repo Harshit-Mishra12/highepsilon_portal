@@ -2,10 +2,10 @@
 
 namespace Tests\Feature;
 
+use HighEpsilon\Platform\Api\Api;
+use HighEpsilon\Platform\Models\User;
+use HighEpsilon\Platform\Testing\FoundationFixtures;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use OmEpsilon\Platform\Api\Api;
-use OmEpsilon\Platform\Models\User;
-use OmEpsilon\Platform\Testing\FoundationFixtures;
 use Tests\TestCase;
 
 class VerifyEmailPageTest extends TestCase

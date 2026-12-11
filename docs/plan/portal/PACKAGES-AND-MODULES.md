@@ -6,7 +6,7 @@
 portal/                      ONE repo folder for the web side (admin + user panel + shared code)
   admin/                     Laravel — single backend, Admin panel, /api/v1
   website/                   Laravel — user panel (Lawyer/Client/Law firm), thin Blade client, no database
-  packages/platform/         Shared PHP package (om-epsilon/platform)
+  packages/platform/         Shared PHP package (highepsilon/platform)
   storage/                   Private uploads, local setup, scanner (git-ignored)
 mobile/                      Expo (SDK 58) React Native app, API client only
 archive/                     Inactive React web source (do not extend)

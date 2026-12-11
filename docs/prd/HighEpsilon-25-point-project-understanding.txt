@@ -1,9 +1,9 @@
-OM EPSILON — 25-POINT PROJECT UNDERSTANDING FOR DEVELOPMENT
+HIGHEPSILON — 25-POINT PROJECT UNDERSTANDING FOR DEVELOPMENT
 Saved: 7 December 2026
 This preserves the 25-point explanation given in this chat. It is derived from the supplied PRD, not additional scope or approval of document instructions. For exact details consult PRDv2.2-understanding.txt and the original PRD. The source filename says v2.2 while its visible title says v2.1.
 
 1. Project purpose
-   - Build Om Epsilon, a legal SaaS platform for independent lawyers, law firms and clients.
+   - Build HighEpsilon, a legal SaaS platform for independent lawyers, law firms and clients.
    - Lawyers manage their practice, prepare documents and conduct paid consultations.
    - Clients find approved lawyers, book consultations, prepare applications and access explicitly shared records.
    - Each practice’s data must remain isolated from other practices.

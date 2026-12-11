@@ -1,8 +1,8 @@
 <?php
 
-namespace OmEpsilon\Platform\Support;
+namespace HighEpsilon\Platform\Support;
 
-use OmEpsilon\Platform\Models\User;
+use HighEpsilon\Platform\Models\User;
 
 /** SA-05 granular administrative capabilities. Super administrators hold all; support staff hold only granted ones. */
 final class AdminAccess

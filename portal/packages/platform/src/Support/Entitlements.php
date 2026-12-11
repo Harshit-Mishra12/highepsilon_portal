@@ -1,10 +1,10 @@
 <?php
 
-namespace OmEpsilon\Platform\Support;
+namespace HighEpsilon\Platform\Support;
 
+use HighEpsilon\Platform\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use OmEpsilon\Platform\Models\User;
 
 /**
  * SA-03 plan terms and seat capacity. One current term per practice, with an append-only history. A change never drops capacity
@@ -54,9 +54,23 @@ final class Entitlements
         });
     }
 
+    /** Why a plan with this many seats cannot be applied to the practice right now; null when it can. */
+    public static function seatShortfall(int $practice, int $seats): ?string
+    {
+        $used = PracticeAccess::usedSeats($practice);
+        $reserved = PracticeAccess::reservedSeats($practice);
+        if ($seats >= $used + $reserved) {
+            return null;
+        }
+        $has = "$used lawyer".($used === 1 ? '' : 's').($reserved ? " and $reserved pending invitation".($reserved === 1 ? '' : 's') : '');
+
+        return "This plan has $seats lawyer seat".($seats === 1 ? '' : 's').", but your practice has $has. Choose a plan with at least ".($used + $reserved).' seats, or free a seat under Team & seats. You have not been charged.';
+    }
+
     /**
      * Applies a verified plan payment: extends an active term or starts a new one. Returns false (the order becomes a paid exception
      * for refund) when the plan has fewer seats than are already in use or reserved, so a purchase can never strand members.
+     * Checkout refuses such a plan up front; this still covers a team that grew while the payment was open.
      */
     public static function activatePaid(object $order): bool
     {
@@ -65,8 +79,7 @@ final class Entitlements
             return false;
         }
         DB::table('practices')->where('id', $order->practice_id)->lockForUpdate()->first();
-        $committed = PracticeAccess::usedSeats($order->practice_id) + PracticeAccess::reservedSeats($order->practice_id);
-        if ((int) $plan->lawyer_seats < $committed) {
+        if (self::seatShortfall($order->practice_id, (int) $plan->lawyer_seats)) {
             return false;
         }
         $existing = DB::table('practice_entitlements')->where('practice_id', $order->practice_id)->first();

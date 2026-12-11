@@ -1,10 +1,10 @@
 <?php
 
-namespace OmEpsilon\Platform\Http\Controllers;
+namespace HighEpsilon\Platform\Http\Controllers;
 
+use HighEpsilon\Platform\Support\Dashboard;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use OmEpsilon\Platform\Support\Dashboard;
 
 class PortalController extends Controller
 {

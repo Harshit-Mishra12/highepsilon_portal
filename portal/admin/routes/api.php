@@ -7,29 +7,31 @@
  * errors are plain responses. Authentication is a bearer token issued by /api/v1/auth/login (Laravel Sanctum).
  */
 
+use HighEpsilon\Platform\Api\AuthController as Auth;
+use HighEpsilon\Platform\Api\Middleware\ApiAccount;
+use HighEpsilon\Platform\Api\Middleware\PageResponse;
+use HighEpsilon\Platform\Http\Controllers\AccountController as Account;
+use HighEpsilon\Platform\Http\Controllers\AccountSettingsController as Settings;
+use HighEpsilon\Platform\Http\Controllers\BookingController as Bookings;
+use HighEpsilon\Platform\Http\Controllers\BrowserAccountController as Browser;
+use HighEpsilon\Platform\Http\Controllers\ChatController as Chat;
+use HighEpsilon\Platform\Http\Controllers\CredentialController as Credentials;
+use HighEpsilon\Platform\Http\Controllers\DeviceController as Devices;
+use HighEpsilon\Platform\Http\Controllers\DictationController;
+use HighEpsilon\Platform\Http\Controllers\DraftController as Drafts;
+use HighEpsilon\Platform\Http\Controllers\EarningsController as Earnings;
+use HighEpsilon\Platform\Http\Controllers\FileController as Files;
+use HighEpsilon\Platform\Http\Controllers\NoticeController as Notices;
+use HighEpsilon\Platform\Http\Controllers\PaymentController as Payment;
+use HighEpsilon\Platform\Http\Controllers\PortalController as Portal;
+use HighEpsilon\Platform\Http\Controllers\ProfileController as Profiles;
+use HighEpsilon\Platform\Http\Controllers\SecurityController as Security;
+use HighEpsilon\Platform\Http\Controllers\SupportController as Support;
+use HighEpsilon\Platform\Http\Controllers\TeamSetupController as TeamSetup;
+use HighEpsilon\Platform\Http\Controllers\WorkspaceController as Workspace;
+use HighEpsilon\Platform\Http\Middleware\ActiveAccount;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Route;
-use OmEpsilon\Platform\Api\AuthController as Auth;
-use OmEpsilon\Platform\Api\Middleware\ApiAccount;
-use OmEpsilon\Platform\Api\Middleware\PageResponse;
-use OmEpsilon\Platform\Http\Controllers\AccountController as Account;
-use OmEpsilon\Platform\Http\Controllers\AccountSettingsController as Settings;
-use OmEpsilon\Platform\Http\Controllers\BrowserAccountController as Browser;
-use OmEpsilon\Platform\Http\Controllers\ChatController as Chat;
-use OmEpsilon\Platform\Http\Controllers\CredentialController as Credentials;
-use OmEpsilon\Platform\Http\Controllers\DraftController as Drafts;
-use OmEpsilon\Platform\Http\Controllers\FileController as Files;
-use OmEpsilon\Platform\Http\Controllers\BookingController as Bookings;
-use OmEpsilon\Platform\Http\Controllers\EarningsController as Earnings;
-use OmEpsilon\Platform\Http\Controllers\NoticeController as Notices;
-use OmEpsilon\Platform\Http\Controllers\PaymentController as Payment;
-use OmEpsilon\Platform\Http\Controllers\PortalController as Portal;
-use OmEpsilon\Platform\Http\Controllers\ProfileController as Profiles;
-use OmEpsilon\Platform\Http\Controllers\SecurityController as Security;
-use OmEpsilon\Platform\Http\Controllers\SupportController as Support;
-use OmEpsilon\Platform\Http\Controllers\TeamSetupController as TeamSetup;
-use OmEpsilon\Platform\Http\Controllers\WorkspaceController as Workspace;
-use OmEpsilon\Platform\Http\Middleware\ActiveAccount;
 
 Route::middleware([ApiAccount::class, PageResponse::class])->group(function () {
     // Sign-in for API clients.
@@ -62,6 +64,8 @@ Route::middleware([ApiAccount::class, PageResponse::class])->group(function () {
         Route::get('/notifications/{id}', [Notices::class, 'open'])->whereNumber('id');
         Route::post('/notifications/read-all', [Notices::class, 'readAll']);
         Route::middleware(ActiveAccount::class)->group(function () {
+            Route::post('/devices', [Devices::class, 'register'])->middleware('throttle:20,1');
+            Route::post('/devices/revoke', [Devices::class, 'revoke'])->middleware('throttle:20,1');
             Route::get('/practices', [Workspace::class, 'index']);
             Route::post('/practices', [Workspace::class, 'createPractice']);
             Route::get('/shared-with-me', [Workspace::class, 'clientInbox']);
@@ -80,12 +84,13 @@ Route::middleware([ApiAccount::class, PageResponse::class])->group(function () {
             Route::post('/files/{id}/delete', [Files::class, 'delete']);
             Route::post('/files/{id}/submit', [Files::class, 'submit']);
             Route::post('/file-shares/{share}/withdraw', [Files::class, 'withdraw']);
-            Route::post('/dictation/report', [\OmEpsilon\Platform\Http\Controllers\DictationController::class, 'report'])->middleware('throttle:60,1');
+            Route::post('/dictation/report', [DictationController::class, 'report'])->middleware('throttle:60,1');
             Route::get('/payments/{ref}', [Payment::class, 'checkout']);
             Route::post('/payments/{ref}/simulate', [Payment::class, 'simulate'])->middleware('throttle:20,1');
             Route::get('/payments/{ref}/receipt', [Payment::class, 'receipt']);
             Route::get('/bookings', [Bookings::class, 'index']);
             Route::post('/slots/{slot}/book', [Bookings::class, 'book'])->whereNumber('slot')->middleware('throttle:10,1');
+            Route::post('/bookings/{booking}/add-client', [Bookings::class, 'addClient'])->whereNumber('booking')->middleware('throttle:10,1');
             Route::post('/bookings/{booking}/respond', [Bookings::class, 'respond'])->whereNumber('booking')->middleware('throttle:10,1');
             Route::post('/bookings/{booking}/cancel', [Bookings::class, 'cancel'])->whereNumber('booking')->middleware('throttle:10,1');
             Route::get('/earnings', [Earnings::class, 'index']);

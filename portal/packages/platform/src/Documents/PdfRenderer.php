@@ -1,8 +1,9 @@
 <?php
 
-namespace OmEpsilon\Platform\Documents;
+namespace HighEpsilon\Platform\Documents;
 
 use Illuminate\Support\Facades\Storage;
+use Mpdf\HTMLParserMode;
 use Mpdf\Mpdf;
 
 /**
@@ -26,14 +27,14 @@ final class PdfRenderer
         $pdf = new Mpdf(['mode' => 'utf-8', 'format' => 'A4', 'orientation' => 'P', 'margin_left' => 20, 'margin_right' => 20, 'margin_top' => 22,
             'margin_bottom' => 24, 'margin_header' => 8, 'margin_footer' => 10, 'default_font' => 'freeserif', 'default_font_size' => 12,
             'autoScriptToLang' => true, 'autoLangToFont' => true, 'tempDir' => $temp]);
-        $pdf->SetCreator('Om Epsilon');
+        $pdf->SetCreator('HighEpsilon');
         $pdf->shrink_tables_to_fit = 1;
 
         return $pdf;
     }
 
     /**
-     * @param array{title:string,html:string,footer:string,watermark:?string} $document
+     * @param  array{title:string,html:string,footer:string,watermark:?string}  $document
      * @return array{bytes:string,pages:int}
      */
     public static function render(array $document): array
@@ -48,8 +49,8 @@ final class PdfRenderer
         $pdf->SetHTMLFooter('<div style="font-size:8pt;color:#555;border-top:0.2mm solid #999;padding-top:1mm">'.$footer.' — page {PAGENO} of {nbpg}</div>');
         $css = 'body{font-family:freeserif;line-height:1.45} h1{font-size:16pt;text-align:center;margin:0 0 4mm} h2{font-size:14pt} h3{font-size:12.5pt}'
             .' p{margin:0 0 3mm;text-align:justify} .missing{color:#a00;font-weight:bold} blockquote{margin-left:8mm}';
-        $pdf->WriteHTML($css, \Mpdf\HTMLParserMode::HEADER_CSS);
-        $pdf->WriteHTML('<h1>'.htmlspecialchars($document['title'], ENT_QUOTES, 'UTF-8').'</h1>'.$document['html'], \Mpdf\HTMLParserMode::HTML_BODY);
+        $pdf->WriteHTML($css, HTMLParserMode::HEADER_CSS);
+        $pdf->WriteHTML('<h1>'.htmlspecialchars($document['title'], ENT_QUOTES, 'UTF-8').'</h1>'.$document['html'], HTMLParserMode::HTML_BODY);
         $pages = count($pdf->pages);
 
         return ['bytes' => $pdf->Output('', 'S'), 'pages' => $pages];
@@ -58,7 +59,7 @@ final class PdfRenderer
     /**
      * Stamps confirmed signature images onto an already rendered PDF without changing its pagination.
      *
-     * @param list<array{page:int,x:float,y:float,w:float}> $placements canonical millimetre coordinates
+     * @param  list<array{page:int,x:float,y:float,w:float}>  $placements  canonical millimetre coordinates
      */
     public static function stamp(string $pdfBytes, string $signaturePath, int $imageWidth, int $imageHeight, array $placements, ?string $watermark = null): string
     {

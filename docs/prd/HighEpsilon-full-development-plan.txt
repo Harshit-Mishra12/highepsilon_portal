@@ -1,4 +1,4 @@
-OM EPSILON — FULL PROJECT DEVELOPMENT AND DELIVERY PLAN
+HIGHEPSILON — FULL PROJECT DEVELOPMENT AND DELIVERY PLAN
 Prepared: 7 December 2026
 Status: proposed engineering execution plan; no development or deployment started by this document.
 Basis: saved PRD understanding and 25-point explanation in this directory. Exact approved PRD, signed format inventory and later written decisions govern scope. Filename v2.2 / visible title v2.1 discrepancy remains unresolved.

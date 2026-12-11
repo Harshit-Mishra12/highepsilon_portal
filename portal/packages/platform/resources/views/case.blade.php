@@ -1,7 +1,7 @@
 @extends('platform::layout')
 @section('content')
 @include('platform::workspace-nav')
-@php($can = fn ($action) => \OmEpsilon\Platform\Support\PracticeAccess::allows($member, $action))
+@php($can = fn ($action) => \HighEpsilon\Platform\Support\PracticeAccess::allows($member, $action))
 @php($tz = config('workspace.display_timezone'))
 <h2>{{ $record->title }}</h2><p>{{ $record->reference }} · {{ $record->case_type }} · {{ $record->court }} · {{ $client->name }}</p><span class="badge">{{ $record->status }}</span><p>Next date: {{ $record->next_date ?? 'not set' }} <span class="hint">(practice-entered)</span></p><p>Parties: {{ $record->parties }}</p>
 @if($links)<p class="hint">Official portals (external sites; no retrieval or filing is performed here): @foreach($links as $label => $url)<a href="{{ $url }}" target="_blank" rel="noopener noreferrer">{{ $label }}</a> @endforeach</p>@endif

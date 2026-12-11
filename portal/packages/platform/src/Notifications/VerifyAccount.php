@@ -1,11 +1,11 @@
 <?php
 
-namespace OmEpsilon\Platform\Notifications;
+namespace HighEpsilon\Platform\Notifications;
 
+use HighEpsilon\Platform\Api\Links;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use OmEpsilon\Platform\Api\Links;
 
 class VerifyAccount extends VerifyEmail implements ShouldQueue
 {

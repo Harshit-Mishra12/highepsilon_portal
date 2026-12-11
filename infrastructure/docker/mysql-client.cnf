@@ -1,0 +1,3 @@
+[client]
+# The database is reached only over the private compose network, with MySQL's self-signed certificate.
+skip-ssl

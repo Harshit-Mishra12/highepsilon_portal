@@ -1,11 +1,11 @@
 <?php
 
-namespace OmEpsilon\Platform\Database\Factories;
+namespace HighEpsilon\Platform\Database\Factories;
 
+use HighEpsilon\Platform\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
-use OmEpsilon\Platform\Models\User;
 
 /**
  * @extends Factory<User>

@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use HighEpsilon\Platform\Models\User;
+use HighEpsilon\Platform\Notifications\AccountLink;
+use HighEpsilon\Platform\Support\Audit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use OmEpsilon\Platform\Models\User;
-use OmEpsilon\Platform\Notifications\AccountLink;
-use OmEpsilon\Platform\Support\Audit;
 
 /**
  * PL-01/SA-05 deletion requests. Completing a request closes the account, signs it out everywhere, revokes its access paths and hides

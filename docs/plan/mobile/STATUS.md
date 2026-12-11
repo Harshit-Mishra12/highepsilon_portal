@@ -42,7 +42,7 @@ Missing (backlog): Client-specific journeys (MOB-CLIENT), language selector (MOB
 | Check | Result | Date |
 | --- | --- | --- |
 | `npx tsc --noEmit` | Clean | 9 Dec 2026 |
-| `npx eslint src` | 0 errors, 13 warnings | 9 Dec 2026 |
+| `npx eslint src` | 0 errors, 10 warnings (all in test files) | 9 Dec 2026 |
 | `npm test` (Jest, jest-expo) | 29 passed: encrypted store round-trip, queue, conflict, expiry/copy limits, purge, API decode/error mapping, date parsing | 9 Dec 2026 |
 | Android emulator Pixel 5 API 30 (Expo Go) | Offline edit+sync, groups, scanner/GPS stamp, signature, editor verified earlier; 9 Dec: Profile, Credentials, Availability (add slot), Support (create, reply), Account settings, Security opened against the live backend | 9 Dec 2026 |
 | Physical Android | Not tested | — |
@@ -51,7 +51,9 @@ Missing (backlog): Client-specific journeys (MOB-CLIENT), language selector (MOB
 
 ## 5. Change log (newest first)
 
-- 9 Dec 2026 — UI/UX redesign: design tokens and component library (`theme.ts`, `ui.tsx`), five-tab navigation, redesigned Login, Home, Account, Practice, Consults and Messages; header-gap and duplicate-title fixes. See [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md). Checked on the emulator only; remaining screens inherit the new buttons/fields/cards but are not yet converted.
+- 9 Dec 2026 — UI/UX redesign: design tokens and component library (`theme.ts`, `ui.tsx`), five-tab navigation, redesigned Login, Home, Account, Practice, Consults and Messages; header-gap and duplicate-title fixes. See [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md). Checked on the emulator only.
+- 9 Dec 2026 — Second pass: Cases, CaseDetail, Clients, Drafts, DraftCreate, Calendar, Files, SharedWithMe, Lawyers, LawyerDetail, Notifications, Fees, Earnings, Billing, Plans, Checkout, Receipt, Signatures, Team, Groups, OfflineDrafts, Conversation (chat bubbles and composer), Support, SupportTicket, Availability, Credentials and Register converted to the component set (new `CardTitle`, `Meta`, `Line`, `FormCard`, `Detail`, pressable `Card`). Emulator-checked: Files, Practice, Cases, CaseDetail, Team, Billing, Conversation (sent a message). Not individually screenshotted: the others. Third pass (same day): DraftEdit, DraftSign, Scanner, Profile, Security, AccountSettings and ForgotPassword converted too, so no screen uses the old inline styles. Emulator-checked: Security, Account settings, Profile, DraftEdit, DraftSign, Scanner (idle state; the capture/page-list UI was not exercised) and Drafts. ForgotPassword is converted but was not opened.
+- 9 Dec 2026 — Large-font and small-phone pass on the emulator (360 × 640 dp, 1.3× and 2.0×) plus an accessibility-tree check; fixes listed in [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md) §6. No real TalkBack/VoiceOver run. Testing sent two chat messages to the local demo database.
 
 - 9 Dec 2026 — Profile, Credentials, Account settings, Security (MFA, devices), Forgot password screens; Jest suite (29 tests); selected-state for multi-select chips; fixed "Invalid Date" for ISO timestamps in `dt()` (found on the emulator, regression test added).
 

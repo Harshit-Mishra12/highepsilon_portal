@@ -9,7 +9,7 @@
   <article class="plan-card @if($loop->index === 1) featured @endif">
     @if($loop->index === 1)<span class="badge">Most chosen</span>@endif
     <h3>{{ $plan->name }}</h3>
-    <div class="price">INR {{ \OmEpsilon\Platform\Support\Money::format($plan->price_minor) }} <small>/ {{ $plan->term === 'yearly' ? 'year' : 'month' }}</small></div>
+    <div class="price">INR {{ \HighEpsilon\Platform\Support\Money::format($plan->price_minor) }} <small>/ {{ $plan->term === 'yearly' ? 'year' : 'month' }}</small></div>
     <ul><li>{{ $plan->lawyer_seats }} lawyer seat{{ $plan->lawyer_seats > 1 ? 's' : '' }}</li><li>Cases, clients, files and drafts</li><li>Client chat and consultations</li></ul>
     <div class="actions">
       @if(! $me)<a class="button" href="/register/lawyer">Start as a lawyer</a>

@@ -1,18 +1,21 @@
 <?php
 
-namespace OmEpsilon\Platform\Http\Controllers;
+namespace HighEpsilon\Platform\Http\Controllers;
 
+use HighEpsilon\Platform\Documents\Html;
+use HighEpsilon\Platform\Documents\PdfRenderer;
+use HighEpsilon\Platform\Documents\SignatureImage;
+use HighEpsilon\Platform\Documents\TemplateEngine;
+use HighEpsilon\Platform\Payments\Payments;
+use HighEpsilon\Platform\Support\Audit;
+use HighEpsilon\Platform\Support\Notices;
+use HighEpsilon\Platform\Support\PracticeAccess as Access;
+use HighEpsilon\Platform\Support\Rates;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use OmEpsilon\Platform\Documents\Html;
-use OmEpsilon\Platform\Documents\PdfRenderer;
-use OmEpsilon\Platform\Documents\TemplateEngine;
-use OmEpsilon\Platform\Models\User;
-use OmEpsilon\Platform\Support\Audit;
-use OmEpsilon\Platform\Support\Notices;
-use OmEpsilon\Platform\Support\PracticeAccess as Access;
 
 /** LW-04 lawsuit/case drafts, LW-05 deeds, PL-03 editor/versions/canonical PDF and PL-04 signature placement. */
 class DraftController extends Controller
@@ -86,7 +89,7 @@ class DraftController extends Controller
         return view('platform::drafts', compact('practice', 'member', 'drafts'));
     }
 
-    private function publishedTemplates(): \Illuminate\Support\Collection
+    private function publishedTemplates(): Collection
     {
         return DB::table('template_revisions')->join('document_templates', 'document_templates.id', '=', 'template_revisions.document_template_id')
             ->where(['template_revisions.status' => 'published', 'document_templates.status' => 'active'])->whereIn('document_templates.audience', ['lawyer', 'both'])
@@ -179,9 +182,10 @@ class DraftController extends Controller
             ->where('legal_cases.id', $draft->legal_case_id)->first(['practice_clients.*']) : null;
         $newer = $template ? DB::table('template_revisions')->where(['document_template_id' => $template->document_template_id, 'status' => 'published'])
             ->where('revision', '>', $template->revision)->orderByDesc('revision')->first() : null;
-        $problems = $template ? array_values(TemplateEngine::valueErrors($template->fields, $values)) : [];
+        $fieldProblems = $template ? TemplateEngine::finalProblems($revision->body, $template->fields, $values) : [];
+        $problems = array_values($fieldProblems);
 
-        return [...compact('practice', 'member', 'draft', 'revision', 'template', 'values', 'revisions', 'outputs', 'confirmations', 'requests', 'signatures', 'client', 'newer', 'problems'),
+        return [...compact('practice', 'member', 'draft', 'revision', 'template', 'values', 'revisions', 'outputs', 'confirmations', 'requests', 'signatures', 'client', 'newer', 'problems', 'fieldProblems'),
             'current' => $revision->revision === $draft->current_revision, 'revisionIds' => $revisionIds, ...$extra];
     }
 
@@ -319,11 +323,11 @@ class DraftController extends Controller
     /** PL-03: how many pages the canonical layout gives this exact revision, before anything is finalised. */
     public function pages(Request $request, int $practice, int $id, int $revision)
     {
-        [, $draft] = $this->draft($request, $practice, $id);
+        [$member, $draft] = $this->draft($request, $practice, $id);
         $record = $this->revision($draft, $revision);
         $result = PdfRenderer::render(self::document($draft, $record, 'PREVIEW'));
 
-        return view('platform::draft-pages', ['practice' => $practice, 'draft' => $draft, 'revision' => $record, 'pages' => $result['pages'], 'base' => "/practices/$practice/drafts/$id"]);
+        return view('platform::draft-pages', ['practice' => $practice, 'member' => $member, 'draft' => $draft, 'revision' => $record, 'pages' => $result['pages'], 'base' => "/practices/$practice/drafts/$id"]);
     }
 
     // ---- review / confirmation ---------------------------------------------
@@ -455,8 +459,8 @@ class DraftController extends Controller
         $template = self::template($draft->template_revision_id);
         $values = json_decode($record->values, true) ?: [];
         if ($template) {
-            $errors = TemplateEngine::valueErrors($template->fields, $values);
-            abort_if($errors, 422, 'Complete the required details first: '.implode(' ', array_slice($errors, 0, 3)));
+            $errors = TemplateEngine::finalProblems($record->body, $template->fields, $values);
+            abort_if($errors, 422, 'Complete these details first: '.implode(' ', $errors));
             abort_if($template->is_sample && ! app()->environment(['local', 'testing']), 403, 'Synthetic sample formats cannot produce final output.');
         }
         $document = self::document($draft, $record, null);
@@ -481,12 +485,12 @@ class DraftController extends Controller
             $bytes = PdfRenderer::stamp($bytes, $image->path, $image->width, $image->height, json_decode($signature->placements, true), $document['watermark']);
         }
         // TX-02: applications are charged per canonical page at the published rate. No published rate, or payments off, means no charge.
-        $quote = $draft->kind === 'application' && \OmEpsilon\Platform\Payments\Payments::enabled() ? \OmEpsilon\Platform\Support\Rates::quote('application', (int) $render['pages']) : null;
+        $quote = $draft->kind === 'application' && Payments::enabled() ? Rates::quote('application', (int) $render['pages']) : null;
         if ($quote && $quote['base_minor'] > 0) {
             $paid = DB::table('payment_orders')->where(['purpose' => 'export', 'subject_id' => $record->id, 'practice_id' => $practice, 'status' => 'paid'])->exists();
             if (! $paid) {
                 $open = DB::table('payment_orders')->where(['purpose' => 'export', 'subject_id' => $record->id, 'practice_id' => $practice, 'status' => 'created', 'payer_id' => $request->user()->id])->first();
-                $order = $open ?: \OmEpsilon\Platform\Payments\Payments::order('export', $request->user()->id, $practice, $record->id, $quote['base_minor'],
+                $order = $open ?: Payments::order('export', $request->user()->id, $practice, $record->id, $quote['base_minor'],
                     $quote + ['title' => $draft->title, 'revision' => $revision, 'return' => "/practices/$practice/drafts/$id?revision=$revision"]);
 
                 return redirect('/payments/'.$order->provider_ref)->with('status', "Export of {$quote['pages']} page(s) is charged per page. Pay to prepare the final PDF.");
@@ -551,7 +555,7 @@ class DraftController extends Controller
     public function addSignature(Request $request)
     {
         $request->validate(['signature' => 'required|file|mimes:jpg,jpeg,png|max:8192', 'source' => 'nullable|in:camera,upload']);
-        $clean = \OmEpsilon\Platform\Documents\SignatureImage::clean($request->file('signature')->getRealPath());
+        $clean = SignatureImage::clean($request->file('signature')->getRealPath());
         $original = $request->file('signature')->store('signatures/original', 'local');
         $path = 'signatures/'.Str::uuid().'.png';
         Storage::disk('local')->put($path, $clean['png']);

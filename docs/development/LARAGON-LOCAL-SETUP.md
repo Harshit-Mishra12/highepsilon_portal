@@ -26,7 +26,7 @@ The original standalone MySQL 9.2 store remains at `C:\ProgramData\MySQL\data`. 
 
 ## Apache configuration
 
-Custom vhosts are installed at `C:\laragon\etc\apache2\sites-enabled\om-epsilon.conf`; the project copy is `infrastructure/laragon/om-epsilon.conf`.
+Custom vhosts are installed at `C:\laragon\etc\apache2\sites-enabled\highepsilon.conf`; the project copy is `infrastructure/laragon/highepsilon.conf`.
 
 - Loopback-only ports 8080 and 8082.
 - Independent public roots: `portal/website/public` and `portal/admin/public`.

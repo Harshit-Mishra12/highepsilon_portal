@@ -1,8 +1,9 @@
 <?php
 
-namespace OmEpsilon\Platform\Http\Middleware;
+namespace HighEpsilon\Platform\Http\Middleware;
 
 use Closure;
+use HighEpsilon\Platform\Api\Api;
 use Illuminate\Http\Request;
 
 class ActiveAccount
@@ -10,7 +11,7 @@ class ActiveAccount
     public function handle(Request $request, Closure $next)
     {
         $user = $request->user();
-        if ($user && $user->account_status === 'unverified' && ! $user->hasVerifiedEmail() && \OmEpsilon\Platform\Api\Api::isPage($request) && $request->isMethod('GET')) {
+        if ($user && $user->account_status === 'unverified' && ! $user->hasVerifiedEmail() && Api::isPage($request) && $request->isMethod('GET')) {
             return response()->view('platform::verify-required', ['path' => $request->path()]);
         }
 

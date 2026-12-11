@@ -1,13 +1,15 @@
 <?php
 
-namespace OmEpsilon\Platform\Http\Controllers;
+namespace HighEpsilon\Platform\Http\Controllers;
 
+use HighEpsilon\Platform\Payments\Payments;
+use HighEpsilon\Platform\Support\Audit;
+use HighEpsilon\Platform\Support\Money;
+use HighEpsilon\Platform\Support\Notices;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use OmEpsilon\Platform\Support\Audit;
-use OmEpsilon\Platform\Support\Money;
-use OmEpsilon\Platform\Support\Notices;
 
 /** LW-01 profile/availability and the public directory counterpart (CL-02 subset). */
 class ProfileController extends Controller
@@ -176,16 +178,17 @@ class ProfileController extends Controller
 
     public function directory(Request $request)
     {
-        $data = $request->validate(['city' => 'nullable|string|max:100', 'district' => 'nullable|string|max:100', 'area' => 'nullable|string|max:100',
+        $data = $request->validate(['name' => 'nullable|string|max:100', 'city' => 'nullable|string|max:100', 'district' => 'nullable|string|max:100', 'area' => 'nullable|string|max:100',
             'language' => 'nullable|string|max:100', 'court' => 'nullable|string|max:100', 'mode' => 'nullable|in:'.implode(',', array_keys(self::MODES))]);
         $profiles = self::listed()->when($data['city'] ?? null, fn ($q, $v) => $q->where('lawyer_profiles.city', $v))
             ->when($data['district'] ?? null, fn ($q, $v) => $q->where('lawyer_profiles.district', $v))->orderBy('lawyer_profiles.id')->get()
             ->map(fn ($row) => [...json_decode($row->published, true), 'public_id' => $row->public_id])
-            ->filter(fn ($p) => self::contains($p['legal_areas'], $data['area'] ?? null) && self::contains($p['languages'], $data['language'] ?? null)
+            ->filter(fn ($p) => self::contains([$p['display_name']], $data['name'] ?? null)
+                && self::contains($p['legal_areas'], $data['area'] ?? null) && self::contains($p['languages'], $data['language'] ?? null)
                 && self::contains($p['courts'], $data['court'] ?? null) && (empty($data['mode']) || in_array($data['mode'], $p['consultation_modes'], true)))->values();
 
         $page = max(1, (int) $request->query('page', 1));
-        $profiles = (new \Illuminate\Pagination\LengthAwarePaginator($profiles->forPage($page, 12)->values(), $profiles->count(), 12, $page,
+        $profiles = (new LengthAwarePaginator($profiles->forPage($page, 12)->values(), $profiles->count(), 12, $page,
             ['path' => $request->url(), 'query' => collect($request->query())->except('page')->all()]));
 
         return view('platform::directory', ['profiles' => $profiles, 'filters' => $data, 'modes' => self::MODES]);
@@ -203,6 +206,6 @@ class ProfileController extends Controller
         $slots = DB::table('availability_slots')->where(['user_id' => $row->user_id, 'status' => 'open'])->where('starts_at', '>', now())->orderBy('starts_at')->limit(20)->get();
 
         return view('platform::lawyer-public', ['profile' => json_decode($row->published, true), 'publicId' => $row->public_id, 'slots' => $slots, 'modes' => self::MODES,
-            'bookable' => \OmEpsilon\Platform\Payments\Payments::enabled() && auth()->check() && auth()->user()->account_type === 'client' && auth()->user()->hasVerifiedEmail()]);
+            'bookable' => Payments::enabled() && auth()->check() && auth()->user()->account_type === 'client' && auth()->user()->hasVerifiedEmail()]);
     }
 }

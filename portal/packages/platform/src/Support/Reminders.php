@@ -1,10 +1,10 @@
 <?php
 
-namespace OmEpsilon\Platform\Support;
+namespace HighEpsilon\Platform\Support;
 
+use HighEpsilon\Platform\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use OmEpsilon\Platform\Models\User;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /** Reminder plans are bound to an event revision: rescheduling or cancelling supersedes every pending reminder first. */

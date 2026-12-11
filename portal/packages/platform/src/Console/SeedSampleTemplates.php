@@ -1,10 +1,10 @@
 <?php
 
-namespace OmEpsilon\Platform\Console;
+namespace HighEpsilon\Platform\Console;
 
+use HighEpsilon\Platform\Documents\Templates;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
-use OmEpsilon\Platform\Documents\Templates;
 
 /** Local-only synthetic formats so the drafting flow can be exercised. They are not legal formats and are watermarked as samples. */
 class SeedSampleTemplates extends Command
@@ -29,6 +29,7 @@ class SeedSampleTemplates extends Command
         foreach (self::samples() as [$meta, $revision]) {
             if (DB::table('document_templates')->where(['title' => $meta['title'], 'is_sample' => true])->exists()) {
                 $this->line('Exists: '.$meta['title']);
+
                 continue;
             }
             $id = Templates::create($actor, $meta + ['is_sample' => true], $revision);
@@ -63,20 +64,20 @@ class SeedSampleTemplates extends Command
             ]],
             [['title' => 'SYNTHETIC SAMPLE — Application to district office (Uttar Pradesh)', 'category' => 'application', 'department' => 'District office (sample)',
                 'application_type' => 'General request (sample)', 'state' => 'Uttar Pradesh', 'district' => 'Lucknow', 'audience' => 'both'], [
-                'usage_guidance' => $note, 'attachments' => ['Identity proof (sample)'],
-                'fields' => [
-                    ['key' => 'office', 'label' => 'Addressed to (office)', 'type' => 'text', 'required' => true],
-                    ['key' => 'applicant_name', 'label' => 'Applicant name', 'type' => 'text', 'required' => true],
-                    ['key' => 'address', 'label' => 'Applicant address', 'type' => 'textarea', 'required' => true],
-                    ['key' => 'subject', 'label' => 'Subject', 'type' => 'text', 'required' => true],
-                    ['key' => 'request', 'label' => 'Request', 'type' => 'textarea', 'required' => true],
-                    ['key' => 'language', 'label' => 'Language note', 'type' => 'select', 'options' => ['English', 'हिन्दी']],
-                    ['key' => 'date', 'label' => 'Date', 'type' => 'date', 'required' => true],
-                ],
-                'body' => '<p>सेवा में / To,</p><p>{{office}}</p><p><strong>विषय / Subject:</strong> {{subject}}</p><p>महोदय / Sir or Madam,</p><p>{{request}}</p><p>प्रार्थी / Applicant: {{applicant_name}}</p><p>{{address}}</p><p>दिनांक / Date: {{date}} · {{language}}</p>',
-                'sample_values' => ['office' => 'Sample District Office', 'applicant_name' => 'नमूना आवेदक', 'address' => 'Sample address, Lucknow', 'subject' => 'Sample request',
-                    'request' => 'यह एक परीक्षण आवेदन है। This is a synthetic test application.', 'language' => 'हिन्दी', 'date' => '2026-12-01'],
-            ]],
+                    'usage_guidance' => $note, 'attachments' => ['Identity proof (sample)'],
+                    'fields' => [
+                        ['key' => 'office', 'label' => 'Addressed to (office)', 'type' => 'text', 'required' => true],
+                        ['key' => 'applicant_name', 'label' => 'Applicant name', 'type' => 'text', 'required' => true],
+                        ['key' => 'address', 'label' => 'Applicant address', 'type' => 'textarea', 'required' => true],
+                        ['key' => 'subject', 'label' => 'Subject', 'type' => 'text', 'required' => true],
+                        ['key' => 'request', 'label' => 'Request', 'type' => 'textarea', 'required' => true],
+                        ['key' => 'language', 'label' => 'Language note', 'type' => 'select', 'options' => ['English', 'हिन्दी']],
+                        ['key' => 'date', 'label' => 'Date', 'type' => 'date', 'required' => true],
+                    ],
+                    'body' => '<p>सेवा में / To,</p><p>{{office}}</p><p><strong>विषय / Subject:</strong> {{subject}}</p><p>महोदय / Sir or Madam,</p><p>{{request}}</p><p>प्रार्थी / Applicant: {{applicant_name}}</p><p>{{address}}</p><p>दिनांक / Date: {{date}} · {{language}}</p>',
+                    'sample_values' => ['office' => 'Sample District Office', 'applicant_name' => 'नमूना आवेदक', 'address' => 'Sample address, Lucknow', 'subject' => 'Sample request',
+                        'request' => 'यह एक परीक्षण आवेदन है। This is a synthetic test application.', 'language' => 'हिन्दी', 'date' => '2026-12-01'],
+                ]],
             [['title' => 'SYNTHETIC SAMPLE — Sale deed structure', 'category' => 'deed', 'deed_type' => 'sale', 'state' => 'Uttar Pradesh', 'audience' => 'lawyer'], [
                 'usage_guidance' => $note.' No title verification, stamp duty calculation or registration is performed.', 'attachments' => ['Property papers (sample)', 'Identity proofs of parties (sample)'],
                 'fields' => [

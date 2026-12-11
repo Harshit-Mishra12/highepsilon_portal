@@ -1,20 +1,22 @@
 <?php
 
 use App\Http\Controllers\AdminPanelController;
+use App\Http\Controllers\FinanceController;
 use App\Http\Controllers\GovernanceController as Governance;
-use App\Http\Controllers\OperationsController;
 use App\Http\Controllers\LifecycleController;
+use App\Http\Controllers\OperationsController;
 use App\Http\Controllers\TemplateController as Templates;
-use OmEpsilon\Platform\Http\Middleware\AdminCapability as Cap;
+use App\Http\Controllers\TransactionsController;
+use HighEpsilon\Platform\Http\Controllers\AccountController as Account;
+use HighEpsilon\Platform\Http\Controllers\BrowserAccountController as Browser;
+use HighEpsilon\Platform\Http\Controllers\CredentialController as Credentials;
+use HighEpsilon\Platform\Http\Controllers\LawyerApplicationController as Applications;
+use HighEpsilon\Platform\Http\Controllers\SecurityController as Security;
+use HighEpsilon\Platform\Http\Controllers\SupportController as Support;
+use HighEpsilon\Platform\Http\Middleware\ActiveAccount;
+use HighEpsilon\Platform\Http\Middleware\AdminCapability as Cap;
+use HighEpsilon\Platform\Http\Middleware\SurfaceAccount;
 use Illuminate\Support\Facades\Route;
-use OmEpsilon\Platform\Http\Controllers\AccountController as Account;
-use OmEpsilon\Platform\Http\Controllers\BrowserAccountController as Browser;
-use OmEpsilon\Platform\Http\Controllers\CredentialController as Credentials;
-use OmEpsilon\Platform\Http\Controllers\SecurityController as Security;
-use OmEpsilon\Platform\Http\Controllers\SupportController as Support;
-use OmEpsilon\Platform\Http\Controllers\LawyerApplicationController as Applications;
-use OmEpsilon\Platform\Http\Middleware\ActiveAccount;
-use OmEpsilon\Platform\Http\Middleware\SurfaceAccount;
 
 Route::middleware(SurfaceAccount::class)->group(function () {
 
@@ -62,13 +64,21 @@ Route::middleware(SurfaceAccount::class)->group(function () {
             Route::post('/rates', [OperationsController::class, 'saveRate']);
         });
         Route::middleware(Cap::class.':manage_refunds')->group(function () {
-            Route::get('/transactions', [\App\Http\Controllers\TransactionsController::class, 'index']);
-            Route::get('/transactions/{id}', [\App\Http\Controllers\TransactionsController::class, 'show'])->whereNumber('id');
-            Route::post('/transactions/{id}/refund', [\App\Http\Controllers\TransactionsController::class, 'requestRefund'])->whereNumber('id');
-            Route::post('/refunds/{refund}/{decision}', [\App\Http\Controllers\TransactionsController::class, 'decideRefund'])->whereNumber('refund');
-            Route::post('/bookings/{booking}/resolve', [\App\Http\Controllers\TransactionsController::class, 'resolve'])->whereNumber('booking');
-            Route::post('/payouts/{payout}/reconcile', [\App\Http\Controllers\TransactionsController::class, 'reconcilePayout'])->whereNumber('payout');
+            Route::get('/transactions', [TransactionsController::class, 'index']);
+            Route::get('/transactions/{id}', [TransactionsController::class, 'show'])->whereNumber('id');
+            Route::post('/transactions/{id}/refund', [TransactionsController::class, 'requestRefund'])->whereNumber('id');
+            Route::post('/refunds/{refund}/{decision}', [TransactionsController::class, 'decideRefund'])->whereNumber('refund');
+            Route::post('/bookings/{booking}/resolve', [TransactionsController::class, 'resolve'])->whereNumber('booking');
+            Route::get('/refunds', [FinanceController::class, 'refunds']);
+            Route::get('/payouts', [FinanceController::class, 'payouts']);
+            Route::post('/payouts/{payout}/reconcile', [FinanceController::class, 'reconcilePayout'])->whereNumber('payout');
+            Route::post('/payouts/{payout}/retry', [FinanceController::class, 'retryPayout'])->whereNumber('payout');
+            Route::post('/payout-holds/{user}', [FinanceController::class, 'hold'])->whereNumber('user');
+            Route::post('/payout-holds/{user}/release', [FinanceController::class, 'releaseHold'])->whereNumber('user');
+            Route::get('/reconciliation', [FinanceController::class, 'reconciliation']);
         });
+        Route::get('/reports', [FinanceController::class, 'reports']);
+        Route::get('/reports/{name}.csv', [FinanceController::class, 'export'])->where('name', '[a-z]+')->middleware('throttle:20,1');
         Route::middleware(Cap::class.':manage_templates')->group(function () {
             Route::get('/templates', [Templates::class, 'index']);
             Route::post('/templates', [Templates::class, 'store']);

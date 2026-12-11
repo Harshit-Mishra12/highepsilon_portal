@@ -2,11 +2,11 @@
 
 namespace Tests\Feature;
 
+use HighEpsilon\Platform\Api\Api;
+use HighEpsilon\Platform\Models\User;
+use HighEpsilon\Platform\Testing\FoundationFixtures;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
-use OmEpsilon\Platform\Api\Api;
-use OmEpsilon\Platform\Models\User;
-use OmEpsilon\Platform\Testing\FoundationFixtures;
 use Tests\TestCase;
 
 /** Every parameterless page must render (no 5xx) for each role, against the full demo cast. */
@@ -23,7 +23,7 @@ class SmokeAllPagesTest extends TestCase
         $this->artisan('platform:demo-data')->assertSuccessful();
         $failures = [];
         foreach (['lawyer', 'client'] as $type) {
-            $user = User::where('account_type', $type)->where('email', 'like', '%@demo.om-epsilon.test')->firstOrFail();
+            $user = User::where('account_type', $type)->where('email', 'like', '%@demo.highepsilon.test')->firstOrFail();
             foreach (self::PAGES as $page) {
                 $this->app['auth']->forgetGuards();
                 $status = $this->getJson('/api/v1/'.$page, ['Authorization' => 'Bearer '.$user->createToken('t')->plainTextToken, Api::PAGE_HEADER => '1'])->getStatusCode();

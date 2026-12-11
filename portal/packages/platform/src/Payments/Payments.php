@@ -1,12 +1,12 @@
 <?php
 
-namespace OmEpsilon\Platform\Payments;
+namespace HighEpsilon\Platform\Payments;
 
+use HighEpsilon\Platform\Support\Audit;
+use HighEpsilon\Platform\Support\Entitlements;
+use HighEpsilon\Platform\Support\Notices;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use OmEpsilon\Platform\Support\Audit;
-use OmEpsilon\Platform\Support\Entitlements;
-use OmEpsilon\Platform\Support\Notices;
 
 /**
  * Orders and verified provider events. Browser success never confirms anything: only an authenticated provider event whose

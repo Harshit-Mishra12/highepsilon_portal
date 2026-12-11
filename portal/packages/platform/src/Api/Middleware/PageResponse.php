@@ -1,16 +1,18 @@
 <?php
 
-namespace OmEpsilon\Platform\Api\Middleware;
+namespace HighEpsilon\Platform\Api\Middleware;
 
 use Closure;
+use HighEpsilon\Platform\Api\Api;
+use HighEpsilon\Platform\Api\Chrome;
+use HighEpsilon\Platform\Api\Links;
+use HighEpsilon\Platform\Api\PageViewFactory;
+use HighEpsilon\Platform\Api\ViewData;
+use Illuminate\Contracts\Routing\ResponseFactory;
+use Illuminate\Contracts\View\Factory;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
-use OmEpsilon\Platform\Api\Api;
-use OmEpsilon\Platform\Api\Chrome;
-use OmEpsilon\Platform\Api\Links;
-use OmEpsilon\Platform\Api\PageViewFactory;
-use OmEpsilon\Platform\Api\ViewData;
 
 /**
  * Turns the shared controllers' page results into JSON envelopes, so one backend serves the Website and API clients:
@@ -49,11 +51,11 @@ class PageResponse
         return $response;
     }
 
-    private function swap(\Illuminate\Contracts\View\Factory $factory): void
+    private function swap(Factory $factory): void
     {
         app()->instance('view', $factory);
         \Illuminate\Support\Facades\View::clearResolvedInstance('view');
-        app()->forgetInstance(\Illuminate\Contracts\Routing\ResponseFactory::class);
+        app()->forgetInstance(ResponseFactory::class);
     }
 
     /** Redirect targets are Website paths. Absolute URLs on our own hosts are reduced to path and query. */

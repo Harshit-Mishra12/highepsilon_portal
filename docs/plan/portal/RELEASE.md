@@ -23,6 +23,8 @@ After a reboot locally: start Laragon Apache (`httpd.exe`) and MySQL, then confi
 
 ## 3. Deployment (target)
 
+Current deployment setup (11 Dec 2026): `Dockerfile` + `docker-compose.yml` for Coolify, guide in [docs/deployment/COOLIFY.md](../../deployment/COOLIFY.md). Prepared and checked in CI; this is not evidence of a live deployment.
+
 - Single backend deployed from `portal/admin/` with the shared package installed; `portal/website/` deployed as a separate Laravel app pointing to the backend via `BACKEND_API_URL`.
 - Order: put app in maintenance if the migration is breaking → pull release → `composer install --no-dev` → `php artisan migrate --force` (from `portal/admin/` only) → clear and warm caches → restart queue workers and Reverb → health check → lift maintenance.
 - Rollback: previous release directory kept; forward-only migrations are made backward-compatible for one release (expand/contract); database restore as last resort (SEC-02 proves it).

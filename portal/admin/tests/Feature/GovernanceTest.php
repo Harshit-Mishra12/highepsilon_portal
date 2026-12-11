@@ -2,10 +2,10 @@
 
 namespace Tests\Feature;
 
+use HighEpsilon\Platform\Testing\FoundationFixtures;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
-use OmEpsilon\Platform\Testing\FoundationFixtures;
 use Tests\TestCase;
 
 class GovernanceTest extends TestCase

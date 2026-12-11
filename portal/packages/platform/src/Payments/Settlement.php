@@ -1,10 +1,11 @@
 <?php
 
-namespace OmEpsilon\Platform\Payments;
+namespace HighEpsilon\Platform\Payments;
 
+use HighEpsilon\Platform\Support\Audit;
+use HighEpsilon\Platform\Support\Notices;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
-use OmEpsilon\Platform\Support\Audit;
-use OmEpsilon\Platform\Support\Notices;
 
 /**
  * Booking lifecycle, the earnings ledger, refunds and payouts. Every ledger posting has a unique reference, so a retried event,
@@ -257,7 +258,7 @@ final class Settlement
 
     public static function saveBeneficiary(object $user, string $holder, string $account, string $ifsc): void
     {
-        DB::table('beneficiaries')->updateOrInsert(['user_id' => $user->id], ['holder_name' => $holder, 'ifsc' => strtoupper($ifsc), 'account_encrypted' => \Illuminate\Support\Facades\Crypt::encryptString($account),
+        DB::table('beneficiaries')->updateOrInsert(['user_id' => $user->id], ['holder_name' => $holder, 'ifsc' => strtoupper($ifsc), 'account_encrypted' => Crypt::encryptString($account),
             'account_masked' => str_repeat('•', max(0, strlen($account) - 4)).substr($account, -4), 'status' => Payments::enabled() ? 'verified' : 'pending',
             'verified_at' => Payments::enabled() ? now() : null, 'created_at' => now(), 'updated_at' => now()]);
         Audit::record($user->id, 'beneficiary.saved', 'beneficiary', $user->id);
@@ -273,18 +274,54 @@ final class Settlement
 
                 return (int) $existing->id;
             }
+            abort_if(DB::table('payout_holds')->where('user_id', $user->id)->exists(), 409, 'Payouts for this account are on hold. Contact support.');
             $beneficiary = DB::table('beneficiaries')->where(['user_id' => $user->id, 'status' => 'verified'])->first();
             abort_unless($beneficiary, 409, 'Add and verify a bank account first.');
             abort_unless($amount > 0 && $amount <= self::balances($user->id)['available'], 409, 'The amount is more than your available earnings.');
             $id = DB::table('payouts')->insertGetId(['user_id' => $user->id, 'amount_minor' => $amount, 'status' => 'requested', 'idempotency_key' => $key, 'created_at' => now(), 'updated_at' => now()]);
             self::post($user->id, 'available', 'payout_reserve_out', -$amount, "payout:$id:reserve-out", null, $id);
             self::post($user->id, 'reserved', 'payout_reserve_in', $amount, "payout:$id:reserve-in", null, $id);
-            $result = Payments::gateway()->payout(\Illuminate\Support\Facades\Crypt::decryptString($beneficiary->account_encrypted), $beneficiary->ifsc, $amount, $key);
+            $result = Payments::gateway()->payout(Crypt::decryptString($beneficiary->account_encrypted), $beneficiary->ifsc, $amount, $key);
             self::settlePayout($id, $result['status'], $result['ref']);
             Audit::record($user->id, 'payout.requested', 'payout', $id);
 
             return $id;
         });
+    }
+
+    // ---- administrator payout controls (PAY-21): every action is audited and carries a reason ----
+
+    public static function holdPayouts(int $userId, string $reason, object $admin): void
+    {
+        DB::table('payout_holds')->updateOrInsert(['user_id' => $userId], ['reason' => mb_substr($reason, 0, 300), 'held_by' => $admin->id, 'created_at' => now(), 'updated_at' => now()]);
+        Audit::record($admin->id, 'payout.hold_set', 'user', $userId);
+    }
+
+    public static function releaseHold(int $userId, object $admin): void
+    {
+        abort_unless(DB::table('payout_holds')->where('user_id', $userId)->delete() > 0, 409, 'No hold is set for this account.');
+        Audit::record($admin->id, 'payout.hold_released', 'user', $userId);
+    }
+
+    /** Settles a payout whose outcome the provider reported only later. Needs a reason so the audit trail says why. */
+    public static function reconcilePayout(int $id, string $outcome, ?string $note, object $admin): void
+    {
+        DB::transaction(function () use ($id, $outcome, $note, $admin) {
+            self::settlePayout($id, $outcome);
+            DB::table('payouts')->where('id', $id)->update(['resolution_note' => $note ? mb_substr($note, 0, 300) : null, 'resolved_by' => $admin->id, 'updated_at' => now()]);
+            Audit::record($admin->id, 'payout.reconciled_'.$outcome, 'payout', $id);
+        });
+    }
+
+    /** Sends a failed payout again from the lawyer's returned balance. The key makes repeated clicks return the same retry. */
+    public static function retryPayout(int $id, object $admin): int
+    {
+        $payout = DB::table('payouts')->find($id);
+        abort_unless($payout && $payout->status === 'failed', 409, 'Only a failed payout can be retried.');
+        $retry = self::withdraw((object) ['id' => $payout->user_id], (int) $payout->amount_minor, 'admin-retry:'.$id);
+        Audit::record($admin->id, 'payout.retried', 'payout', $id);
+
+        return $retry;
     }
 
     public static function settlePayout(int $id, string $status, ?string $ref = null): void

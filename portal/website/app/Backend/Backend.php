@@ -2,12 +2,12 @@
 
 namespace App\Backend;
 
+use HighEpsilon\Platform\Api\Api;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
-use OmEpsilon\Platform\Api\Api;
 
 /**
  * The Website's only way to data: HTTP calls to the backend REST API (the Admin project, ADR-003).
@@ -24,7 +24,7 @@ final class Backend
     {
         $request ??= request();
         $headers = ['Accept' => 'application/json', 'X-Forwarded-For' => (string) $request->ip(), 'X-Forwarded-Proto' => $request->getScheme(),
-            'User-Agent' => mb_substr((string) $request->userAgent(), 0, 250) ?: 'om-epsilon-website'];
+            'User-Agent' => mb_substr((string) $request->userAgent(), 0, 250) ?: 'highepsilon-website'];
         // Lets the backend answer "back" with the page the visitor came from; browsers that send no Referer fall back to
         // the last page this session showed.
         $referer = $request->headers->get('referer') ?: ($request->hasSession() ? $request->session()->previousUrl() : null);

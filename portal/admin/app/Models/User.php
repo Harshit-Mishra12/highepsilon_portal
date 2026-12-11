@@ -2,4 +2,4 @@
 
 namespace App\Models;
 
-class User extends \OmEpsilon\Platform\Models\User {}
+class User extends \HighEpsilon\Platform\Models\User {}

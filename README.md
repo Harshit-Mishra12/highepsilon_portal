@@ -1,4 +1,4 @@
-# Om Epsilon — separate Laravel applications
+# HighEpsilon — separate Laravel applications
 
 The Admin panel and website are separate Laravel projects with Blade pages, as requested. The source of truth for this change is [ADR-001](docs/architecture/ADR-001-SEPARATE-LARAVEL-APPLICATIONS.md); it supersedes earlier React web recommendations. Native mobile products remain planned React Native apps.
 
@@ -49,7 +49,7 @@ Open the website at `http://127.0.0.1:8000/` and Admin at `http://127.0.0.1:8002
 
 ## Shared package changes
 
-Edit business rules/migrations in `portal/packages/platform/`. After source changes run `sh tools/refresh-platform.sh` (it runs `composer reinstall om-epsilon/platform` in each app, one after the other) to refresh the vendor mirrors. App-specific routes/controllers/views remain separate. Do not run concurrent Composer operations against the same app. Schema migrations have a single source and are run only from `portal/admin/`.
+Edit business rules/migrations in `portal/packages/platform/`. After source changes run `sh tools/refresh-platform.sh` (it runs `composer reinstall highepsilon/platform` in each app, one after the other) to refresh the vendor mirrors. App-specific routes/controllers/views remain separate. Do not run concurrent Composer operations against the same app. Schema migrations have a single source and are run only from `portal/admin/`.
 
 ## Mail, scanner and queues
 

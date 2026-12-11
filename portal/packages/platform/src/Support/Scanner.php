@@ -1,6 +1,6 @@
 <?php
 
-namespace OmEpsilon\Platform\Support;
+namespace HighEpsilon\Platform\Support;
 
 use Symfony\Component\Process\Process;
 

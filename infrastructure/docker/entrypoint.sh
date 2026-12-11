@@ -1,0 +1,36 @@
+#!/bin/sh
+# Roles: web (default), worker, scheduler. Migrations run only in the Admin web container.
+set -e
+cd "$APP_ROOT"
+
+mkdir -p storage/app storage/logs storage/framework/cache/data storage/framework/sessions \
+  storage/framework/views storage/framework/mpdf bootstrap/cache
+chown -R www-data:www-data storage bootstrap/cache
+if [ -d /data ]; then
+  mkdir -p /data/private /data/backups
+  chown www-data:www-data /data /data/private /data/backups
+fi
+
+as_app() { runuser -u www-data -- "$@"; }
+
+as_app php artisan config:cache
+as_app php artisan view:cache
+
+case "${1:-web}" in
+  web)
+    as_app php artisan route:cache
+    if [ "${RUN_MIGRATIONS:-false}" = "true" ]; then
+      as_app php artisan migrate --force
+    fi
+    exec apache2-foreground
+    ;;
+  worker)
+    exec runuser -u www-data -- php artisan queue:work --tries=3 --timeout=90 --max-time=3600
+    ;;
+  scheduler)
+    exec runuser -u www-data -- php artisan schedule:work
+    ;;
+  *)
+    exec "$@"
+    ;;
+esac

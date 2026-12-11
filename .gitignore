@@ -23,3 +23,6 @@
 
 # mobile/ is its own git repository (remote: lawyer_firm)
 /mobile/
+
+# Local test logins (never commit)
+docs/testing/CREDENTIALS.local.md

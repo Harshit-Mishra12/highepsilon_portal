@@ -1,9 +1,9 @@
 <?php
 
-namespace OmEpsilon\Platform\Console;
+namespace HighEpsilon\Platform\Console;
 
+use HighEpsilon\Platform\Support\Health;
 use Illuminate\Console\Command;
-use OmEpsilon\Platform\Support\Health;
 
 class HealthCheck extends Command
 {

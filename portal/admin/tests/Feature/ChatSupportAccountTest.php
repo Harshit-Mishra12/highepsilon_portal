@@ -2,6 +2,11 @@
 
 namespace Tests\Feature;
 
+use HighEpsilon\Platform\Api\Links;
+use HighEpsilon\Platform\Events\MessagePosted;
+use HighEpsilon\Platform\Notifications\AccountLink;
+use HighEpsilon\Platform\Support\Chat;
+use HighEpsilon\Platform\Testing\FoundationFixtures;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -9,10 +14,6 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
-use OmEpsilon\Platform\Events\MessagePosted;
-use OmEpsilon\Platform\Notifications\AccountLink;
-use OmEpsilon\Platform\Support\Chat;
-use OmEpsilon\Platform\Testing\FoundationFixtures;
 use Tests\TestCase;
 use Tests\WebsiteRoundTrip;
 
@@ -118,7 +119,7 @@ class ChatSupportAccountTest extends TestCase
         $this->actingAs($user)->post('/account/email', ['email' => 'new@example.test', 'current_password' => 'correct-horse-1'])->assertRedirect();
         $this->assertSame($old, $user->fresh()->email);
         Notification::assertSentOnDemand(AccountLink::class);
-        $url = \OmEpsilon\Platform\Api\Links::websitePath(URL::temporarySignedRoute('account.email.verify', now()->addHour(), ['id' => $user->id, 'hash' => sha1('new@example.test')], absolute: false));
+        $url = Links::websitePath(URL::temporarySignedRoute('account.email.verify', now()->addHour(), ['id' => $user->id, 'hash' => sha1('new@example.test')], absolute: false));
         $this->get($url)->assertRedirect();
         $this->assertSame('new@example.test', $user->fresh()->email);
         $this->get($url)->assertForbidden();
@@ -134,7 +135,7 @@ class ChatSupportAccountTest extends TestCase
         $this->assertSame('requested', $request->status);
         Notification::assertSentTo($user, AccountLink::class);
         $this->post("/account-deletion/confirm/{$request->id}", ['confirm_deletion' => '1'])->assertForbidden();
-        $url = \OmEpsilon\Platform\Api\Links::websitePath(URL::temporarySignedRoute('account.deletion.confirm', now()->addHour(), ['deletion' => $request->id], absolute: false));
+        $url = Links::websitePath(URL::temporarySignedRoute('account.deletion.confirm', now()->addHour(), ['deletion' => $request->id], absolute: false));
         $this->get($url)->assertOk();
         $this->post($url, ['confirm_deletion' => '1'])->assertRedirect();
         $this->assertSame('verified', DB::table('deletion_requests')->value('status'));

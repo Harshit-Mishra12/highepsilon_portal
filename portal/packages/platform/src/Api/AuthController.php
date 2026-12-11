@@ -1,16 +1,14 @@
 <?php
 
-namespace OmEpsilon\Platform\Api;
+namespace HighEpsilon\Platform\Api;
 
+use HighEpsilon\Platform\Api\Middleware\ApiAccount;
+use HighEpsilon\Platform\Models\User;
+use HighEpsilon\Platform\Support\Audit;
+use HighEpsilon\Platform\Support\PasswordPolicy;
+use HighEpsilon\Platform\Support\SignIn;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rules\Password as PasswordRule;
-use Illuminate\Validation\ValidationException;
-use OmEpsilon\Platform\Api\Middleware\ApiAccount;
-use OmEpsilon\Platform\Models\User;
-use OmEpsilon\Platform\Support\Audit;
-use OmEpsilon\Platform\Support\SignIn;
 
 /** Token authentication for the Website and (later) mobile apps. Tokens are stored hashed and revoked on sign-out. */
 class AuthController
@@ -36,7 +34,7 @@ class AuthController
     {
         $data = $request->validate([
             'name' => 'required|string|max:150', 'email' => 'required|email|max:255|unique:users',
-            'mobile' => 'required|string|max:30', 'password' => ['required', 'confirmed', \OmEpsilon\Platform\Support\PasswordPolicy::rule()],
+            'mobile' => 'required|string|max:30', 'password' => ['required', 'confirmed', PasswordPolicy::rule()],
             'account_type' => 'required|in:lawyer,client', 'device_name' => 'nullable|string|max:60',
         ]);
         $user = DB::transaction(function () use ($data) {
@@ -64,7 +62,11 @@ class AuthController
 
     public function logout(Request $request)
     {
-        $request->user()->currentAccessToken()?->delete();
+        $token = $request->user()->currentAccessToken();
+        if ($token?->id) {
+            DB::table('device_tokens')->where('personal_access_token_id', $token->id)->delete();
+        }
+        $token?->delete();
 
         return response()->json(['message' => 'Signed out.']);
     }

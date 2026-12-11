@@ -2,11 +2,12 @@
 
 namespace Tests\Feature;
 
+use HighEpsilon\Platform\Http\Controllers\DictationController;
+use HighEpsilon\Platform\Testing\FoundationFixtures;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
-use OmEpsilon\Platform\Testing\FoundationFixtures;
 use Tests\TestCase;
 use Tests\WebsiteRoundTrip;
 
@@ -56,10 +57,10 @@ class DictationPageCountTest extends TestCase
     public function test_every_documented_failure_outcome_is_accepted(): void
     {
         $this->actingAs($this->account('lawyer'));
-        foreach (\OmEpsilon\Platform\Http\Controllers\DictationController::OUTCOMES as $outcome) {
+        foreach (DictationController::OUTCOMES as $outcome) {
             $this->postJson('/api/v1/dictation/report', ['outcome' => $outcome, 'language' => 'en-IN', 'mode' => 'normal'])->assertOk();
         }
-        $this->assertSame(count(\OmEpsilon\Platform\Http\Controllers\DictationController::OUTCOMES), DB::table('dictation_reports')->count());
+        $this->assertSame(count(DictationController::OUTCOMES), DB::table('dictation_reports')->count());
     }
 
     public function test_editor_asks_for_dictation_consent_and_offers_a_page_count(): void

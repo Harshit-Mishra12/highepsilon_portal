@@ -1,6 +1,6 @@
 <?php
 
-namespace OmEpsilon\Platform\Payments;
+namespace HighEpsilon\Platform\Payments;
 
 /** What the platform needs from a payment provider. The approved ICICI product will implement this; nothing else in the platform talks to a provider. */
 interface Gateway

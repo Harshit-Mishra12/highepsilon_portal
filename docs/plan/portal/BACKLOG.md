@@ -16,11 +16,11 @@ Each row is a slice small enough to finish, test and demonstrate. IDs are stable
 
 | ID | Work | Size | Depends | Acceptance | Status |
 | --- | --- | --- | --- | --- | --- |
-| API-01 | OpenAPI file for all `/api/v1` routes | M | — | Linter passes; every route documented once | Not started |
+| API-01 | OpenAPI file for all `/api/v1` routes | M | — | Linter passes; every route documented once | Built (automated): `docs/api/openapi.json` generated from routes, drift test; no external linter run, no field schemas |
 | API-02 | JSON resources for 12 mobile screens, returned as `resource` | L | API-01 | Mobile reads `resource`; old `data` untouched | Not started |
-| API-03 | Contract tests per endpoint (status, keys, types) | M | API-01 | CI fails on drift | In progress: mobile-facing subset (`MobileContractTest`) done; not every endpoint |
+| API-03 | Contract tests per endpoint (status, keys, types) | M | API-01 | CI fails on drift | In progress: mobile page keys (`MobileContractTest`); every route's 401 shape, error codes and OpenAPI drift (`ApiContractTest`); field-level checks for other endpoints not done |
 | API-04 | Create endpoints return `{id, location}` | S | API-02 | No redirect parsing in mobile | Not started |
-| API-05 | Uniform 4xx error shape with `code` | M | API-03 | Tests assert shape | Not started |
+| API-05 | Uniform 4xx error shape with `code` | M | API-03 | Tests assert shape | Verified (automated); mobile does not read `code` yet |
 | API-06 | Deprecation and versioning policy in docs and code | S | API-01 | Documented; tested | Not started |
 | API-07 | Minimum app version gate in `/chrome` | S | API-06 | Old build sees update prompt | Not started |
 
@@ -29,18 +29,18 @@ Each row is a slice small enough to finish, test and demonstrate. IDs are stable
 | ID | Work | Size | Depends | Acceptance | Status |
 | --- | --- | --- | --- | --- | --- |
 | DEV-RUN | Separate run commands for Admin/backend, Website, Mobile (`tools/run-*.ps1`, [RUNNING](../../development/RUNNING.md)) | S | — | Each starts alone; Website reaches backend | Verified (local: admin 200, API 401 unauthenticated, web 200) |
-| WEB-01 | Rewrite cross-app Playwright spec for the thin Website | M | — | Spec runs on Laragon config | Not started |
+| WEB-01 | Rewrite cross-app Playwright spec for the thin Website | M | — | Spec runs on Laragon config | Verified (automated, 9 Dec 2026): 2 specs pass on throwaway servers and the Admin `_test` DB (not on the Laragon Apache config) |
 | WEB-02 | Signed-in manual browser pass on Laragon | S | — | Checklist signed with screenshots | Not started |
 
 ## P3 — Realtime and push
 
 | ID | Work | Size | Depends | Acceptance | Status |
 | --- | --- | --- | --- | --- | --- |
-| RT-01 | Run live Reverb with browser and app clients; soak with N concurrent chats | M | — | Latency and drop stats recorded; fallback polling proven | Not started |
+| RT-01 | Run live Reverb with browser and app clients; soak with N concurrent chats | M | — | Latency and drop stats recorded; fallback polling proven | Built and run once (9 Dec 2026, local): 150 real WebSockets x 20 messages, 3000/3000 delivered, 0 missed. Not done: a browser or phone client, polling-fallback proof, a production-like server (the local PHP server is single-threaded, so latency numbers are not representative) |
 | RT-02 | Mobile websocket client using bearer-authorised channels, with polling fallback | M | RT-01 | Message appears without refresh; revoked member loses channel | Not started |
 | RT-03 | Presence/typing only if required by PRD | S | PRD check | Decision logged | Not started |
-| PUSH-01 | `device_tokens` table, register/revoke endpoints | M | DM-01 | Token lifecycle tested; revoke on sign-out | Not started |
-| PUSH-02 | Sender abstraction with fake sender for tests; payload carries references only | M | PUSH-01 | No private text in payloads; tests assert | Not started |
+| PUSH-01 | `device_tokens` table, register/revoke endpoints | M | DM-01 | Token lifecycle tested; revoke on sign-out | Verified (automated); mobile app does not register a token yet |
+| PUSH-02 | Sender abstraction with fake sender for tests; payload carries references only | M | PUSH-01 | No private text in payloads; tests assert | Verified (automated); driver `none` by default, no live provider |
 | PUSH-03 | Live provider integration and preferences | M | OI-6 | Delivered to a real device; preferences honoured | Blocked (owner) |
 
 ## P4 — Client parity
@@ -64,9 +64,9 @@ Each row is a slice small enough to finish, test and demonstrate. IDs are stable
 | PAY-13 | Hold, release and payout (if capability confirmed) | L | PAY-11, OI-1 | Verified path or written alternative | Blocked (owner) |
 | PAY-14 | Refund flow incl. export-order refunds | M | PAY-11, OI-4 | Policy-conformant tests | Blocked (owner) |
 | PAY-15 | Tax and rounding rule implementation | S | OI-5 | Table-driven tests | Blocked (owner) |
-| PAY-20 | Admin refund screen | M | PAY-14 | Capability-gated, audited | Not started |
-| PAY-21 | Admin settlement and payout exception screen | M | PAY-13 | Retry, hold, manual resolution audited | Not started |
-| PAY-22 | Admin reconciliation view | M | PAY-30 | Mismatches listed | Not started |
+| PAY-20 | Admin refund screen | M | PAY-14 | Capability-gated, audited | Built (simulated): `/refunds` queue; approve, reject, send are the existing audited steps. Real provider refunds blocked (PAY-14) |
+| PAY-21 | Admin settlement and payout exception screen | M | PAY-13 | Retry, hold, manual resolution audited | Built (simulated): `/payouts` with reconcile (+note), retry, hold/release; all audited. Real provider behaviour blocked (PAY-13) |
+| PAY-22 | Admin reconciliation view | M | PAY-30 | Mismatches listed | Built for internal consistency only (`/reconciliation`, 12 checks). Comparison with the bank statement blocked (OI-1) |
 | PAY-23 | Plan pricing and policy configuration screens use owner-approved values | S | OI-3, OI-4 | No invented values | Blocked (owner) |
 | PAY-30 | Scheduled reconciliation job with alerts | M | PAY-11 | Drift detected in a seeded test | Blocked (owner) |
 
@@ -85,7 +85,7 @@ Each row is a slice small enough to finish, test and demonstrate. IDs are stable
 | ID | Work | Size | Depends | Acceptance | Status |
 | --- | --- | --- | --- | --- | --- |
 | ADM-01 | Operations dashboard: integrations, queues, backups, scheduler heartbeat | M | OPS-03 | Reflects real state | Not started |
-| ADM-02 | Reporting: accounts, practices, orders, ledger exports | M | — | CSV exports audited | Not started |
+| ADM-02 | Reporting: accounts, practices, orders, ledger exports | M | — | CSV exports audited | Verified (automated): `/reports` CSV for accounts, practices, orders, refunds, payouts, ledger; capability-gated, audited, formula-safe. No summary reports or charts |
 | ADM-03 | Support workflow: SLA fields and assignment rules | S | — | Rules tested | Not started |
 | ADM-04 | Deletion processing against retention policy | M | OI-8, DM-05 | Purge jobs tested | Blocked (owner) |
 | ADM-05 | Staff capability review: least privilege matrix | S | — | Matrix and tests | Not started |
@@ -99,8 +99,8 @@ Each row is a slice small enough to finish, test and demonstrate. IDs are stable
 
 | ID | Work | Size | Depends | Acceptance | Status |
 | --- | --- | --- | --- | --- | --- |
-| SEC-01 | Worker-failure tests: scan job fails, queue stalls, retry storms | M | — | System degrades safely; files stay quarantined | Not started |
-| SEC-02 | Backup and restore test of DB and file storage | M | OPS-06 | Restored copy passes smoke tests; time recorded | Not started |
+| SEC-01 | Worker-failure tests: scan job fails, queue stalls, retry storms | M | — | System degrades safely; files stay quarantined | Verified (automated): scan jobs back off, end `scanner_unavailable` (unreadable) after the last try, `platform:rescan-files` requeues, health shows backlog and stalled queue. Real ClamAV crash not induced |
+| SEC-02 | Backup and restore test of DB and file storage | M | OPS-06 | Restored copy passes smoke tests; time recorded | Verified on local Laragon: `platform:backup` then `platform:restore-check` into a scratch DB, 63 tables and 32 files matched, 10.4 s. Not run on a real server or with production-size data |
 | SEC-03 | OWASP ASVS-style checklist pass for API and web | L | — | Findings fixed or accepted in writing | Not started |
 | SEC-04 | Dependency audits (`composer audit`, `npm audit`, `expo-doctor`) | S | — | No high/critical unaddressed | Not started |
 | SEC-05 | Rate-limit and abuse review | S | — | Table of limits justified | Not started |

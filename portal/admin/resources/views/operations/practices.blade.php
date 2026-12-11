@@ -2,7 +2,7 @@
 @section('content')
 @php($tz = config('workspace.display_timezone'))
 @php($fmt = fn ($t) => $t ? \Illuminate\Support\Carbon::parse($t, 'UTC')->timezone($tz)->format('d M Y H:i').' IST' : '—')
-@php($mayPlan = \OmEpsilon\Platform\Support\AdminAccess::can(auth()->user(), 'manage_plans'))
+@php($mayPlan = \HighEpsilon\Platform\Support\AdminAccess::can(auth()->user(), 'manage_plans'))
 <h2>Practice and seat overview</h2><p class="muted">Operational metadata. Private case text and notes are not included.</p>
 @foreach($practices as $practice)
 @php($c = $capacity[$practice->id])

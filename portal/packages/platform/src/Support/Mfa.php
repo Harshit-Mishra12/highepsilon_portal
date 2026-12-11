@@ -1,13 +1,13 @@
 <?php
 
-namespace OmEpsilon\Platform\Support;
+namespace HighEpsilon\Platform\Support;
 
+use HighEpsilon\Platform\Models\User;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
-use OmEpsilon\Platform\Models\User;
 
 /**
  * PL-01 two-step sign-in with an authenticator app (RFC 6238 TOTP: HMAC-SHA1, 30 s steps, 6 digits) and one-time recovery codes.
@@ -100,7 +100,7 @@ class Mfa
 
     public static function uri(User $user, string $secret): string
     {
-        $issuer = rawurlencode('Om Epsilon');
+        $issuer = rawurlencode('HighEpsilon');
 
         return 'otpauth://totp/'.$issuer.':'.rawurlencode($user->email).'?secret='.$secret.'&issuer='.$issuer.'&algorithm=SHA1&digits=6&period=30';
     }

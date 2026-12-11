@@ -1,4 +1,4 @@
-// Om Epsilon draft editor: progressive enhancement over a plain textarea, plus browser speech dictation.
+// HighEpsilon draft editor: progressive enhancement over a plain textarea, plus browser speech dictation.
 (function () {
   'use strict';
   var form = document.getElementById('draft-form');

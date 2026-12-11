@@ -2,9 +2,9 @@
 
 namespace Tests\Feature;
 
+use HighEpsilon\Platform\Testing\FoundationFixtures;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use OmEpsilon\Platform\Testing\FoundationFixtures;
 use Tests\TestCase;
 
 class TemplateAdminTest extends TestCase

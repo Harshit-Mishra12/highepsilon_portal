@@ -2,11 +2,11 @@
 
 namespace Tests\Feature;
 
+use HighEpsilon\Platform\Api\Api;
+use HighEpsilon\Platform\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
-use OmEpsilon\Platform\Api\Api;
-use OmEpsilon\Platform\Models\User;
 use Tests\TestCase;
 
 /**
@@ -26,7 +26,7 @@ class MobileContractTest extends TestCase
 
     private function demo(string $type): User
     {
-        return User::where('account_type', $type)->where('email', 'like', '%@demo.om-epsilon.test')->firstOrFail();
+        return User::where('account_type', $type)->where('email', 'like', '%@demo.highepsilon.test')->firstOrFail();
     }
 
     protected function setUp(): void
@@ -103,7 +103,8 @@ class MobileContractTest extends TestCase
 
     public function test_support_ticket_flow_and_ownership(): void
     {
-        $lawyer = $this->demo('lawyer'); $client = $this->demo('client');
+        $lawyer = $this->demo('lawyer');
+        $client = $this->demo('client');
         $h = $this->headers($lawyer);
         $this->postJson('/api/v1/support', ['category' => 'bogus', 'subject' => 'x', 'body' => 'y'], $h)->assertUnprocessable();
         $this->postJson('/api/v1/support', ['category' => 'other', 'subject' => 'Cannot upload', 'body' => 'PDF fails'], $h)->assertSuccessful();

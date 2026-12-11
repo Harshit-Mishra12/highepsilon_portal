@@ -1,13 +1,13 @@
 <?php
 
-namespace OmEpsilon\Platform\Console;
+namespace HighEpsilon\Platform\Console;
 
+use HighEpsilon\Platform\Documents\TemplateEngine;
+use HighEpsilon\Platform\Documents\Templates;
+use HighEpsilon\Platform\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
-use OmEpsilon\Platform\Documents\TemplateEngine;
-use OmEpsilon\Platform\Documents\Templates;
-use OmEpsilon\Platform\Models\User;
 
 /**
  * SA-02: load a supplied format inventory (JSON list) as draft revisions so every entry still goes through legal review and the
@@ -57,12 +57,14 @@ class ImportFormats extends Command
             if ($problems) {
                 $invalid++;
                 $this->warn("$label: ".implode(' ', $problems));
+
                 continue;
             }
             $same = DB::table('document_templates')->where(['title' => $entry['title'], 'category' => $entry['category'], 'state' => $entry['state'], 'district' => $entry['district'] ?? null])->exists();
             if ($same) {
                 $skipped++;
                 $this->line("$label: already in the catalogue, skipped.");
+
                 continue;
             }
             if (! $this->option('dry-run')) {

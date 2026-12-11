@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use HighEpsilon\Platform\Payments\Payments;
+use HighEpsilon\Platform\Payments\Settlement;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use OmEpsilon\Platform\Payments\Payments;
-use OmEpsilon\Platform\Payments\Settlement;
 
 /** SA-04: transactions, exceptions, refunds, disputed bookings, payouts and summaries. Requires the manage_refunds capability. */
 class TransactionsController extends Controller
@@ -83,13 +83,5 @@ class TransactionsController extends Controller
         Settlement::resolve($booking, $data['decision'], $data['note'], $request->user());
 
         return back()->with('status', $data['decision'] === 'release' ? 'Earnings released to the lawyer.' : 'Refund requested and approved. Send it to the provider to complete it.');
-    }
-
-    public function reconcilePayout(Request $request, int $payout)
-    {
-        $data = $request->validate(['outcome' => 'required|in:paid,failed']);
-        DB::transaction(fn () => Settlement::settlePayout($payout, $data['outcome']));
-
-        return back()->with('status', 'Payout reconciled as '.$data['outcome'].'.');
     }
 }

@@ -3,17 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Backend\Backend;
+use HighEpsilon\Platform\Api\Chrome;
+use HighEpsilon\Platform\Api\ViewData;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use OmEpsilon\Platform\Api\Chrome;
-use OmEpsilon\Platform\Api\ViewData;
 
 /**
  * Every Website page except the sign-in forms: forward to the same path on the backend API, then
  *  - render the named shared view from the returned page data,
  *  - follow a returned redirect (with its flash message),
- *  - turn validation errors into the usual "back with errors",
+ *  - turn validation errors and refused form actions (403/409/422/429) into the usual "back with errors",
  *  - stream files and data responses through unchanged.
  */
 class ProxyController extends Controller
@@ -53,8 +53,12 @@ class ProxyController extends Controller
         }
 
         if ($page && is_array($json)) {
-            if ($status === 422 && isset($json['errors'])) {
-                return back()->withErrors($json['errors'])->withInput($request->except(['password', 'password_confirmation', 'current_password']));
+            // A rule that refuses a form action (no plan, no permission, details missing) keeps the user on the page and says why.
+            $refused = ! $request->isMethodSafe() && in_array($status, [403, 409, 422, 429], true);
+            $reason = $status === 429 ? 'Too many attempts. Please wait a minute, then try again.' : (($json['message'] ?? null) ?: 'You do not have permission to do this.');
+            $errors = $status === 422 && isset($json['errors']) ? $json['errors'] : ($refused ? ['action' => $reason] : null);
+            if ($errors) {
+                return back()->withErrors($errors)->withInput($request->except(['password', 'password_confirmation', 'current_password']));
             }
             if ($status >= 400) {
                 abort($status, (string) ($json['message'] ?? ''));

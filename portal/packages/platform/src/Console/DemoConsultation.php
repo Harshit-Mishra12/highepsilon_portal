@@ -1,10 +1,10 @@
 <?php
 
-namespace OmEpsilon\Platform\Console;
+namespace HighEpsilon\Platform\Console;
 
+use HighEpsilon\Platform\Payments\Payments;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
-use OmEpsilon\Platform\Payments\Payments;
 
 /**
  * Local-only demo data for the payment simulator: lists an approved Lawyer publicly (if they are not already) and opens one

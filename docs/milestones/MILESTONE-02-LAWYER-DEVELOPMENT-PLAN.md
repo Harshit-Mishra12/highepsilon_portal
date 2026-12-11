@@ -1,4 +1,4 @@
-# Om Epsilon — Milestone 2: Lawyer and Law Firm Software Development Plan
+# HighEpsilon — Milestone 2: Lawyer and Law Firm Software Development Plan
 
 > **Current user-authorised architecture (7 December 2026):** Admin and website/portal are separate Laravel projects using Blade, with a shared PHP package for business rules/migrations. This supersedes earlier React web and combined-backend layout recommendations in this plan. Apply `website/`, `admin/` and `packages/platform/` per [ADR-001](../architecture/ADR-001-SEPARATE-LARAVEL-APPLICATIONS.md). Mobile React Native scope remains unchanged.
 
@@ -21,8 +21,8 @@ This is the implementation plan for delivering the complete Lawyer and Law Firm 
 
 - [Milestone 1 kickoff and first-slice handoff](MILESTONE-01-KICKOFF-PLAN.md).
 - [Detailed PRD understanding](../prd/PRDv2.2-understanding.txt).
-- [25-point project explanation](../prd/Om-Epsilon-25-point-project-understanding.txt).
-- [Full project delivery plan](../prd/Om-Epsilon-full-development-plan.txt).
+- [25-point project explanation](../prd/HighEpsilon-25-point-project-understanding.txt).
+- [Full project delivery plan](../prd/HighEpsilon-full-development-plan.txt).
 - Original PRD and complete extraction: `C:\Users\Harshit Mishra\OneDrive\Documents\ChatGPT\Legal SaaS Platform\docs\prd`.
 
 Original document SHA-256: `074c5e11e8e5fe6c4f2102139e9181734e95de26599332e835c9f11840792696`.
@@ -342,7 +342,7 @@ Every package includes code, applicable UI, tests, documentation and evidence. A
 - Expose mode selection, recording/processing state, start/stop, editable transcript review and explicit insertion into the selected field/editor.
 - Handle denied permissions, unavailable languages/recognizer, interruptions/network errors and unsupported browser state without losing typed content.
 - Detect/report actual offline support; native invocation alone is not proof of offline operation. Hinglish is mixed-speech testing, not a guaranteed universal language mode.
-- Explain OS/browser service processing/network use; do not routinely upload/retain raw audio in Om Epsilon. Do not silently add a paid speech service.
+- Explain OS/browser service processing/network use; do not routinely upload/retain raw audio in HighEpsilon. Do not silently add a paid speech service.
 
 **Acceptance:** approved English/Hindi/mixed samples and denial/unavailable/network/manual-fallback cases are recorded per device/browser/OS; user-corrected text survives save/reopen.
 

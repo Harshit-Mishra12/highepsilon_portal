@@ -20,7 +20,7 @@ The table lists the original Artisan preview ports. The current user-approved lo
 
 - Both apps use one authoritative development business database. Sharing data is necessary for Admin decisions to appear in the portal; do not create divergent copies of user/application records.
 - Schema changes have one source in the shared package. Since [ADR-003](ADR-003-ADMIN-SINGLE-BACKEND-API.md) migrations run only from `admin/`, and the Website has no database connection; it reaches data only through the Admin REST API.
-- Each app has a different `APP_KEY` and session cookie (`om_epsilon_website_session` / `om_epsilon_admin_session`). Do not copy keys between them or use a shared cookie.
+- Each app has a different `APP_KEY` and session cookie (`highepsilon_website_session` / `highepsilon_admin_session`). Do not copy keys between them or use a shared cookie.
 - Website login accepts Lawyer/Client accounts and exposes no Admin review/decision endpoints. Admin accepts Admin accounts, exposes no public registration and contains no Lawyer submission routes.
 - Surface middleware also rejects the wrong account type on authenticated routes; hiding navigation is not the security boundary. Recovery is scoped to the appropriate account surface.
 - Both apps currently use the same private credential disk at repository-level `storage/private`, outside both public roots. It was preserved from the original website storage. Separate-host deployments will require an approved shared private storage integration; a local path is not a distributed storage service.
@@ -29,9 +29,9 @@ The table lists the original Artisan preview ports. The current user-approved lo
 
 ## Shared package delivery
 
-Both apps require the local Composer path package `om-epsilon/platform` using a mirrored install. Build from the repository with the sibling package available. After changing shared package sources locally, run `composer reinstall om-epsilon/platform` in **each** app so their vendor mirrors are current. Run independent Composer processes sequentially for a given app; do not modify a vendor tree while its tests/server are running.
+Both apps require the local Composer path package `highepsilon/platform` using a mirrored install. Build from the repository with the sibling package available. After changing shared package sources locally, run `composer reinstall highepsilon/platform` in **each** app so their vendor mirrors are current. Run independent Composer processes sequentially for a given app; do not modify a vendor tree while its tests/server are running.
 
-App-specific routes/controllers/views remain inside the appropriate project. Shared code has the namespace `OmEpsilon\Platform`; it must not register broad routes into both apps automatically. The former Website `App\...` job compatibility subclasses were removed with ADR-003; drain any queue that still holds such jobs before deploying.
+App-specific routes/controllers/views remain inside the appropriate project. Shared code has the namespace `HighEpsilon\Platform`; it must not register broad routes into both apps automatically. The former Website `App\...` job compatibility subclasses were removed with ADR-003; drain any queue that still holds such jobs before deploying.
 
 ## Preservation and remaining work
 

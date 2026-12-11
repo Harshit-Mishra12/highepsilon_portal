@@ -1,10 +1,11 @@
 <?php
 
-namespace OmEpsilon\Platform\Api;
+namespace HighEpsilon\Platform\Api;
 
+use HighEpsilon\Platform\Payments\Payments;
+use HighEpsilon\Platform\Support\Chat;
+use HighEpsilon\Platform\Support\Settings;
 use Illuminate\Support\Facades\DB;
-use OmEpsilon\Platform\Support\Chat;
-use OmEpsilon\Platform\Support\Settings;
 
 /**
  * Header/footer data the shared layout needs (unread counts, public settings, demo practices). The backend computes it
@@ -33,7 +34,7 @@ final class Chrome
             $settings[$key] = Settings::get($key);
         }
 
-        return ['verify_link' => self::testVerifyLink($user), 'settings' => $settings, 'payments' => \OmEpsilon\Platform\Payments\Payments::simulated() ? 'simulated' : 'none',
+        return ['verify_link' => self::testVerifyLink($user), 'settings' => $settings, 'payments' => Payments::simulated() ? 'simulated' : 'none',
             'notices' => $user ? DB::table('platform_notices')->where('user_id', $user->id)->whereNull('read_at')->count() : 0,
             'messages' => $user ? Chat::unread($user->id) : 0,
             'demo_practices' => $user ? DB::table('memberships')->join('practices', 'practices.id', '=', 'memberships.practice_id')

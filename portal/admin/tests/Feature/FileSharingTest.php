@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use HighEpsilon\Platform\Jobs\ScanStoredFile;
+use HighEpsilon\Platform\Testing\FoundationFixtures;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -9,8 +11,6 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use OmEpsilon\Platform\Jobs\ScanStoredFile;
-use OmEpsilon\Platform\Testing\FoundationFixtures;
 use Tests\TestCase;
 use Tests\WebsiteRoundTrip;
 

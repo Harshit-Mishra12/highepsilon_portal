@@ -1,12 +1,13 @@
 <?php
 
-namespace OmEpsilon\Platform\Http\Controllers;
+namespace HighEpsilon\Platform\Http\Controllers;
 
+use HighEpsilon\Platform\Payments\Payments;
+use HighEpsilon\Platform\Payments\Settlement;
+use HighEpsilon\Platform\Support\Money;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use OmEpsilon\Platform\Payments\Payments;
-use OmEpsilon\Platform\Payments\Settlement;
-use OmEpsilon\Platform\Support\Money;
+use Illuminate\Support\Str;
 
 /** LW-06 earnings: held, available, reserved and paid-out values come from the ledger only. */
 class EarningsController extends Controller
@@ -18,7 +19,7 @@ class EarningsController extends Controller
         $ledger = DB::table('ledger_entries')->where('user_id', $user->id)->orderByDesc('id')->paginate(15);
 
         return view('platform::earnings', ['balances' => Settlement::balances($user->id), 'ledger' => $ledger, 'beneficiary' => DB::table('beneficiaries')->where('user_id', $user->id)->first(['holder_name', 'ifsc', 'account_masked', 'status']),
-            'payouts' => DB::table('payouts')->where('user_id', $user->id)->orderByDesc('id')->limit(20)->get(), 'enabled' => Payments::enabled(), 'token' => (string) \Illuminate\Support\Str::uuid()]);
+            'payouts' => DB::table('payouts')->where('user_id', $user->id)->orderByDesc('id')->limit(20)->get(), 'enabled' => Payments::enabled(), 'token' => (string) Str::uuid()]);
     }
 
     public function beneficiary(Request $request)

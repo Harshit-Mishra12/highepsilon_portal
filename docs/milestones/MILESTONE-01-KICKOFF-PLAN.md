@@ -1,4 +1,4 @@
-# Om Epsilon — Milestone 1: Project Kickoff and Development Readiness
+# HighEpsilon — Milestone 1: Project Kickoff and Development Readiness
 
 > **Current user-authorised architecture (7 December 2026):** Admin and website/portal are separate Laravel projects using Blade, with a shared PHP package for business rules/migrations. This supersedes earlier React web and combined-backend layout recommendations in this plan. Apply `website/`, `admin/` and `packages/platform/` per [ADR-001](../architecture/ADR-001-SEPARATE-LARAVEL-APPLICATIONS.md). Mobile React Native scope remains unchanged.
 
@@ -39,8 +39,8 @@ This document separates:
 ### 2.1 Project sources
 
 - [Detailed PRD understanding](../prd/PRDv2.2-understanding.txt).
-- [25-point project explanation](../prd/Om-Epsilon-25-point-project-understanding.txt).
-- [Full development and delivery plan](../prd/Om-Epsilon-full-development-plan.txt).
+- [25-point project explanation](../prd/HighEpsilon-25-point-project-understanding.txt).
+- [Full development and delivery plan](../prd/HighEpsilon-full-development-plan.txt).
 - Original source: `C:\Users\Harshit Mishra\OneDrive\Documents\ChatGPT\Legal SaaS Platform\docs\prd\PRDv2.2 for Om_Epsilon-Signed-D.docx`.
 - Full extraction and final embedded-image transcription are retained alongside that original.
 

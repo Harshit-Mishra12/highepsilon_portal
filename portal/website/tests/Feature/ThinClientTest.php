@@ -2,11 +2,12 @@
 
 namespace Tests\Feature;
 
+use HighEpsilon\Platform\Api\ViewData;
 use Illuminate\Http\Client\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
-use OmEpsilon\Platform\Api\ViewData;
 use Tests\TestCase;
 
 /** The Website is a thin front end: it keeps only the API token in its session and renders what the backend API returns. */
@@ -49,11 +50,23 @@ class ThinClientTest extends TestCase
     public function test_pages_render_the_shared_view_from_api_page_data(): void
     {
         Http::fake(['backend.test/api/v1/support*' => Http::response(['__page' => 'view', 'view' => 'platform::support', 'user' => self::USER, 'chrome' => self::CHROME,
-            'data' => ViewData::export(['tickets' => new \Illuminate\Pagination\LengthAwarePaginator(collect([(object) ['id' => 4, 'subject' => 'Upload stuck',
+            'data' => ViewData::export(['tickets' => new LengthAwarePaginator(collect([(object) ['id' => 4, 'subject' => 'Upload stuck',
                 'category' => 'files', 'status' => 'open']]), 1, 20, 1), 'categories' => ['files' => 'Files and sharing']])])]);
         $this->signedIn()->get('/support')->assertOk()->assertSee('Upload stuck')->assertSee('<meta name="referrer" content="same-origin">', false)->assertSee('Files and sharing')
             ->assertSee('https://example.test/privacy', false)->assertSee('<span class="badge">3</span>', false);
         Http::assertSent(fn (Request $r) => $r->hasHeader('Authorization', 'Bearer secret-token') && $r->hasHeader('X-Om-Page', '1'));
+    }
+
+    /** The seat counts come from the backend: the page once queried for them itself and crashed on the Website, which has no database. */
+    public function test_team_page_shows_seat_counts_without_a_database(): void
+    {
+        $lawyer = ['account_type' => 'lawyer'] + self::USER;
+        Http::fake(['backend.test/api/v1/practices/3/team' => Http::response(['__page' => 'view', 'view' => 'platform::team', 'user' => $lawyer, 'chrome' => self::CHROME,
+            'data' => ViewData::export(['practice' => 3, 'member' => (object) ['role' => 'firm_administrator', 'permissions' => null],
+                'members' => collect([(object) ['user_id' => 7, 'name' => 'Asha Owner', 'email' => 'asha@example.test', 'role' => 'firm_administrator', 'status' => 'active']]),
+                'invitations' => collect(), 'plan' => (object) ['lawyer_seats' => 3], 'seats' => ['used' => 2, 'reserved' => 1, 'capacity' => 3]])])]);
+        $this->withSession(['backend.token' => 'secret-token', 'backend.user' => $lawyer])->get('/practices/3/team')->assertOk()->assertSee('Asha Owner')
+            ->assertSee('<span>USED</span><strong>2</strong>', false)->assertSee('<span>RESERVED</span><strong>1</strong>', false)->assertSee('<span>PLAN CAPACITY</span><strong>3</strong>', false);
     }
 
     public function test_redirect_and_validation_results_behave_like_normal_forms(): void
@@ -63,6 +76,34 @@ class ThinClientTest extends TestCase
             ->push(['message' => 'Invalid', 'errors' => ['subject' => ['The subject field is required.']]], 422);
         $this->signedIn()->post('/support', ['category' => 'files', 'subject' => 'Help', 'body' => 'x'])->assertRedirect('/support/9')->assertSessionHas('status', 'Ticket created.');
         $this->signedIn()->from('/support')->post('/support', ['body' => 'x'])->assertRedirect('/support')->assertSessionHasErrors('subject');
+    }
+
+    public function test_refused_form_actions_return_to_the_page_with_the_reason(): void
+    {
+        Http::fakeSequence('backend.test/*')
+            ->push(['message' => 'Complete the required details first: Subject is required.', 'code' => 'validation_failed'], 422)
+            ->push(['message' => 'Deeds need a lawyer review first.', 'code' => 'conflict'], 409)
+            ->push(['message' => 'Your practice needs an active plan to do this.', 'code' => 'forbidden'], 403)
+            ->push(['message' => '', 'code' => 'forbidden'], 403);
+        foreach (['Complete the required details first: Subject is required.', 'Deeds need a lawyer review first.', 'Your practice needs an active plan to do this.', 'You do not have permission to do this.'] as $reason) {
+            $this->signedIn()->from('/practices/1/drafts/2')->post('/practices/1/drafts/2/revisions/1/finalise')
+                ->assertRedirect('/practices/1/drafts/2')->assertSessionHasErrors(['action' => $reason]);
+        }
+    }
+
+    public function test_errors_show_a_friendly_page_instead_of_a_bare_code(): void
+    {
+        Http::fakeSequence('backend.test/*')
+            ->push(['message' => 'Your practice needs an active plan to do this.'], 403)
+            ->push(['message' => 'No query results for model [Case].'], 404)
+            ->push(['message' => 'SQLSTATE[42S02]: Base table not found'], 500)
+            ->push(['__page' => 'view', 'view' => 'platform::no-such-page', 'user' => self::USER, 'chrome' => self::CHROME, 'data' => ViewData::export([])]);
+        $this->signedIn()->get('/practices/1')->assertForbidden()->assertSee('You can’t do this yet')->assertSee('Your practice needs an active plan to do this.')->assertSee('Go to dashboard');
+        $this->signedIn()->get('/practices/2')->assertNotFound()->assertSee('Page not found')->assertDontSee('No query results');
+        $this->signedIn()->get('/practices/3')->assertStatus(500)->assertSee('Something went wrong')->assertDontSee('SQLSTATE');
+        // A crash inside the Website itself, with debug on, still shows the friendly page.
+        config(['app.debug' => true]);
+        $this->signedIn()->get('/practices/4')->assertStatus(500)->assertSee('Something went wrong')->assertDontSee('no-such-page');
     }
 
     public function test_backend_learns_the_previous_page_even_without_a_browser_referer(): void

@@ -1,6 +1,6 @@
 <?php
 
-namespace OmEpsilon\Platform\Api;
+namespace HighEpsilon\Platform\Api;
 
 use Illuminate\Http\Response;
 use Illuminate\View\Factory;

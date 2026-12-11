@@ -1,10 +1,10 @@
 <?php
 
-namespace OmEpsilon\Platform\Http\Middleware;
+namespace HighEpsilon\Platform\Http\Middleware;
 
 use Closure;
+use HighEpsilon\Platform\Support\AdminAccess;
 use Illuminate\Http\Request;
-use OmEpsilon\Platform\Support\AdminAccess;
 
 class AdminCapability
 {

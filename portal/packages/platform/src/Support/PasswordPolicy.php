@@ -1,6 +1,6 @@
 <?php
 
-namespace OmEpsilon\Platform\Support;
+namespace HighEpsilon\Platform\Support;
 
 use Illuminate\Validation\Rules\Password;
 

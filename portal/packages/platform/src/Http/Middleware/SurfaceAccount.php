@@ -1,6 +1,6 @@
 <?php
 
-namespace OmEpsilon\Platform\Http\Middleware;
+namespace HighEpsilon\Platform\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;

@@ -1,15 +1,15 @@
 <?php
 
-namespace OmEpsilon\Platform\Models;
+namespace HighEpsilon\Platform\Models;
 
 use Database\Factories\UserFactory;
+use HighEpsilon\Platform\Notifications\ResetAccountPassword;
+use HighEpsilon\Platform\Notifications\VerifyAccount;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
-use OmEpsilon\Platform\Notifications\ResetAccountPassword;
-use OmEpsilon\Platform\Notifications\VerifyAccount;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -54,7 +54,7 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     protected static function newFactory()
     {
-        return \OmEpsilon\Platform\Database\Factories\UserFactory::new();
+        return \HighEpsilon\Platform\Database\Factories\UserFactory::new();
     }
 
     protected function casts(): array

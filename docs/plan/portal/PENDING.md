@@ -7,14 +7,14 @@ Updated 9 December 2026. Everything still open for the portal, grouped by what b
 | Item | Why | Milestone |
 | --- | --- | --- |
 | BASE-01 first commit and branch policy (needs the user's go-ahead) | No history, nothing recoverable or reviewable | M1 |
-| API-01 OpenAPI, API-03 contract tests, API-02/05 resources and errors | Protect mobile from web changes | M2 |
-| WEB-01 rewrite Playwright spec for thin website; WEB-02 manual browser pass | Browser tests outdated | M2 |
-| RT-01 live Reverb run and soak | Chat unproven live | M2 |
-| SEC-01 worker-failure tests, SEC-02 backup/restore test | Remaining M2-22 | M2 |
+| API-02 JSON resources, API-04 `{id, location}` on create, API-06/07 version policy and minimum-app-version gate; request/response field schemas in OpenAPI; mobile reading the error `code` | Protect mobile from web changes (OpenAPI file, route-level contract tests and the error shape are done) | M2 |
+| WEB-02 manual browser pass on Laragon; run the Playwright spec against the Laragon config | Automated spec rewritten and passing on throwaway servers only | M2 |
+| RT-01 remainder: browser and phone clients on Reverb, polling-fallback proof, soak on a multi-process server; RT-02 mobile websocket client | Server side proven with 150 real sockets; clients and production-like server not | M2 |
+| SEC-02 on a real server and with realistic data volume; schedule `platform:backup` and a regular `platform:restore-check`; encrypt backups at rest | Local proof only; archives hold client data | M2 |
 | CLI-01 Client journey audit | Reveals M3 gaps early | M3 |
-| PUSH-01/02 device tokens and fake sender | Build before provider exists | M2/M4 |
-| ADM-01 operations dashboard, ADM-03 support SLA fields | Admin gaps | M4 |
-| Fix Mailpit local service (not running) | Local mail diagnostics fail | M1 |
+| Mobile app registering its push token (`POST /devices`) and opening the notice from a push | Backend and fake sender are done; app side is not | M2/M4 |
+| ADM-01 full operations dashboard with alerts, ADM-03 support SLA fields, ADM-05 least-privilege matrix; summary reports and charts for ADM-02 | Admin gaps | M4 |
+| Rate-limit counters: unnamed `throttle:N,1` middleware share one counter per visitor address, so register/verify/login requests use one allowance. Review in SEC-05 | Found while writing the browser spec | M2 |
 
 ## 2. Blocked on the owner or client (do not invent values)
 

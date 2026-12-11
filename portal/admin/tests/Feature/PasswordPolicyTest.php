@@ -2,10 +2,10 @@
 
 namespace Tests\Feature;
 
+use HighEpsilon\Platform\Support\PasswordPolicy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
-use OmEpsilon\Platform\Support\PasswordPolicy;
 use Tests\TestCase;
 
 /** Passwords need only a configurable minimum length (6 by owner request for testing). */

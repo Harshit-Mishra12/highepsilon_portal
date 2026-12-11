@@ -4,11 +4,11 @@ namespace App\Providers;
 
 use App\Backend\Backend;
 use App\Backend\BackendGuard;
+use HighEpsilon\Platform\Api\Chrome;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
-use OmEpsilon\Platform\Api\Chrome;
 
 class AppServiceProvider extends ServiceProvider
 {

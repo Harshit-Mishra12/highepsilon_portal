@@ -33,9 +33,9 @@ Updated 9 December 2026. Status vocabulary: `Not started`, `In progress`, `Built
 | M2-15 Settlement and payouts | Built (simulated) | Real flow needs ICICI |
 | M2-16 Chat | Built | Live Reverb run (RT-01) |
 | M2-17 Calls | Deferred (decision) | Paid booking, TURN |
-| M2-20 Notifications, support, lifecycle | Mostly built | Push; integration/backup status surfacing |
+| M2-20 Notifications, support, lifecycle | Built (push backend, status panel) | Live push provider (OI-6); mobile app registering tokens |
 | M2-21 Surface parity | In progress | [Matrix](../../evidence/PARITY-MATRIX.md) |
-| M2-22 Security and concurrency | Partial | Worker failure, restore tests |
+| M2-22 Security and concurrency | Verified (automated, local) | Worker-failure and backup/restore tests done locally; not run on a real server |
 | M2-23 Demo and verification | Not started | Needs client |
 
 (M2-18 scanner/GPS and M2-19 offline drafts are mobile: [../mobile/STATUS.md](../mobile/STATUS.md).)
@@ -44,10 +44,10 @@ Updated 9 December 2026. Status vocabulary: `Not started`, `In progress`, `Built
 
 | Requirement | Status | Gap |
 | --- | --- | --- |
-| SA-01 Dashboard, accounts, approvals | Built | Operations dashboard (ADM-01) |
+| SA-01 Dashboard, accounts, approvals | Built | Dashboard now shows a system-status panel (to staff who may see health); full operations dashboard with alerts is ADM-01 |
 | SA-02 Template catalogue and pricing | Built (samples) | Real inventory, legal-review records (TPL-01/02) |
 | SA-03 Plans and subscription oversight | Built; `ADMIN_PLAN_ASSIGNMENT` off by default | Real billing (PAY-*), OI-10 |
-| SA-04 Transactions, refunds, settlement, reports | Built (simulated ledger) | Admin refund/settlement/reconciliation screens, reports (PAY-20..22, ADM-02) |
+| SA-04 Transactions, refunds, settlement, reports | Built (simulated ledger) | Screens for refunds, payouts, internal reconciliation and CSV reports built 9 Dec 2026. Bank-side reconciliation and real refunds/payouts blocked on ICICI (OI-1) |
 | SA-05 Support, settings, audit | Built | SLA fields (ADM-03), deletion processing (ADM-04) |
 
 ## 4. Client (CL) capabilities on web
@@ -62,13 +62,35 @@ Updated 9 December 2026. Status vocabulary: `Not started`, `In progress`, `Built
 
 | Check | Result | Date |
 | --- | --- | --- |
-| `portal/admin` `php artisan test` | 140 passed (1161 assertions), incl. 6 mobile contract tests | 9 Dec 2026 |
+| `portal/admin` `php artisan test` | 163 passed (1827 assertions), incl. mobile contract, API contract, push, worker-failure, backup, broadcast-auth and finance tests | 9 Dec 2026 |
 | `portal/website` `php artisan test` | 12 passed (68 assertions) | 9 Dec 2026 |
-| `php tools/check-local.php` | OK except Mailpit not running | 9 Dec 2026 |
+| `php tools/check-local.php` | All OK (Mailpit was already listening on 1025/8025 when checked; it was not started by the assistant) | 9 Dec 2026 |
 | Laragon sites 8080/8082, `artisan serve` 8000/8002 | 200 responses | 9 Dec 2026 |
 | Remote CI | Not run | — |
-| Playwright browser specs | Outdated (pre-ADR-003) | WEB-01 |
+| Playwright browser specs (`tests/browser`) | 2 passed, rewritten for thin Website + Admin backend | 9 Dec 2026 |
+| Reverb soak (`tests/load`) | 150 sockets x 20 messages: 3000/3000 delivered, 0 missed; local single-threaded server | 9 Dec 2026 |
+| Backup then restore-check (local) | 63 tables, 32 files verified in 10.4 s | 9 Dec 2026 |
 
 ## 6. Change log (newest first)
 
+- 11 Dec 2026: deployment setup added (Docker images, Coolify compose stack, CI deploy check); Website lock file fixed to the renamed `highepsilon/platform` package; Laravel patched for six advisories. Not yet deployed.
+
+- 11 Dec 2026 (rename) — the project is now **HighEpsilon** everywhere: screens, emails, PDFs, PHP namespace `HighEpsilon\Platform`, Composer packages `highepsilon/*`, session cookie names (everyone signs in again on the web), mobile app name/slug, docs and file names. Deliberately unchanged: existing local database names (`om_epsilon_*`), existing logins `admin@om-epsilon.test` and `*@omepsilon.example.test`, the signed PRD file `Om_Epsilon-Signed-D.docx`, the repository folder, the Ω logo mark and `archive/`. The local dev database's stored class name was updated (66 sign-in tokens, all resolve). Admin suite 167 passed, Website suite 15 passed, mobile typecheck and lint without errors. Any other install must run `composer install` again and update `personal_access_tokens.tokenable_type`. Mobile not run on a device.
+
+- 10 Dec 2026 (signature on drafts) — bug fix: a confirmed signature placement is now announced on the draft page and pre-selected for the final PDF (the list used to default to “Without signature image”); the same default applies in the mobile app. A deed now lists what it is still waiting for (lawyer review, Client confirmation). Also fixed: an empty red box on the signature page (`hidden` was overridden by CSS). Admin suite 167 passed, Website suite 15 passed, mobile typecheck and lint without errors; place → review → signed final PDF checked in a browser on the `_test` database. Mobile change not run on a device.
+
+- 10 Dec 2026 (error pages) — every error in both apps now shows a plain-language page with Go back / dashboard buttons (also for unexpected crashes with debug on; details stay in the log). On the Website a refused button (403/409/422/429) keeps the user on the page and shows the reason. The "no active plan" message now says what to do. Also fixed: Team & seats crashed on the Website because the view queried a database itself. Admin suite 167 passed, Website suite 15 passed; team page, refused action and 404 checked in a browser on the `_test` database.
+
+- 10 Dec 2026 (later) — bug fix: a plan with fewer lawyer seats than the practice already uses can no longer be paid for (button disabled with the reason, checkout answers 409, no order created). Previously the simulated payment was taken and then marked for refund. Admin suite 167 passed, Website suite 13 passed; a fitting plan bought successfully in a browser on the `_test` database.
+
+- 10 Dec 2026 (later) — Website header, sidebar and tab title read "Lawyer Portal" or "Client Portal" according to the signed-in account; visitors and practice staff still see "Lawyer & Client Portal". Admin suite 167 passed, Website suite 13 passed.
+
+- 10 Dec 2026 (later) — drafts: every gap that stops a final PDF is now named (including optional fields the document text uses, repeating-group rows and unknown placeholders), listed above the form with links and marked on each field; the refusal message names them too. Admin suite 166 passed, Website suite 13 passed; clicked through in a browser on throwaway servers and the `_test` database.
+
+- 10 Dec 2026 — lawyer consultation desk (`/bookings`) has When, slot date, status and mode filters, and an "Add as my client" button that creates the client record and sends a link request the Client must confirm (`POST /bookings/{booking}/add-client`). Admin 164 and website 13 tests passed.
+- 10 Dec 2026 — bug fix: a refused form action (409/422, e.g. "Produce final PDF" with required details missing) now returns the Website user to the page with the reason instead of an error page; the draft page also lists the missing details above that button. Website suite 13 passed, draft tests 6 passed. Not clicked through in a browser.
+
+- 10 Dec 2026 — simulated checkout now shows a payment window (processing steps, then success or failure) for plan purchase, per-page PDF export and consultation booking. `SIMULATOR_AUTOPAY` now defaults to off (and was set off in the local Admin `.env`). Checked in the local browser; admin 163 and website 12 tests passed.
+- 10 Dec 2026 — fixed the Website crash on the draft page-count screen (view ran a backend-only permission check; the controller now passes the membership) and raw `@include` text on the files and earnings pages. Checked in the local browser; `portal/admin` tests 163 passed.
+- 9 Dec 2026 (later) — Admin backend work for M2: push device tokens and fake sender; OpenAPI file and uniform error `code`; scan-job failure handling, `platform:rescan-files`; `platform:backup` and `platform:restore-check`; system-status panel and new health checks; finance screens (refunds, payouts with reconcile/retry/hold, internal reconciliation, CSV reports); live Reverb soak; Playwright rewrite. Migrations `2026_12_13_000001`, `2026_12_14_000001` (applied to the local development database).
 - 9 Dec 2026 — folder restructure to `portal/` (ADR-004); separate run commands; plan restructured into `shared/`, `portal/`, `mobile/`.

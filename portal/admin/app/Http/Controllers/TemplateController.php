@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use HighEpsilon\Platform\Documents\Html;
+use HighEpsilon\Platform\Documents\PdfRenderer;
+use HighEpsilon\Platform\Documents\TemplateEngine;
+use HighEpsilon\Platform\Documents\Templates;
+use HighEpsilon\Platform\Support\Audit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use OmEpsilon\Platform\Documents\PdfRenderer;
-use OmEpsilon\Platform\Documents\TemplateEngine;
-use OmEpsilon\Platform\Documents\Templates;
-use OmEpsilon\Platform\Support\Audit;
+use Illuminate\Validation\ValidationException;
 
 /** SA-04: create, review, publish and retire document formats. Published revisions are immutable; edits create a new revision. */
 class TemplateController extends Controller
@@ -82,7 +84,7 @@ class TemplateController extends Controller
         }
         $value = json_decode($raw, true);
         if (! is_array($value) || ($list && ! array_is_list($value))) {
-            throw \Illuminate\Validation\ValidationException::withMessages([$key => 'This must be valid JSON '.($list ? '(a list).' : '(an object).')]);
+            throw ValidationException::withMessages([$key => 'This must be valid JSON '.($list ? '(a list).' : '(an object).')]);
         }
 
         return $value;
@@ -97,7 +99,7 @@ class TemplateController extends Controller
         $fields = $this->decodeJson($request, 'fields', true);
         $sample = $this->decodeJson($request, 'sample_values', false);
         $attachments = array_values(array_filter(array_map('trim', preg_split('/\R/', (string) $request->input('attachments', '')))));
-        DB::table('template_revisions')->where('id', $record->id)->update(['body' => \OmEpsilon\Platform\Documents\Html::clean((string) $request->input('body', '')),
+        DB::table('template_revisions')->where('id', $record->id)->update(['body' => Html::clean((string) $request->input('body', '')),
             'fields' => json_encode($fields, JSON_UNESCAPED_UNICODE), 'sample_values' => json_encode($sample ?: new \stdClass, JSON_UNESCAPED_UNICODE),
             'attachments' => json_encode($attachments, JSON_UNESCAPED_UNICODE), 'usage_guidance' => $request->input('usage_guidance'), 'updated_at' => now()]);
         Audit::record($request->user()->id, 'template.revision_saved', 'template_revision', $record->id);

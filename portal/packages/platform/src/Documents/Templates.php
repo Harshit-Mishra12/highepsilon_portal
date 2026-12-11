@@ -1,9 +1,9 @@
 <?php
 
-namespace OmEpsilon\Platform\Documents;
+namespace HighEpsilon\Platform\Documents;
 
+use HighEpsilon\Platform\Support\Audit;
 use Illuminate\Support\Facades\DB;
-use OmEpsilon\Platform\Support\Audit;
 
 /**
  * SA-04 template governance. Only published revisions are offered to Lawyers; published revisions are immutable.

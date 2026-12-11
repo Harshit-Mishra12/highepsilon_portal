@@ -1,9 +1,9 @@
 <?php
 
-namespace OmEpsilon\Platform\Testing;
+namespace HighEpsilon\Platform\Testing;
 
+use HighEpsilon\Platform\Models\User;
 use Illuminate\Support\Facades\DB;
-use OmEpsilon\Platform\Models\User;
 
 trait FoundationFixtures
 {

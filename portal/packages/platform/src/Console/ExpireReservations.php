@@ -1,9 +1,9 @@
 <?php
 
-namespace OmEpsilon\Platform\Console;
+namespace HighEpsilon\Platform\Console;
 
+use HighEpsilon\Platform\Payments\Settlement;
 use Illuminate\Console\Command;
-use OmEpsilon\Platform\Payments\Settlement;
 
 /** Releases slots whose payment reservation ran out, and closes the unpaid orders. Safe to run repeatedly. */
 class ExpireReservations extends Command

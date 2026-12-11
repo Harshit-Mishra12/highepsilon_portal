@@ -1,5 +1,5 @@
 {
-  "name": "om-epsilon-browser-tests",
+  "name": "highepsilon-browser-tests",
   "private": true,
   "type": "module",
   "scripts": { "test": "playwright test" },

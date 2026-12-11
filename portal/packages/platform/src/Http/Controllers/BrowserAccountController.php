@@ -1,6 +1,6 @@
 <?php
 
-namespace OmEpsilon\Platform\Http\Controllers;
+namespace HighEpsilon\Platform\Http\Controllers;
 
 use Illuminate\Http\Request;
 

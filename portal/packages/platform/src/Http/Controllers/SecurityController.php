@@ -1,14 +1,15 @@
 <?php
 
-namespace OmEpsilon\Platform\Http\Controllers;
+namespace HighEpsilon\Platform\Http\Controllers;
 
+use HighEpsilon\Platform\Support\Audit;
+use HighEpsilon\Platform\Support\Mfa;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
-use OmEpsilon\Platform\Support\Audit;
-use OmEpsilon\Platform\Support\Mfa;
 
 /** PL-01 sign-in security: optional authenticator-app step, recovery codes, and the list of signed-in devices with sign-out controls. */
 class SecurityController extends Controller
@@ -41,7 +42,7 @@ class SecurityController extends Controller
         $devices = $user->tokens()->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))->orderByDesc('last_used_at')->orderByDesc('id')->get()
             ->map(fn ($t) => ['name' => $t->name, 'created_at' => $t->created_at, 'last_used_at' => $t->last_used_at, 'expires_at' => $t->expires_at, 'current' => (int) $t->id === $currentToken]);
         $browsers = DB::table('sessions')->where('user_id', $user->id)->orderByDesc('last_activity')->get()
-            ->map(fn ($s) => ['name' => 'Browser sign-in', 'created_at' => null, 'last_used_at' => \Illuminate\Support\Carbon::createFromTimestampUTC($s->last_activity), 'expires_at' => null, 'current' => $s->id === $currentSession]);
+            ->map(fn ($s) => ['name' => 'Browser sign-in', 'created_at' => null, 'last_used_at' => Carbon::createFromTimestampUTC($s->last_activity), 'expires_at' => null, 'current' => $s->id === $currentSession]);
 
         return view('platform::security', [
             'user' => $user, 'offered' => Mfa::offered(), 'active' => Mfa::active($user), 'pending' => Mfa::pending($user),

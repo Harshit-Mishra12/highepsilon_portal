@@ -1,10 +1,10 @@
 <?php
 
-namespace OmEpsilon\Platform\Support;
+namespace HighEpsilon\Platform\Support;
 
+use HighEpsilon\Platform\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use OmEpsilon\Platform\Models\User;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /** LW-01 dashboard aggregates. Every figure is computed per practice from the viewer's current permissions only. */

@@ -1,11 +1,11 @@
-# Om Epsilon project context
+# HighEpsilon project context
 
 The user requested durable project memory on 7 December 2026. For work in this repository, consult these saved references before planning or implementing features:
 
-- `docs/prd/Om-Epsilon-25-point-project-understanding.txt`: the full 25-point development explanation approved for saving by the user.
+- `docs/prd/HighEpsilon-25-point-project-understanding.txt`: the full 25-point development explanation approved for saving by the user.
 - `docs/prd/PRDv2.2-understanding.txt`: detailed end-to-end PRD understanding covering all 25 PL/SA/LW/CL/TX requirements, roles, permissions, workflows, architecture, exclusions, financial rules, commercial terms, acceptance and unresolved release inputs.
 - `PRD-REFERENCE.txt`: reference index and source locations.
-- `docs/prd/Om-Epsilon-full-development-plan.txt`: proposed end-to-end engineering phases, dependencies, acceptance gates, staffing assumptions and conditional 58-working-day delivery map. This is a plan, not evidence of completed implementation or approved open policies.
+- `docs/prd/HighEpsilon-full-development-plan.txt`: proposed end-to-end engineering phases, dependencies, acceptance gates, staffing assumptions and conditional 58-working-day delivery map. This is a plan, not evidence of completed implementation or approved open policies.
 - `docs/milestones/MILESTONE-01-KICKOFF-PLAN.md`: final detailed Milestone 1 planning deliverable. Use it for kickoff/readiness execution and the explicitly separate post-kickoff foundation backlog. Preserve the PRD distinction: Milestone 1 is the ₹42,000 advance; its payment does not require completed software. The plan does not prove approval, receipt or completed development.
 - `docs/architecture/ADR-004-PORTAL-FOLDER-LAYOUT.md`: `admin/`, `website/`, `packages/` and `storage/` live under `portal/` (user decision, 9 Dec 2026); older notes saying `admin/` mean `portal/admin/`.
 - `docs/plan/README.md`: the delivery plan, split into `docs/plan/portal/` (admin + website + backend), `docs/plan/mobile/` and `docs/plan/shared/`; each side has PLAN.md (milestones M1–M5 in full), ARCHITECTURE, STATUS, PENDING, BACKLOG, TESTING and RELEASE. **Keep these files updated in the same change as the work** (rules in that README). It is a plan, not evidence of completion.

@@ -2,13 +2,16 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\OperationsController;
+use HighEpsilon\Platform\Support\Audit;
+use HighEpsilon\Platform\Support\Entitlements;
+use HighEpsilon\Platform\Support\Health;
+use HighEpsilon\Platform\Testing\FoundationFixtures;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
-use OmEpsilon\Platform\Support\Audit;
-use OmEpsilon\Platform\Support\Entitlements;
-use OmEpsilon\Platform\Support\Health;
-use OmEpsilon\Platform\Testing\FoundationFixtures;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\TestCase;
 
 /** SA-03 plan terms and seat capacity, SA-05 audit log and system health, SA-02 page rates. */
@@ -101,7 +104,7 @@ class OperationsControlsTest extends TestCase
     {
         config(['workspace.admin_plan_assignment' => true]);
         $practice = $this->practiceFor($this->approvedLawyer());
-        $this->expectException(\Symfony\Component\HttpKernel\Exception\HttpException::class);
+        $this->expectException(HttpException::class);
         Entitlements::record($this->planAdmin(), $practice, 3, now()->subDay(), 'REF', 'Past term');
     }
 
@@ -129,7 +132,7 @@ class OperationsControlsTest extends TestCase
             try {
                 $attempt();
                 $this->fail('The audit log accepted a change.');
-            } catch (\Illuminate\Database\QueryException $e) {
+            } catch (QueryException $e) {
                 $this->assertStringContainsString('append-only', $e->getMessage());
             }
         }
@@ -221,7 +224,7 @@ class OperationsControlsTest extends TestCase
     public function test_rates_are_versioned_validated_and_audited(): void
     {
         $admin = $this->planAdmin();
-        $category = array_key_first(\App\Http\Controllers\OperationsController::RATE_CATEGORIES);
+        $category = array_key_first(OperationsController::RATE_CATEGORIES);
         $good = ['category' => $category, 'amount' => '12.50', 'tax_percent' => 18, 'effective_from' => now()->toDateString(), 'note' => 'Draft rate'];
 
         $this->actingAs($admin)->post('/rates', array_merge($good, ['amount' => 'abc']))->assertSessionHasErrors('amount');

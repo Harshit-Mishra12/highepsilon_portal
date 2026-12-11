@@ -1,0 +1,155 @@
+# Production stack for Coolify (build pack: Docker Compose). Guide: docs/deployment/COOLIFY.md
+# Coolify generates every SERVICE_* value itself and keeps it between deployments.
+# Domains are assigned in Coolify: website -> https://highepsilon.com, admin -> https://admin.highepsilon.com
+
+x-admin-env: &admin-env
+  APP_NAME: HighEpsilon Admin
+  APP_ENV: production
+  APP_DEBUG: "false"
+  APP_KEY: base64:${SERVICE_REALBASE64_32_ADMINKEY}
+  APP_URL: ${ADMIN_URL:-https://admin.highepsilon.com}
+  ADMIN_URL: ${ADMIN_URL:-https://admin.highepsilon.com}
+  WEBSITE_URL: ${WEBSITE_URL:-https://highepsilon.com}
+  LOG_CHANNEL: stderr
+  LOG_LEVEL: info
+  TRUSTED_PROXIES: 127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+  DB_CONNECTION: mysql
+  DB_HOST: mysql
+  DB_PORT: "3306"
+  DB_DATABASE: highepsilon
+  DB_USERNAME: highepsilon
+  DB_PASSWORD: ${SERVICE_PASSWORD_DB}
+  SESSION_DRIVER: database
+  SESSION_COOKIE: highepsilon_admin_session
+  SESSION_SECURE_COOKIE: ${SESSION_SECURE_COOKIE:-true}
+  CACHE_STORE: database
+  CACHE_PREFIX: highepsilon_admin
+  QUEUE_CONNECTION: database
+  BROADCAST_CONNECTION: log
+  PLATFORM_PRIVATE_ROOT: /data/private
+  PLATFORM_BACKUP_ROOT: /data/backups
+  CLAMSCAN_BINARY: /usr/local/bin/scan-file
+  MAIL_MAILER: ${MAIL_MAILER:-smtp}
+  MAIL_HOST: ${MAIL_HOST:-}
+  MAIL_PORT: ${MAIL_PORT:-587}
+  MAIL_USERNAME: ${MAIL_USERNAME:-}
+  MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+  MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-no-reply@highepsilon.com}
+  MAIL_FROM_NAME: HighEpsilon
+  # Off by default: lets an Admin record a plan term by hand while no payment provider is connected.
+  ADMIN_PLAN_ASSIGNMENT: ${ADMIN_PLAN_ASSIGNMENT:-false}
+  MFA_ENABLED: ${MFA_ENABLED:-false}
+
+x-admin: &admin-app
+  build:
+    context: .
+    target: admin
+  restart: unless-stopped
+  environment: *admin-env
+  volumes:
+    - private-data:/data
+
+services:
+  website:
+    build:
+      context: .
+      target: website
+    restart: unless-stopped
+    expose:
+      - "80"
+    environment:
+      APP_NAME: HighEpsilon Website
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_KEY: base64:${SERVICE_REALBASE64_32_WEBKEY}
+      APP_URL: ${WEBSITE_URL:-https://highepsilon.com}
+      WEBSITE_URL: ${WEBSITE_URL:-https://highepsilon.com}
+      ADMIN_URL: ${ADMIN_URL:-https://admin.highepsilon.com}
+      LOG_CHANNEL: stderr
+      LOG_LEVEL: info
+      TRUSTED_PROXIES: 127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+      BACKEND_API_URL: http://admin/api/v1
+      WEBSITE_SESSION_DRIVER: file
+      SESSION_COOKIE: highepsilon_website_session
+      SESSION_SECURE_COOKIE: ${SESSION_SECURE_COOKIE:-true}
+      CACHE_STORE: file
+      CACHE_PREFIX: highepsilon_website
+      QUEUE_CONNECTION: sync
+    volumes:
+      - website-sessions:/var/www/portal/website/storage/framework/sessions
+    depends_on:
+      admin:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1/up"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  admin:
+    <<: *admin-app
+    expose:
+      - "80"
+    environment:
+      <<: *admin-env
+      RUN_MIGRATIONS: "true"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1/up"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+
+  worker:
+    <<: *admin-app
+    command: ["worker"]
+    depends_on:
+      admin:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+
+  scheduler:
+    <<: *admin-app
+    command: ["scheduler"]
+    depends_on:
+      admin:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    # Needed so the migrations can create the append-only triggers on the audit log.
+    command: ["--log-bin-trust-function-creators=1"]
+    environment:
+      MYSQL_DATABASE: highepsilon
+      MYSQL_USER: highepsilon
+      MYSQL_PASSWORD: ${SERVICE_PASSWORD_DB}
+      MYSQL_ROOT_PASSWORD: ${SERVICE_PASSWORD_64_DBROOT}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u highepsilon -p\"$$MYSQL_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  # Malware scanner for uploads. Needs about 1.5 GB RAM. Until it is ready, uploads stay unreadable.
+  clamav:
+    image: clamav/clamav:stable
+    restart: unless-stopped
+    volumes:
+      - clamav-data:/var/lib/clamav
+
+volumes:
+  mysql-data:
+  private-data:
+  website-sessions:
+  clamav-data:

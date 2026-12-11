@@ -2,14 +2,14 @@
 
 namespace Tests;
 
+use HighEpsilon\Platform\Api\Api;
+use HighEpsilon\Platform\Api\Chrome;
+use HighEpsilon\Platform\Api\ViewData;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\MessageBag;
 use Illuminate\Support\ViewErrorBag;
 use Illuminate\Testing\TestResponse;
-use OmEpsilon\Platform\Api\Api;
-use OmEpsilon\Platform\Api\Chrome;
-use OmEpsilon\Platform\Api\ViewData;
 
 /**
  * Drives the backend API the way the Website does: a Website path is sent to /api/v1 with the page header, and the

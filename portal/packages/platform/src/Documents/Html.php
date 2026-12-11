@@ -1,6 +1,6 @@
 <?php
 
-namespace OmEpsilon\Platform\Documents;
+namespace HighEpsilon\Platform\Documents;
 
 use DOMDocument;
 use DOMElement;

@@ -1,6 +1,6 @@
 <?php
 
-namespace OmEpsilon\Platform\Notifications;
+namespace HighEpsilon\Platform\Notifications;
 
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -23,7 +23,7 @@ class AccountLink extends Notification implements ShouldQueue
 
     public function toMail(object $notifiable): MailMessage
     {
-        $mail = (new MailMessage)->subject('Om Epsilon: '.$this->subject)->line($this->text);
+        $mail = (new MailMessage)->subject('HighEpsilon: '.$this->subject)->line($this->text);
 
         return $this->url ? $mail->action($this->button ?? 'Open', $this->url) : $mail;
     }

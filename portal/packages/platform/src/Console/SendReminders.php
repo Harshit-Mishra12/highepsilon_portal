@@ -1,9 +1,10 @@
 <?php
 
-namespace OmEpsilon\Platform\Console;
+namespace HighEpsilon\Platform\Console;
 
+use HighEpsilon\Platform\Support\Health;
+use HighEpsilon\Platform\Support\Reminders;
 use Illuminate\Console\Command;
-use OmEpsilon\Platform\Support\Reminders;
 
 class SendReminders extends Command
 {
@@ -14,7 +15,7 @@ class SendReminders extends Command
     public function handle(): int
     {
         $sent = Reminders::dispatchDue();
-        \OmEpsilon\Platform\Support\Health::beat('scheduler');
+        Health::beat('scheduler');
         $this->info($sent.' reminder(s) sent.');
 
         return self::SUCCESS;
