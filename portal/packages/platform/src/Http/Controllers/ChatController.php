@@ -115,8 +115,8 @@ class ChatController extends Controller
             ->where(['conversation_id' => $id, 'conversation_members.active' => true])->pluck('users.name');
         $practice = DB::table('practices')->where('id', $conversation->practice_id)->value('name');
         $realtime = config('broadcasting.default') === 'reverb' ? ['key' => config('broadcasting.connections.reverb.key'),
-            'host' => config('broadcasting.connections.reverb.options.host'), 'port' => config('broadcasting.connections.reverb.options.port'),
-            'scheme' => config('broadcasting.connections.reverb.options.scheme')] : null;
+            'host' => config('broadcasting.connections.reverb.public.host'), 'port' => config('broadcasting.connections.reverb.public.port'),
+            'scheme' => config('broadcasting.connections.reverb.public.scheme')] : null;
 
         return view('platform::conversation', ['conversation' => $conversation, 'practice' => $practice, 'members' => $members, 'realtime' => $realtime,
             'messages' => $messages->map(fn ($m) => $this->payload($m, $request->user()->id)), 'files' => $this->attachable($request, $conversation)]);

@@ -22,8 +22,13 @@ return [
     // Minimum password length. 6 by owner request for testing; raise it (for example 12) before real use.
     'show_verify_link' => (bool) env('SHOW_VERIFY_LINK', false), // testing aid; local env shows it regardless
     'password_min' => (int) env('PASSWORD_MIN_LENGTH', 6),
-    // PUSH: 'none' sends nothing (default). 'fake' records messages and works only when APP_ENV is local or testing. A live provider needs owner-approved access (OI-6).
+    // PUSH: 'none' sends nothing (default). 'fake' records messages and works only when APP_ENV is local or testing. 'fcm' delivers through Firebase.
     'push_driver' => env('PUSH_DRIVER', 'none'),
+    // Backend only, secret: the Firebase service-account JSON, base64-encoded.
+    'firebase_credentials' => env('FIREBASE_CREDENTIALS'),
+    // Website only, public: the Firebase web app config (JSON or base64) and the Web Push (VAPID) key. Either empty = no browser notifications.
+    'firebase_web_config' => env('FIREBASE_WEB_CONFIG'),
+    'firebase_vapid_key' => env('FIREBASE_VAPID_KEY'),
     // SEC-02: command-line tools used by platform:backup and platform:restore-check.
     'mysqldump_binary' => env('MYSQLDUMP_BINARY', 'mysqldump'),
     'mysql_binary' => env('MYSQL_BINARY', 'mysql'),

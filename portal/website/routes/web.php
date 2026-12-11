@@ -24,5 +24,15 @@ Route::get('/forgot-password', fn () => view('platform::auth', ['mode' => 'forgo
 Route::get('/reset-password/{token}', fn (string $token) => view('platform::auth', ['mode' => 'reset', 'token' => $token]));
 Route::post('/logout', [SessionController::class, 'logout']);
 
+// Browser notifications: the service worker must be served from the site root.
+Route::get('/firebase-messaging-sw.js', function () {
+    $firebase = \HighEpsilon\Platform\Push\WebConfig::get();
+    abort_unless($firebase, 404);
+    $cdn = 'https://www.gstatic.com/firebasejs/10.14.1';
+
+    return response("importScripts('$cdn/firebase-app-compat.js');\nimportScripts('$cdn/firebase-messaging-compat.js');\n"
+        .'firebase.initializeApp('.json_encode($firebase['app']).");\nfirebase.messaging();\n", 200, ['Content-Type' => 'application/javascript', 'Cache-Control' => 'no-cache']);
+});
+
 // Everything else goes to the backend API. The backend decides access; the Website only renders.
 Route::any('/{path}', ProxyController::class)->where('path', '.*');

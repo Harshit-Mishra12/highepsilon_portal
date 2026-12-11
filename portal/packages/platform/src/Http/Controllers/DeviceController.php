@@ -5,12 +5,12 @@ namespace HighEpsilon\Platform\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
-/** PUSH-01: register and revoke the caller's phone push token. A token moves to whoever registers it last (shared phones). */
+/** PUSH-01: register and revoke the caller's phone or browser push token. A token moves to whoever registers it last (shared devices). */
 class DeviceController extends Controller
 {
     public function register(Request $request)
     {
-        $data = $request->validate(['token' => 'required|string|min:8|max:512', 'platform' => 'required|in:android,ios', 'app_version' => 'nullable|string|max:30']);
+        $data = $request->validate(['token' => 'required|string|min:8|max:512', 'platform' => 'required|in:android,ios,web', 'app_version' => 'nullable|string|max:30']);
         $now = now();
         DB::table('device_tokens')->upsert([[
             'user_id' => $request->user()->id, 'personal_access_token_id' => $request->user()->currentAccessToken()?->id ?? null, 'platform' => $data['platform'], 'token' => $data['token'],

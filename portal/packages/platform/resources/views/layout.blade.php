@@ -100,6 +100,7 @@
     @include('platform::partials.footer')
   </div>
 </div>
+@if($website && ! request()->is('notifications'))@include('platform::partials.web-push')@endif
 @elseif($shell === 'auth')
 <div class="auth">
   <aside class="auth-panel">

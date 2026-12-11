@@ -2,6 +2,7 @@
 
 namespace HighEpsilon\Platform\Support;
 
+use HighEpsilon\Platform\Jobs\SendPush;
 use HighEpsilon\Platform\Models\User;
 use HighEpsilon\Platform\Notifications\PlatformNotice;
 use HighEpsilon\Platform\Push\Push;
@@ -16,7 +17,13 @@ final class Notices
             'url' => $url, 'created_at' => now(), 'updated_at' => now()]) > 0;
         if ($inserted) {
             $id = (int) DB::table('platform_notices')->where(['user_id' => $userId, 'event_key' => mb_substr($eventKey, 0, 255)])->value('id');
-            Push::toUser($userId, $id);
+            if (Push::sender()) {
+                try {
+                    SendPush::dispatch($userId, $id)->afterCommit();
+                } catch (\Throwable) {
+                    // As with mail, a delivery problem never alters the underlying record.
+                }
+            }
         }
         if ($inserted && $email && config('workspace.email_notices')) {
             $user = User::find($userId);

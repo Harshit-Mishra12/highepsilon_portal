@@ -6,7 +6,7 @@ COPY --from=mlocati/php-extension-installer:latest /usr/bin/install-php-extensio
 RUN install-php-extensions pdo_mysql intl gd zip bcmath pcntl opcache
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 
-RUN a2enmod rewrite headers \
+RUN a2enmod rewrite headers proxy proxy_http proxy_wstunnel \
  && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 COPY infrastructure/docker/php.ini "$PHP_INI_DIR/conf.d/zz-app.ini"
 COPY infrastructure/docker/apache.conf /etc/apache2/sites-available/000-default.conf

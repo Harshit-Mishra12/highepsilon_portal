@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
  * PUSH-02: turns an in-app notice into a push to the user's active devices. The payload carries references only
  * (notice id and kind). Notice titles can name clients or cases, so they are never put in a push. The app reads the notice
  * after the user opens it. A delivery failure never changes business state.
- * Driver `none` (default) sends nothing; `fake` records messages (local/testing only). A live provider is blocked on OI-6.
+ * Driver `none` (default) sends nothing; `fake` records messages (local/testing only); `fcm` delivers through Firebase.
  */
 final class Push
 {
@@ -16,6 +16,7 @@ final class Push
     {
         return match (config('workspace.push_driver', 'none')) {
             'fake' => app()->environment(['local', 'testing']) ? app(FakeSender::class) : null,
+            'fcm' => FcmSender::fromConfig(),
             default => null,
         };
     }

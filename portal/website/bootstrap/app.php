@@ -1,5 +1,6 @@
 <?php
 
+use HighEpsilon\Platform\Http\Middleware\Throttle;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -17,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        $middleware->alias(['throttle' => Throttle::class]);
         // Behind the host's HTTPS proxy: trust it so links use https and rate limits see the visitor's address.
         $middleware->trustProxies(at: array_filter(explode(',', (string) env('TRUSTED_PROXIES', '127.0.0.1,::1'))));
         $middleware->redirectGuestsTo('/login');

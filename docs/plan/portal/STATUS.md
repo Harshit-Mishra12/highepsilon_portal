@@ -73,7 +73,14 @@ Updated 9 December 2026. Status vocabulary: `Not started`, `In progress`, `Built
 
 ## 6. Change log (newest first)
 
+- 11 Dec 2026 (live data) — the local sample data was copied to the live server with the owner's approval: 56 accounts, 279 files, import reported OK; the live database was empty beforehand and a backup was written first. Checked on live: the admin, one lawyer and one client sample account are present, active and verified, and the public lawyer list matches local. Sign-in itself not tested by the assistant. Before real users: remove the sample accounts (shared password), change the admin password, restore upload scanning.
+
 - 11 Dec 2026 (owner decision, testing phase): ClamAV removed from the production stack to free server memory; `UPLOAD_SCANNING=false` accepts uploads without a malware check. Code default remains scan-and-fail-closed. Scanning must be restored before real users upload files.
+
+- 11 Dec 2026 (instant chat and flow tests): Production now runs a Reverb container, reached through the website domain, so web chat is instant. Fixed: all rate limits shared one counter per visitor, so signing up and verifying blocked "forgot password"; each route now has its own. New end-to-end flows (`tests/browser/playwright.flows.config.js`, local mail inbox and real Reverb) pass 7/7: client and Lawyer verification email, password reset, team invitation, notice email, two-way chat with notification, outsider refused. The production Apache WebSocket rule was checked with a local Apache. Admin suite 177 passed, Website suite 16 passed. Real delivery through Brevo and Firebase is still untested.
+- 11 Dec 2026 (mail and push providers): Brevo is the SMTP default for production; Firebase Cloud Messaging sender (queued) and browser notifications added (`PUSH_DRIVER=fcm`). Admin suite 174 passed, Website suite 16 passed. Firebase project `highepsilon` created with a web app and web push key. Brevo has highepsilon.com authenticated (DNS added at GoDaddy) and the sender no-reply@highepsilon.com. Not yet connected: no Brevo SMTP key or Firebase service-account key on the server, nothing sent or delivered for real, mobile app does not register for push. Not deployed.
+
+- 11 Dec 2026 (first deployment): commit 850bb8d deployed with Coolify to https://highepsilon.com and https://admin.highepsilon.com. Public pages, Admin sign-in page and API answered 200 over HTTPS. Still to do: SMTP settings, first Admin account, scheduled backup; signed-in flows not checked on the server.
 
 - 11 Dec 2026 (client applications): clients now have **My documents** on the web: pick a published client format (filter by state, department, type) or write a blank application, save, preview, see pages/rate/tax/total, pay (simulator) and download. New `/api/v1/my-documents` endpoints. Earlier "Built" status for CL-03 was wrong: only lawyers could draft before this.
 

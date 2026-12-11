@@ -1,5 +1,5 @@
 #!/bin/sh
-# Roles: web (default), worker, scheduler. Migrations run only in the Admin web container.
+# Roles: web (default), worker, scheduler, reverb (live chat). Migrations run only in the Admin web container.
 set -e
 cd "$APP_ROOT"
 
@@ -25,7 +25,10 @@ case "${1:-web}" in
     exec apache2-foreground
     ;;
   worker)
-    exec runuser -u www-data -- php artisan queue:work --tries=3 --timeout=90 --max-time=3600
+    exec runuser -u www-data -- php artisan queue:work --sleep=1 --tries=3 --timeout=90 --max-time=3600
+    ;;
+  reverb)
+    exec runuser -u www-data -- php artisan reverb:start --host=0.0.0.0 --port=8080
     ;;
   scheduler)
     exec runuser -u www-data -- php artisan schedule:work

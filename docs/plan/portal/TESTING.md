@@ -13,6 +13,7 @@ powershell tools/refresh-platform.ps1    # same, by copying: fast, offline (use 
 php artisan platform:openapi             # in portal/admin: regenerate docs/api/openapi.json after any route change
 php artisan platform:backup              # in portal/admin: DB + files archive (set MYSQLDUMP_BINARY to a mysqldump matching the server)
 cd tests\browser; npx playwright test   # Admin + Website browser spec (rebuilds the Admin *_test database)
+cd tests\browser; npx playwright test --config=playwright.flows.config.js   # emails, instant chat, notifications (needs Mailpit; rebuilds the *_test database)
 cd tests\load; npm run soak             # live Reverb soak, see tests/load/reverb-soak.mjs header
 ```
 

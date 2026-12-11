@@ -69,9 +69,11 @@ final class Health
 
         $push = config('workspace.push_driver', 'none');
         $devices = DB::table('device_tokens')->whereNull('revoked_at')->count();
-        $checks[] = $push === 'none'
+        $checks[] = $push === 'fcm' && ! \HighEpsilon\Platform\Push\FcmSender::fromConfig()
+            ? self::item('Push notifications', 'fail', 'Firebase is selected but FIREBASE_CREDENTIALS is missing or unreadable, so nothing is sent.')
+            : ($push === 'none'
             ? self::item('Push notifications', 'warn', "No push provider is configured; $devices phone(s) are registered but nothing is sent. Notices still appear in the app.")
-            : self::item('Push notifications', $push === 'fake' ? 'warn' : 'ok', $push === 'fake' ? 'Test sender is active (messages are recorded, not delivered).' : "Provider '$push' is configured; $devices phone(s) registered.");
+            : self::item('Push notifications', $push === 'fake' ? 'warn' : 'ok', $push === 'fake' ? 'Test sender is active (messages are recorded, not delivered).' : "Provider '$push' is configured; $devices device(s) registered."));
 
         $payments = config('workspace.payments_driver', 'none');
         $checks[] = $payments === 'none'

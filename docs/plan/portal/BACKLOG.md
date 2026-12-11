@@ -41,7 +41,7 @@ Each row is a slice small enough to finish, test and demonstrate. IDs are stable
 | RT-03 | Presence/typing only if required by PRD | S | PRD check | Decision logged | Not started |
 | PUSH-01 | `device_tokens` table, register/revoke endpoints | M | DM-01 | Token lifecycle tested; revoke on sign-out | Verified (automated); mobile app does not register a token yet |
 | PUSH-02 | Sender abstraction with fake sender for tests; payload carries references only | M | PUSH-01 | No private text in payloads; tests assert | Verified (automated); driver `none` by default, no live provider |
-| PUSH-03 | Live provider integration and preferences | M | OI-6 | Delivered to a real device; preferences honoured | Blocked (owner) |
+| PUSH-03 | Live provider integration and preferences | M | OI-6 | Delivered to a real device; preferences honoured | In progress (11 Dec 2026): Firebase sender and web push built, tested against a faked Google API; Firebase project created but its server key is not set on the server, no real delivery, preferences not built |
 
 ## P4 — Client parity
 

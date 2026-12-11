@@ -25,18 +25,33 @@ x-admin-env: &admin-env
   CACHE_STORE: database
   CACHE_PREFIX: highepsilon_admin
   QUEUE_CONNECTION: database
-  BROADCAST_CONNECTION: log
+  # Live chat. The backend publishes to the reverb container; browsers connect through the website's own domain.
+  # Coolify generates the key and secret itself.
+  BROADCAST_CONNECTION: ${BROADCAST_CONNECTION:-reverb}
+  REVERB_APP_ID: highepsilon
+  REVERB_APP_KEY: ${SERVICE_PASSWORD_REVERBKEY}
+  REVERB_APP_SECRET: ${SERVICE_PASSWORD_64_REVERBSECRET}
+  REVERB_HOST: reverb
+  REVERB_PORT: "8080"
+  REVERB_SCHEME: http
+  REVERB_PUBLIC_HOST: ${REVERB_PUBLIC_HOST:-highepsilon.com}
+  REVERB_PUBLIC_PORT: ${REVERB_PUBLIC_PORT:-443}
+  REVERB_PUBLIC_SCHEME: ${REVERB_PUBLIC_SCHEME:-https}
   PLATFORM_PRIVATE_ROOT: /data/private
   PLATFORM_BACKUP_ROOT: /data/backups
   # No malware scanner runs on this server (it needs about 1.5 GB RAM), so uploads are accepted unchecked.
   UPLOAD_SCANNING: ${UPLOAD_SCANNING:-false}
   MAIL_MAILER: ${MAIL_MAILER:-smtp}
-  MAIL_HOST: ${MAIL_HOST:-}
+  # Brevo SMTP relay. MAIL_USERNAME is the Brevo SMTP login, MAIL_PASSWORD an SMTP key (set both in Coolify).
+  MAIL_HOST: ${MAIL_HOST:-smtp-relay.brevo.com}
   MAIL_PORT: ${MAIL_PORT:-587}
   MAIL_USERNAME: ${MAIL_USERNAME:-}
   MAIL_PASSWORD: ${MAIL_PASSWORD:-}
   MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-no-reply@highepsilon.com}
   MAIL_FROM_NAME: HighEpsilon
+  # Push notifications: set PUSH_DRIVER=fcm and FIREBASE_CREDENTIALS (base64 service-account JSON) in Coolify.
+  PUSH_DRIVER: ${PUSH_DRIVER:-none}
+  FIREBASE_CREDENTIALS: ${FIREBASE_CREDENTIALS:-}
   # Off by default: lets an Admin record a plan term by hand while no payment provider is connected.
   ADMIN_PLAN_ASSIGNMENT: ${ADMIN_PLAN_ASSIGNMENT:-false}
   MFA_ENABLED: ${MFA_ENABLED:-false}
@@ -70,6 +85,9 @@ services:
       LOG_LEVEL: info
       TRUSTED_PROXIES: 127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
       BACKEND_API_URL: http://admin/api/v1
+      # Public Firebase browser settings of project "highepsilon" (every visitor receives them; not secrets).
+      FIREBASE_WEB_CONFIG: ${FIREBASE_WEB_CONFIG:-eyJhcGlLZXkiOiJBSXphU3lBdkJLRUVXdUR1azZMSXlPNDl4cUx5QnVyeE5yY0JaSjAiLCJhdXRoRG9tYWluIjoiaGlnaGVwc2lsb24uZmlyZWJhc2VhcHAuY29tIiwicHJvamVjdElkIjoiaGlnaGVwc2lsb24iLCJzdG9yYWdlQnVja2V0IjoiaGlnaGVwc2lsb24uZmlyZWJhc2VzdG9yYWdlLmFwcCIsIm1lc3NhZ2luZ1NlbmRlcklkIjoiMTAwNTI3MjA2ODA4MSIsImFwcElkIjoiMToxMDA1MjcyMDY4MDgxOndlYjphOWIxOWZjN2Q1NGJmZDM3YTc1ZTUwIn0=}
+      FIREBASE_VAPID_KEY: ${FIREBASE_VAPID_KEY:-BJCbsRdMcf7Ouiz2hBteagNbO9jFfDrkQjixHMABwlfB4z5Ljc3gtWwQe2aipnDlhHrev6DPjM7tRnhxPewdrfM}
       WEBSITE_SESSION_DRIVER: file
       SESSION_COOKIE: highepsilon_website_session
       SESSION_SECURE_COOKIE: ${SESSION_SECURE_COOKIE:-true}
@@ -117,6 +135,18 @@ services:
   scheduler:
     <<: *admin-app
     command: ["scheduler"]
+    depends_on:
+      admin:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+
+  # WebSocket server for instant chat. It only signals "new message"; content is always fetched over the authorised API.
+  reverb:
+    <<: *admin-app
+    command: ["reverb"]
+    expose:
+      - "8080"
     depends_on:
       admin:
         condition: service_healthy

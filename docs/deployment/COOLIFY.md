@@ -5,7 +5,7 @@
 | `https://highepsilon.com` | Public website, Lawyer / Client / Law firm portal | `website` |
 | `https://admin.highepsilon.com` | Admin panel and REST API (`/api/v1`, also for mobile) | `admin` |
 
-The stack in [`docker-compose.yml`](../../docker-compose.yml) also runs `worker` (queued jobs), `scheduler` (reminders) and `mysql`. Only `website` and `admin` get a domain.
+The stack in [`docker-compose.yml`](../../docker-compose.yml) also runs `worker` (queued jobs), `scheduler` (reminders), `reverb` (instant chat, reached through `https://highepsilon.com/app/...`; no domain or setting needed) and `mysql`. Only `website` and `admin` get a domain.
 
 Server needs: about 1.5 GB free RAM.
 
@@ -31,15 +31,44 @@ Remove the parked / forwarding `A @` records GoDaddy added, otherwise visitors a
 
 | Variable | Example |
 |---|---|
-| `MAIL_HOST` | your SMTP server |
+| `MAIL_HOST` | `smtp-relay.brevo.com` (the default) |
 | `MAIL_PORT` | `587` |
-| `MAIL_USERNAME` | SMTP user |
-| `MAIL_PASSWORD` | SMTP password |
+| `MAIL_USERNAME` | Brevo SMTP login |
+| `MAIL_PASSWORD` | Brevo SMTP key |
 | `MAIL_FROM_ADDRESS` | `no-reply@highepsilon.com` |
 
 6. **Deploy**. Database migrations run automatically when `admin` starts.
 
 **Keep a private copy of `SERVICE_REALBASE64_32_ADMINKEY` and the database passwords.** Without the same key, encrypted data cannot be read after a rebuild.
+
+### Email (Brevo)
+
+All mail (account verification, password reset, invitations, notices) goes through Brevo's SMTP relay. Steps 1 and 2 were completed on 11 December 2026.
+
+1. Brevo → **Senders, domains** → **Domains** → add `highepsilon.com`, then add the records Brevo shows in GoDaddy DNS and press **Authenticate**.
+2. Brevo → **Senders** → add `no-reply@highepsilon.com`.
+3. Brevo → **SMTP & API** → **SMTP** → copy the login and generate an SMTP key. Enter them in Coolify as `MAIL_USERNAME` and `MAIL_PASSWORD`, then redeploy.
+
+### Push notifications (Firebase Cloud Messaging)
+
+Chat stays in the platform database; Firebase only delivers the "you have a new notification / message" alert.
+
+The Firebase project `highepsilon` (owner highepsilon98@gmail.com) was created on 11 December 2026. Its public web settings are already defaults in `docker-compose.yml`, so only `PUSH_DRIVER` and `FIREBASE_CREDENTIALS` need to be set in Coolify.
+
+| Variable | Where to find it in the Firebase console |
+|---|---|
+| `PUSH_DRIVER` | `fcm` |
+| `FIREBASE_CREDENTIALS` | Project settings → Service accounts → Generate new private key; paste the file **base64-encoded**. Secret. |
+| `FIREBASE_WEB_CONFIG` | Project settings → General → Your apps → Web app → the config object as JSON, base64-encoded |
+| `FIREBASE_VAPID_KEY` | Project settings → Cloud Messaging → Web Push certificates → key pair |
+
+PowerShell, to base64-encode the downloaded key file onto the clipboard:
+
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\path\to\service-account.json")) | Set-Clipboard
+```
+
+Never commit the service-account file. Users turn browser notifications on from the **Notifications** page.
 
 ## 3. First administrator
 
@@ -74,4 +103,5 @@ Push to `main`, wait for the GitHub checks to pass, then **Deploy** in Coolify (
 
 - **Payments**: no provider is connected; the simulator is refused in production. Plans and paid bookings cannot be purchased. `ADMIN_PLAN_ASSIGNMENT=true` lets an Admin record a plan term by hand, and needs the owner's approval.
 - **Document formats**: synthetic samples are refused in production; reviewed formats must be added in Admin.
-- **Push notifications and live chat**: not configured; chat works by polling.
+- **Push notifications**: built for web and Android, but off until the Firebase variables above are set. The mobile app does not register for push yet; iOS also needs an Apple developer account.
+- **Mobile live chat**: the mobile app still refreshes chat periodically.

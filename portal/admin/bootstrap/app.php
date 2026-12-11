@@ -1,5 +1,6 @@
 <?php
 
+use HighEpsilon\Platform\Http\Middleware\Throttle;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -20,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        $middleware->alias(['throttle' => Throttle::class]);
         // The Website server forwards the visitor's address so audit records and rate limits apply per visitor.
         $middleware->trustProxies(at: array_filter(explode(',', (string) env('TRUSTED_PROXIES', '127.0.0.1,::1'))));
     })
