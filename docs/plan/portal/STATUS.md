@@ -73,6 +73,8 @@ Updated 9 December 2026. Status vocabulary: `Not started`, `In progress`, `Built
 
 ## 6. Change log (newest first)
 
+- 11 Dec 2026 (owner decision, testing phase): ClamAV removed from the production stack to free server memory; `UPLOAD_SCANNING=false` accepts uploads without a malware check. Code default remains scan-and-fail-closed. Scanning must be restored before real users upload files.
+
 - 11 Dec 2026 (client applications): clients now have **My documents** on the web: pick a published client format (filter by state, department, type) or write a blank application, save, preview, see pages/rate/tax/total, pay (simulator) and download. New `/api/v1/my-documents` endpoints. Earlier "Built" status for CL-03 was wrong: only lawyers could draft before this.
 
 - 11 Dec 2026: deployment setup added (Docker images, Coolify compose stack, CI deploy check); Website lock file fixed to the renamed `highepsilon/platform` package; Laravel patched for six advisories. Not yet deployed.

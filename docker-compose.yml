@@ -28,7 +28,8 @@ x-admin-env: &admin-env
   BROADCAST_CONNECTION: log
   PLATFORM_PRIVATE_ROOT: /data/private
   PLATFORM_BACKUP_ROOT: /data/backups
-  CLAMSCAN_BINARY: /usr/local/bin/scan-file
+  # No malware scanner runs on this server (it needs about 1.5 GB RAM), so uploads are accepted unchecked.
+  UPLOAD_SCANNING: ${UPLOAD_SCANNING:-false}
   MAIL_MAILER: ${MAIL_MAILER:-smtp}
   MAIL_HOST: ${MAIL_HOST:-}
   MAIL_PORT: ${MAIL_PORT:-587}
@@ -141,15 +142,7 @@ services:
       retries: 30
       start_period: 30s
 
-  # Malware scanner for uploads. Needs about 1.5 GB RAM. Until it is ready, uploads stay unreadable.
-  clamav:
-    image: clamav/clamav:stable
-    restart: unless-stopped
-    volumes:
-      - clamav-data:/var/lib/clamav
-
 volumes:
   mysql-data:
   private-data:
   website-sessions:
-  clamav-data:

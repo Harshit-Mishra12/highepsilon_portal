@@ -20,14 +20,11 @@ CMD ["web"]
 
 # ---------- Admin: Admin panel, REST API, queue worker, scheduler ----------
 FROM base AS admin
-# MySQL client for platform:backup; clamdscan sends uploads to the clamav container.
+# MySQL client for platform:backup.
 RUN apt-get update \
- && apt-get install -y --no-install-recommends default-mysql-client clamdscan \
+ && apt-get install -y --no-install-recommends default-mysql-client \
  && rm -rf /var/lib/apt/lists/*
 COPY infrastructure/docker/mysql-client.cnf /etc/mysql/conf.d/zz-app.cnf
-COPY infrastructure/docker/clamd-remote.conf /etc/clamav/clamd-remote.conf
-COPY infrastructure/docker/scan-file.sh /usr/local/bin/scan-file
-RUN sed -i 's/\r$//' /usr/local/bin/scan-file && chmod +x /usr/local/bin/scan-file
 
 ENV APP_ROOT=/var/www/portal/admin
 COPY portal/admin ./admin

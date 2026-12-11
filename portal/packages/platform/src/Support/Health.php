@@ -55,9 +55,11 @@ final class Health
             : self::item('Email', config('mail.mailers.'.$mailer.'.host') || $mailer !== 'smtp' ? 'ok' : 'warn', "Mailer '$mailer' is configured (delivery is not probed from here).");
 
         $binary = config('credentials.scanner_binary');
-        $checks[] = $binary && is_file($binary)
-            ? self::item('Malware scanner', 'ok', 'Scanner program found. Uploads are scanned before anyone can open them.')
-            : self::item('Malware scanner', 'fail', 'No scanner is configured. Uploads stay unreadable (fail closed) until one is.');
+        $checks[] = match (true) {
+            ! config('credentials.scanning', true) => self::item('Malware scanner', 'warn', 'Scanning is turned off (UPLOAD_SCANNING=false). Uploads are accepted without being checked.'),
+            $binary && is_file($binary) => self::item('Malware scanner', 'ok', 'Scanner program found. Uploads are scanned before anyone can open them.'),
+            default => self::item('Malware scanner', 'fail', 'No scanner is configured. Uploads stay unreadable (fail closed) until one is.'),
+        };
 
         $waiting = DB::table('stored_files')->whereIn('scan_status', ['pending_scan', 'scanner_unavailable'])->where('updated_at', '<', now()->subMinutes(30))->count()
             + DB::table('credential_files')->whereIn('scan_status', ['pending_scan', 'scanner_unavailable'])->where('updated_at', '<', now()->subMinutes(30))->count();

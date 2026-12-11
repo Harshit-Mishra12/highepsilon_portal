@@ -9,6 +9,9 @@ final class Scanner
     /** Returns clean, rejected or scanner_unavailable. Fails closed; never logs scanner output or file contents. */
     public static function scan(string $absolutePath): string
     {
+        if (! config('credentials.scanning', true)) {
+            return 'clean';
+        }
         $binary = config('credentials.scanner_binary');
         if (! $binary) {
             return 'scanner_unavailable';

@@ -5,9 +5,11 @@
 | `https://highepsilon.com` | Public website, Lawyer / Client / Law firm portal | `website` |
 | `https://admin.highepsilon.com` | Admin panel and REST API (`/api/v1`, also for mobile) | `admin` |
 
-The stack in [`docker-compose.yml`](../../docker-compose.yml) also runs `worker` (queued jobs), `scheduler` (reminders), `mysql` and `clamav` (upload scanning). Only `website` and `admin` get a domain.
+The stack in [`docker-compose.yml`](../../docker-compose.yml) also runs `worker` (queued jobs), `scheduler` (reminders) and `mysql`. Only `website` and `admin` get a domain.
 
-Server needs: about 3 GB free RAM (ClamAV alone uses about 1.5 GB).
+Server needs: about 1.5 GB free RAM.
+
+**Uploads are not virus-scanned.** The ClamAV service was removed on 11 December 2026 to save memory (`UPLOAD_SCANNING=false`). Before real users upload files, restore a scanner (ClamAV needs about 1.5 GB RAM), set `CLAMSCAN_BINARY` and set `UPLOAD_SCANNING=true`.
 
 ## 1. DNS (GoDaddy → highepsilon.com → DNS)
 
@@ -35,7 +37,7 @@ Remove the parked / forwarding `A @` records GoDaddy added, otherwise visitors a
 | `MAIL_PASSWORD` | SMTP password |
 | `MAIL_FROM_ADDRESS` | `no-reply@highepsilon.com` |
 
-6. **Deploy**. Database migrations run automatically when `admin` starts. The first start of `clamav` downloads virus definitions and takes a few minutes.
+6. **Deploy**. Database migrations run automatically when `admin` starts.
 
 **Keep a private copy of `SERVICE_REALBASE64_32_ADMINKEY` and the database passwords.** Without the same key, encrypted data cannot be read after a rebuild.
 
