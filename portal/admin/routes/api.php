@@ -201,5 +201,3 @@ Route::middleware([ApiAccount::class, PageResponse::class])->group(function () {
 
 // Realtime channel authorisation for Reverb (bearer token, same eligibility rules as the HTTP endpoints).
 Broadcast::routes(['middleware' => [ApiAccount::class, 'auth:sanctum', ActiveAccount::class]]);
-
-require __DIR__.'/channels.php';

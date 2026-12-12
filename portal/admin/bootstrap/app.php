@@ -41,4 +41,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
             return $response;
         });
-    })->create();
+    })
+    // Chat channel rules are registered at boot, not from a routes file: production caches routes, which skips route files.
+    ->booted(fn () => require __DIR__.'/../routes/channels.php')
+    ->create();
