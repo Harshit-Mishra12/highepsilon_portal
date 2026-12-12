@@ -13,6 +13,8 @@ return [
     'admin_plan_assignment' => (bool) env('ADMIN_PLAN_ASSIGNMENT', false),
     // TX: 'none' until the owner supplies approved ICICI access. 'simulated' works only when APP_ENV is local or testing and every screen says so.
     'payments_driver' => env('PAYMENTS_DRIVER', 'none'),
+    // Testing phase on a hosted server: also allow the simulator outside local/testing. Anyone signed in can then "pay" without money.
+    'allow_simulated_payments' => (bool) env('ALLOW_SIMULATED_PAYMENTS', false),
     // Simulation-only values. They are not owner-approved policy and must be replaced by approved settings before any real provider is enabled.
     // Off by default: the payer sees the checkout and its payment window. Set true to skip both and complete every simulated payment at once.
     'simulator_autopay' => (bool) env('SIMULATOR_AUTOPAY', false),

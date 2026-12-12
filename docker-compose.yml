@@ -53,6 +53,9 @@ x-admin-env: &admin-env
   PUSH_DRIVER: ${PUSH_DRIVER:-none}
   FIREBASE_CREDENTIALS: ${FIREBASE_CREDENTIALS:-}
   # Off by default: lets an Admin record a plan term by hand while no payment provider is connected.
+  # Testing phase: simulated payments, no money moves. Set ALLOW_SIMULATED_PAYMENTS=false before real users.
+  PAYMENTS_DRIVER: ${PAYMENTS_DRIVER:-simulated}
+  ALLOW_SIMULATED_PAYMENTS: ${ALLOW_SIMULATED_PAYMENTS:-true}
   ADMIN_PLAN_ASSIGNMENT: ${ADMIN_PLAN_ASSIGNMENT:-false}
   MFA_ENABLED: ${MFA_ENABLED:-false}
 

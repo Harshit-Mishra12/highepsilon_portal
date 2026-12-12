@@ -16,7 +16,8 @@ final class Payments
 {
     public static function simulated(): bool
     {
-        return config('workspace.payments_driver') === 'simulated' && app()->environment(['local', 'testing']);
+        return config('workspace.payments_driver') === 'simulated'
+            && (app()->environment(['local', 'testing']) || config('workspace.allow_simulated_payments'));
     }
 
     public static function enabled(): bool

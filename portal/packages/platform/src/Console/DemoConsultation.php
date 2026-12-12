@@ -18,7 +18,7 @@ class DemoConsultation extends Command
 
     public function handle(): int
     {
-        if (! Payments::simulated()) {
+        if (! Payments::simulated() || ! app()->environment(['local', 'testing'])) {
             $this->error('Refused: needs PAYMENTS_DRIVER=simulated in a local or testing environment.');
 
             return self::FAILURE;
