@@ -73,6 +73,7 @@ Updated 9 December 2026. Status vocabulary: `Not started`, `In progress`, `Built
 
 ## 6. Change log (newest first)
 
+- 12 Dec 2026 (owner decision, testing phase): Admin plan assignment is switched on for the live site (`ADMIN_PLAN_ASSIGNMENT=true`). Turn it off before real users unless the owner approves it as policy.
 - 12 Dec 2026 (owner decision, testing phase): the payment simulator is switched on for the live site (`ALLOW_SIMULATED_PAYMENTS=true`); no money moves and any signed-in user can complete a fake payment. Turn it off before real users.
 - 12 Dec 2026 (alert testing): every email and alert case is now driven by `NotificationMatrixTest`. Fixed: alert keys were unique across all users, so a shared alert (chat message, hearing change) reached only the first recipient; linking a client by Client ID and sharing a case update alerted nobody; refunding a late booking payment debited the lawyer's held balance and cancelled the other Client's slot. Admin suite 184 passed, Website suite 16 passed, local mail and chat flows 7/7. Real delivery of the new alerts on live and mobile push are not tested.
 

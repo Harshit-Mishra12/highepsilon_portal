@@ -56,7 +56,8 @@ x-admin-env: &admin-env
   # Testing phase: simulated payments, no money moves. Set ALLOW_SIMULATED_PAYMENTS=false before real users.
   PAYMENTS_DRIVER: ${PAYMENTS_DRIVER:-simulated}
   ALLOW_SIMULATED_PAYMENTS: ${ALLOW_SIMULATED_PAYMENTS:-true}
-  ADMIN_PLAN_ASSIGNMENT: ${ADMIN_PLAN_ASSIGNMENT:-false}
+  # Testing phase (owner decision): Admin may record a plan term by hand in the Practices page.
+  ADMIN_PLAN_ASSIGNMENT: ${ADMIN_PLAN_ASSIGNMENT:-true}
   MFA_ENABLED: ${MFA_ENABLED:-false}
 
 x-admin: &admin-app
