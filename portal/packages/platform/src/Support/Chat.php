@@ -11,9 +11,18 @@ use Illuminate\Support\Facades\DB;
  */
 final class Chat
 {
+    /** Booking states that count as a confirmed booking. Unpaid, cancelled and refunded ones do not. */
+    public const BOOKED = ['confirmed', 'completed', 'needs_resolution'];
+
     /** @return list<int> */
     public static function eligible(object $conversation): array
     {
+        if ($conversation->type === 'booking') {
+            $pair = [(int) $conversation->client_id, (int) $conversation->lawyer_id];
+            $booked = DB::table('bookings')->where(['client_id' => $pair[0], 'lawyer_id' => $pair[1]])->whereIn('status', self::BOOKED)->exists();
+
+            return $booked && DB::table('users')->whereIn('id', $pair)->where('account_status', 'active')->count() === 2 ? $pair : [];
+        }
         $admins = DB::table('memberships')->join('users', 'users.id', '=', 'memberships.user_id')
             ->where(['memberships.practice_id' => $conversation->practice_id, 'memberships.status' => 'active', 'memberships.role' => 'firm_administrator', 'users.account_status' => 'active'])
             ->pluck('users.id')->all();
@@ -71,6 +80,14 @@ final class Chat
             'title' => $client->name, 'created_by' => $creator, 'created_at' => now(), 'updated_at' => now()]);
 
         return DB::table('conversations')->where(['type' => 'practice_client', 'practice_client_id' => $client->id])->first();
+    }
+
+    public static function forBooking(object $booking, int $creator): object
+    {
+        $pair = ['type' => 'booking', 'client_id' => $booking->client_id, 'lawyer_id' => $booking->lawyer_id];
+        DB::table('conversations')->insertOrIgnore([...$pair, 'title' => 'Consultation', 'created_by' => $creator, 'created_at' => now(), 'updated_at' => now()]);
+
+        return DB::table('conversations')->where($pair)->first();
     }
 
     public static function unread(int $userId): int

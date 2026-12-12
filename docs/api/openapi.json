@@ -3011,6 +3011,72 @@
                 ]
             }
         },
+        "/messages/booking/{booking}": {
+            "post": {
+                "operationId": "post_messages.booking._booking_",
+                "tags": [
+                    "Chat"
+                ],
+                "summary": "Start Booking (Chat)",
+                "responses": {
+                    "200": {
+                        "description": "Success. Page endpoints return a PageEnvelope; data and file endpoints return their own body.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PageEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing, expired or revoked token",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Account or role not allowed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "booking",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
+            }
+        },
         "/messages/start/{client}": {
             "post": {
                 "operationId": "post_messages.start._client_",

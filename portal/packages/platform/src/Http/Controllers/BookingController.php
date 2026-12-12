@@ -5,6 +5,7 @@ namespace HighEpsilon\Platform\Http\Controllers;
 use HighEpsilon\Platform\Payments\Payments;
 use HighEpsilon\Platform\Payments\Settlement;
 use HighEpsilon\Platform\Support\Audit;
+use HighEpsilon\Platform\Support\Chat;
 use HighEpsilon\Platform\Support\Notices;
 use HighEpsilon\Platform\Support\PracticeAccess as Access;
 use Illuminate\Http\Request;
@@ -23,14 +24,27 @@ class BookingController extends Controller
         $now = now()->utc()->toDateTimeString();
         $day = ($filters['date'] ?? null) ? Carbon::createFromFormat('Y-m-d', $filters['date'], config('workspace.display_timezone'))->startOfDay()->utc() : null;
         $bookings = DB::table('bookings')->join('users as c', 'c.id', '=', 'bookings.client_id')->join('users as l', 'l.id', '=', 'bookings.lawyer_id')
-            ->leftJoin('payment_orders', 'payment_orders.id', '=', 'bookings.payment_order_id')->where('bookings.'.$column, $user->id)
+            ->leftJoin('payment_orders', 'payment_orders.id', '=', 'bookings.payment_order_id')
+            ->leftJoin('lawyer_profiles', 'lawyer_profiles.user_id', '=', 'bookings.lawyer_id')->where('bookings.'.$column, $user->id)
             ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('bookings.status', $status))
             ->when($filters['mode'] ?? null, fn ($q, $mode) => $q->where('bookings.mode', $mode))
             ->when($day, fn ($q) => $q->where('bookings.starts_at', '>=', $day->toDateTimeString())->where('bookings.starts_at', '<', $day->copy()->addDay()->toDateTimeString()))
             ->when(($filters['when'] ?? null) === 'upcoming', fn ($q) => $q->where('bookings.ends_at', '>', $now))
             ->when(($filters['when'] ?? null) === 'past', fn ($q) => $q->where('bookings.ends_at', '<=', $now))
-            ->select('bookings.*', 'c.name as client_name', 'l.name as lawyer_name', 'payment_orders.provider_ref', 'payment_orders.status as payment_status', 'payment_orders.amount_minor')
+            ->select('bookings.*', 'c.name as client_name', 'l.name as lawyer_name', 'payment_orders.provider_ref', 'payment_orders.status as payment_status', 'payment_orders.amount_minor',
+                'c.mobile as client_mobile', 'lawyer_profiles.published as lawyer_published', 'lawyer_profiles.visible as lawyer_visible')
             ->orderBy('bookings.starts_at', ($filters['when'] ?? null) === 'upcoming' ? 'asc' : 'desc')->paginate(10)->withQueryString();
+
+        // LW-06 / CL-02 permitted contact: the lawyer may reach the Client of a confirmed booking; the Client sees only the
+        // number the lawyer published. Raw values never leave the server.
+        $bookings->getCollection()->transform(function ($b) use ($user) {
+            $published = $b->lawyer_visible ? json_decode((string) $b->lawyer_published, true) : null;
+            $b->contact_phone = in_array($b->status, Chat::BOOKED, true)
+                ? ($user->account_type === 'lawyer' ? $b->client_mobile : ($published['public_phone'] ?? null)) : null;
+            unset($b->client_mobile, $b->lawyer_published, $b->lawyer_visible);
+
+            return $b;
+        });
 
         // For a lawyer, say on each booking whether that person is already a client of the lawyer's own practice.
         $practice = $user->account_type === 'lawyer' ? DB::table('practices')->where('owner_id', $user->id)->value('id') : null;

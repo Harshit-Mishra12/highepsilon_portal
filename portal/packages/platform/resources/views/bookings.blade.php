@@ -25,6 +25,7 @@
 @elseif($b->client_link === 'pending')<p class="hint">Added to your clients · waiting for them to confirm the link.</p>
 @else<form method="post" action="/bookings/{{ $b->id }}/add-client" class="actions">@csrf<button>Add as my client</button></form>@endif
 @endif
+@if(in_array($b->status, \HighEpsilon\Platform\Support\Chat::BOOKED, true))<div class="actions"><form method="post" action="/messages/booking/{{ $b->id }}">@csrf<button class="secondary small">Message</button></form>@include('platform::partials.whatsapp-contact', ['phone' => $b->contact_phone, 'label' => 'WhatsApp'])</div>@endif
 @if($b->status === 'needs_resolution')<p class="hint">An administrator will decide this booking. Earnings stay on hold meanwhile.</p>@endif
 @if($b->provider_ref)<p><a href="/payments/{{ $b->provider_ref }}/receipt">Receipt</a></p>@endif</article>
 @empty<p>{{ array_filter($filters) ? 'No bookings match these filters.' : 'No bookings yet.' }}</p>@endforelse

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use HighEpsilon\Platform\Models\User;
+use HighEpsilon\Platform\Notifications\AccountLink;
 use HighEpsilon\Platform\Support\Audit;
 use HighEpsilon\Platform\Support\Entitlements;
 use HighEpsilon\Platform\Support\Health;
@@ -91,6 +92,11 @@ class OperationsController extends Controller
             DB::table('personal_access_tokens')->where(['tokenable_type' => User::class, 'tokenable_id' => $user])->delete();
             $id = DB::table('account_actions')->insertGetId(['user_id' => $user, 'actor_id' => $request->user()->id, 'previous_status' => $record->account_status, 'status' => $data['status'], 'reason' => $data['reason'], 'created_at' => now()]);
             Audit::record($request->user()->id, 'account.'.$data['status'], 'account_action', $id);
+            // Sent directly: a suspended account cannot sign in to read an in-app notice. The reason stays internal.
+            $suspended = $data['status'] === 'suspended';
+            User::findOrFail($user)->notify((new AccountLink($suspended ? 'Your account has been suspended' : 'Your account has been reactivated',
+                $suspended ? 'Your account was suspended, so you cannot sign in for now. Contact support if you think this is a mistake.'
+                    : 'Your account is active again. You can sign in.', null, null))->afterCommit());
         });
 
         return back()->with('status', 'Account state changed and sessions revoked. Professional approval and plan requirements still apply.');

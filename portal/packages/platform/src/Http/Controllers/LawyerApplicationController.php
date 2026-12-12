@@ -3,6 +3,7 @@
 namespace HighEpsilon\Platform\Http\Controllers;
 
 use HighEpsilon\Platform\Support\Audit;
+use HighEpsilon\Platform\Support\Notices;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -69,6 +70,12 @@ class LawyerApplicationController extends Controller
                 'revision' => $application->revision, 'decision' => $data['decision'], 'reason' => $data['reason'], 'created_at' => now()]);
             DB::table('lawyer_applications')->where('id', $id)->update(['status' => $data['decision'], 'review_reason' => $data['reason'], 'updated_at' => now()]);
             Audit::record($request->user()->id, 'lawyer.'.$data['decision'], 'lawyer_application', $id);
+            // The reason stays inside the portal: emails and pushes carry no review details.
+            Notices::send($application->user_id, "application.$id.{$application->revision}", match ($data['decision']) {
+                'approved' => 'Your lawyer application was approved.',
+                'rejected' => 'Your lawyer application was not approved. Sign in to read the reason.',
+                default => 'Your lawyer application needs more information. Sign in to see what is missing.',
+            }, '/dashboard');
         });
 
         return response()->json(['message' => 'Review decision recorded.']);

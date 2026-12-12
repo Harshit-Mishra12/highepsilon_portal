@@ -6,6 +6,7 @@ use HighEpsilon\Platform\Models\User;
 use HighEpsilon\Platform\Services\TeamService;
 use HighEpsilon\Platform\Support\Audit;
 use HighEpsilon\Platform\Support\Money;
+use HighEpsilon\Platform\Support\Notices;
 use HighEpsilon\Platform\Support\PracticeAccess;
 use HighEpsilon\Platform\Support\PracticeAccess as Access;
 use HighEpsilon\Platform\Support\Reminders;
@@ -212,9 +213,13 @@ class WorkspaceController extends Controller
         Access::matter($request->user(), $practice, $case, 'assign', true);
         $data = $request->validate(['user_id' => 'required|integer', 'active' => 'required|boolean']);
         $this->eligibleAssignee($practice, (int) $data['user_id']);
+        $had = DB::table('case_assignments')->where(['legal_case_id' => $case, 'user_id' => $data['user_id'], 'active' => true])->exists();
         DB::table('case_assignments')->updateOrInsert(['legal_case_id' => $case, 'user_id' => $data['user_id']], ['active' => $data['active'], 'created_at' => now(), 'updated_at' => now()]);
         DB::table('calendar_events')->where('legal_case_id', $case)->whereNull('cancelled_at')->where('starts_at', '>', now())->pluck('id')->each(fn ($id) => Reminders::plan($id));
         Audit::record($request->user()->id, 'case.assignment_changed', 'legal_case', $case);
+        if ($data['active'] && ! $had && (int) $data['user_id'] !== $request->user()->id) {
+            Notices::send((int) $data['user_id'], "case.assigned.$case.{$data['user_id']}.".now()->timestamp, 'A case has been assigned to you.', "/practices/$practice/cases/$case");
+        }
 
         return back()->with('status', 'Assignment changed. Removed users lose assignment-based retrieval.');
     }
@@ -289,10 +294,10 @@ class WorkspaceController extends Controller
         $this->eligibleAssignee($practice, (int) $data['assigned_to']);
         abort_unless(DB::table('case_assignments')->where(['legal_case_id' => $case, 'user_id' => $data['assigned_to'], 'active' => true])->exists(), 422, 'Assign the member to this case first.');
         $id = DB::table('practice_tasks')->insertGetId([...$data, 'legal_case_id' => $case, 'created_by' => $request->user()->id, 'status' => 'pending', 'created_at' => now(), 'updated_at' => now()]);
-        DB::table('platform_notices')->insertOrIgnore(['user_id' => $data['assigned_to'], 'event_key' => 'task.assigned.'.$id, 'title' => 'A task has been assigned to you.', 'url' => "/practices/$practice/cases/$case", 'created_at' => now(), 'updated_at' => now()]);
+        Notices::send((int) $data['assigned_to'], 'task.assigned.'.$id, 'A task has been assigned to you.', "/practices/$practice/cases/$case");
         Audit::record($request->user()->id, 'task.assigned', 'practice_task', $id);
 
-        return back()->with('status', 'Task assigned and an in-app notice created.');
+        return back()->with('status', 'Task assigned and the member notified.');
     }
 
     public function updateTask(Request $request, int $practice, int $case, int $task)
@@ -323,6 +328,14 @@ class WorkspaceController extends Controller
         return $data;
     }
 
+    /** Tells everyone else assigned to the case. The title carries no case facts. */
+    private function notifyAssigned(int $actor, int $practice, int $case, string $key, string $title): void
+    {
+        foreach (DB::table('case_assignments')->where(['legal_case_id' => $case, 'active' => true])->where('user_id', '!=', $actor)->pluck('user_id') as $user) {
+            Notices::send($user, $key, $title, "/practices/$practice/cases/$case");
+        }
+    }
+
     private function assertNoClash(int $case, $startsAt, ?int $except = null): void
     {
         abort_if(DB::table('calendar_events')->where('legal_case_id', $case)->whereNull('cancelled_at')->where('starts_at', $startsAt)
@@ -333,12 +346,13 @@ class WorkspaceController extends Controller
     {
         Access::matter($request->user(), $practice, $case, 'legal', true);
         $data = $this->eventData($request);
-        $id = DB::transaction(function () use ($data, $case, $request) {
+        $id = DB::transaction(function () use ($data, $practice, $case, $request) {
             DB::table('legal_cases')->where('id', $case)->lockForUpdate()->first();
             $this->assertNoClash($case, $data['starts_at']);
             $id = DB::table('calendar_events')->insertGetId([...$data, 'legal_case_id' => $case, 'created_by' => $request->user()->id, 'source' => 'practice-entered', 'created_at' => now(), 'updated_at' => now()]);
             Reminders::plan($id);
             Audit::record($request->user()->id, 'calendar.event_recorded', 'calendar_event', $id);
+            $this->notifyAssigned($request->user()->id, $practice, $case, "event.$id.1", 'A '.$data['type'].' was scheduled on your case.');
 
             return $id;
         });
@@ -351,7 +365,7 @@ class WorkspaceController extends Controller
         Access::matter($request->user(), $practice, $case, 'legal', true);
         $data = $this->eventData($request, false);
         $request->validate(['revision' => 'required|integer']);
-        DB::transaction(function () use ($request, $case, $event, $data) {
+        DB::transaction(function () use ($request, $practice, $case, $event, $data) {
             $record = DB::table('calendar_events')->where(['id' => $event, 'legal_case_id' => $case])->lockForUpdate()->first();
             abort_unless($record && ! $record->cancelled_at, 404);
             abort_unless($record->revision === (int) $request->revision, 409, 'Event changed. Reload before saving.');
@@ -359,6 +373,7 @@ class WorkspaceController extends Controller
             DB::table('calendar_events')->where('id', $event)->update([...$data, 'revision' => $record->revision + 1, 'updated_at' => now()]);
             Reminders::plan($event);
             Audit::record($request->user()->id, 'calendar.event_changed', 'calendar_event', $event);
+            $this->notifyAssigned($request->user()->id, $practice, $case, "event.$event.".($record->revision + 1), 'A '.$record->type.' on your case was changed.');
         });
 
         return back()->with('status', 'Event updated. Earlier reminders were superseded and new ones scheduled.');
@@ -368,13 +383,14 @@ class WorkspaceController extends Controller
     {
         Access::matter($request->user(), $practice, $case, 'legal', true);
         $request->validate(['revision' => 'required|integer']);
-        DB::transaction(function () use ($request, $case, $event) {
+        DB::transaction(function () use ($request, $practice, $case, $event) {
             $record = DB::table('calendar_events')->where(['id' => $event, 'legal_case_id' => $case])->lockForUpdate()->first();
             abort_unless($record && ! $record->cancelled_at, 404);
             abort_unless($record->revision === (int) $request->revision, 409, 'Event changed. Reload before cancelling.');
             DB::table('calendar_events')->where('id', $event)->update(['cancelled_at' => now(), 'cancelled_by' => $request->user()->id, 'revision' => $record->revision + 1, 'updated_at' => now()]);
             Reminders::plan($event);
             Audit::record($request->user()->id, 'calendar.event_cancelled', 'calendar_event', $event);
+            $this->notifyAssigned($request->user()->id, $practice, $case, "event.$event.".($record->revision + 1), 'A '.$record->type.' on your case was cancelled.');
         });
 
         return back()->with('status', 'Event cancelled and its pending reminders withdrawn.');

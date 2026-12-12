@@ -31,7 +31,7 @@ Updated 9 December 2026. Status vocabulary: `Not started`, `In progress`, `Built
 | M2-13 Collections, paid plans | Deferred (decision) | Needs ICICI |
 | M2-14 Booking and completion | Built (simulated) | Real flow needs ICICI and policies |
 | M2-15 Settlement and payouts | Built (simulated) | Real flow needs ICICI |
-| M2-16 Chat | Built | Live Reverb run (RT-01) |
+| M2-16 Chat | Built (practice, firm group and confirmed booking) | Booking chat attaches only the sender’s own personal files; live Reverb load run (RT-01) |
 | M2-17 Calls | Deferred (decision) | Paid booking, TURN |
 | M2-20 Notifications, support, lifecycle | Built (push backend, status panel) | Live push provider (OI-6); mobile app registering tokens |
 | M2-21 Surface parity | In progress | [Matrix](../../evidence/PARITY-MATRIX.md) |
@@ -72,6 +72,8 @@ Updated 9 December 2026. Status vocabulary: `Not started`, `In progress`, `Built
 | Backup then restore-check (local) | 63 tables, 32 files verified in 10.4 s | 9 Dec 2026 |
 
 ## 6. Change log (newest first)
+
+- 12 Dec 2026 (PRD alerts, booking chat, WhatsApp): email, in-app and push alerts added for lawyer application decisions, hearing/meeting added, changed or cancelled, case assignment, task assignment (was in-app only) and withdrawal paid/failed; suspension and reactivation are emailed. A confirmed booking now opens a private chat between that Client and lawyer without a practice link or plan (PL-06); it closes if no confirmed, completed or disputed booking remains. WhatsApp buttons on a published lawyer number (public profile) and on confirmed bookings (CL-02), with fixed generic text. New `POST /api/v1/messages/booking/{booking}`; new migration on `conversations`. Admin suite 180 passed, Website suite 16 passed. Not checked in a browser; not deployed. Mobile app has no button for booking chat yet.
 
 - 11 Dec 2026 (live data) — the local sample data was copied to the live server with the owner's approval: 56 accounts, 279 files, import reported OK; the live database was empty beforehand and a backup was written first. Checked on live: the admin, one lawyer and one client sample account are present, active and verified, and the public lawyer list matches local. Sign-in itself not tested by the assistant. Before real users: remove the sample accounts (shared password), change the admin password, restore upload scanning.
 

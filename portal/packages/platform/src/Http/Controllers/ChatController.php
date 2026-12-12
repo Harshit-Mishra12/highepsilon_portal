@@ -14,7 +14,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
-/** PL-06 persistent chat: practice-Client conversations and firm groups, with realtime delivery and a polling fallback. */
+/** PL-06 persistent chat: practice-Client, confirmed-booking and firm group conversations, with realtime delivery and a polling fallback. */
 class ChatController extends Controller
 {
     private function conversation(Request $request, int $id): object
@@ -29,11 +29,11 @@ class ChatController extends Controller
     {
         $user = $request->user();
         $conversations = DB::table('conversation_members')->join('conversations', 'conversations.id', '=', 'conversation_members.conversation_id')
-            ->join('practices', 'practices.id', '=', 'conversations.practice_id')->where(['conversation_members.user_id' => $user->id, 'conversation_members.active' => true])
+            ->leftJoin('practices', 'practices.id', '=', 'conversations.practice_id')->where(['conversation_members.user_id' => $user->id, 'conversation_members.active' => true])
             ->select('conversations.*', 'practices.name as practice', 'conversation_members.last_read_message_id',
                 DB::raw('(select max(id) from messages where messages.conversation_id = conversations.id) as last_message_id'),
                 DB::raw('(select count(*) from messages where messages.conversation_id = conversations.id and messages.id > conversation_members.last_read_message_id and messages.sender_id <> '.(int) $user->id.') as unread'))
-            ->orderByDesc('last_message_id')->get()->filter(fn ($c) => Chat::access($user, $c->id))->values();
+            ->orderByDesc('last_message_id')->get()->filter(fn ($c) => Chat::access($user, $c->id))->map(fn ($c) => $this->named($c, $user))->values();
         // Relationships the user may start a conversation for.
         $startable = collect();
         if ($user->account_type === 'client') {
@@ -53,6 +53,30 @@ class ChatController extends Controller
         }
 
         return view('platform::messages', ['conversations' => $conversations, 'startable' => $startable->reject(fn ($s) => $conversations->contains('practice_client_id', $s->id))->values()]);
+    }
+
+    /** A booking conversation is shown to each side under the other person's name. */
+    private function named(object $conversation, User $viewer): object
+    {
+        if ($conversation->type === 'booking') {
+            $other = $viewer->id === (int) $conversation->client_id ? $conversation->lawyer_id : $conversation->client_id;
+            $conversation->title = (string) DB::table('users')->where('id', $other)->value('name');
+            $conversation->practice = 'Consultation booking';
+        }
+
+        return $conversation;
+    }
+
+    public function startBooking(Request $request, int $booking)
+    {
+        $user = $request->user();
+        $record = DB::table('bookings')->where('id', $booking)->whereIn('status', Chat::BOOKED)
+            ->where(fn ($q) => $q->where('client_id', $user->id)->orWhere('lawyer_id', $user->id))->first();
+        abort_unless($record, 404);
+        $conversation = Chat::forBooking($record, $user->id);
+        abort_unless(Chat::access($user, $conversation->id), 404);
+
+        return redirect('/messages/'.$conversation->id);
     }
 
     public function start(Request $request, int $client)
@@ -92,7 +116,7 @@ class ChatController extends Controller
     {
         $user = $request->user();
         $query = DB::table('stored_files')->whereNull('deleted_at')->where('scan_status', 'clean')->orderByDesc('id')->limit(50);
-        if ($user->account_type === 'client') {
+        if ($user->account_type === 'client' || $conversation->type === 'booking') {
             return $query->where(['owner_id' => $user->id, 'scope' => 'personal'])->get(['id', 'original_name']);
         }
         $member = DB::table('memberships')->where(['practice_id' => $conversation->practice_id, 'user_id' => $user->id, 'status' => 'active'])->first();
@@ -113,7 +137,8 @@ class ChatController extends Controller
         $this->markRead($id, $request->user()->id, (int) ($messages->last()->id ?? 0));
         $members = DB::table('conversation_members')->join('users', 'users.id', '=', 'conversation_members.user_id')
             ->where(['conversation_id' => $id, 'conversation_members.active' => true])->pluck('users.name');
-        $practice = DB::table('practices')->where('id', $conversation->practice_id)->value('name');
+        $conversation->practice = DB::table('practices')->where('id', $conversation->practice_id)->value('name');
+        $practice = $this->named($conversation, $request->user())->practice;
         $realtime = config('broadcasting.default') === 'reverb' ? ['key' => config('broadcasting.connections.reverb.key'),
             'host' => config('broadcasting.connections.reverb.public.host'), 'port' => config('broadcasting.connections.reverb.public.port'),
             'scheme' => config('broadcasting.connections.reverb.public.scheme')] : null;
@@ -138,7 +163,8 @@ class ChatController extends Controller
     {
         $conversation = $this->conversation($request, $id);
         $user = $request->user();
-        if ($user->account_type !== 'client') {
+        // A booking is a paid commitment already made, so answering it does not depend on a practice plan.
+        if ($user->account_type !== 'client' && $conversation->type !== 'booking') {
             Access::membership($user, $conversation->practice_id, true); // practice side needs a current verified plan to write
         }
         $data = $request->validate(['body' => 'nullable|required_without:stored_file_id|string|max:5000', 'stored_file_id' => 'nullable|integer', 'client_message_id' => 'required|uuid']);

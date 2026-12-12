@@ -337,5 +337,8 @@ final class Settlement
             self::post($payout->user_id, 'available', 'payout_failed_in', $payout->amount_minor, "payout:$id:failed-available", null, $id);
         }
         // An unknown outcome keeps the amount reserved until an administrator reconciles it with the provider.
+        if (in_array($status, ['paid', 'failed'], true)) {
+            Notices::send($payout->user_id, "payout.$id.$status", $status === 'paid' ? 'Your withdrawal was paid.' : 'Your withdrawal failed. The amount is available again.', '/earnings');
+        }
     }
 }
