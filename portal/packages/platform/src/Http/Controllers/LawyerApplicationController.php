@@ -62,9 +62,11 @@ class LawyerApplicationController extends Controller
             // HTML form fields arrive as strings; validation checks integer syntax but does not cast them.
             abort_unless($application->status === 'submitted' && $application->revision === (int) $data['revision'], 409, 'Application changed or was already reviewed.');
             if ($data['decision'] === 'approved') {
-                $files = DB::table('credential_files')->where('lawyer_application_id', $id)->where('revision', $application->revision)->get();
+                // The newest upload round counts: a resubmission that only corrects details keeps the earlier documents.
+                $latest = DB::table('credential_files')->where('lawyer_application_id', $id)->max('revision');
+                $files = DB::table('credential_files')->where('lawyer_application_id', $id)->where('revision', $latest)->get();
                 abort_unless($files->isNotEmpty() && $files->every(fn ($file) => $file->scan_status === 'clean'), 409,
-                    'Current-revision supporting credentials must pass safety scanning before approval.');
+                    'The latest supporting credentials must pass safety scanning before approval.');
             }
             DB::table('application_reviews')->insert(['lawyer_application_id' => $id, 'reviewer_id' => $request->user()->id,
                 'revision' => $application->revision, 'decision' => $data['decision'], 'reason' => $data['reason'], 'created_at' => now()]);

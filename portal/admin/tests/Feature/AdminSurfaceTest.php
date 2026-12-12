@@ -6,6 +6,7 @@ use HighEpsilon\Platform\Testing\FoundationFixtures;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 class AdminSurfaceTest extends TestCase
@@ -69,6 +70,22 @@ class AdminSurfaceTest extends TestCase
         $this->postJson("/api/admin/v1/admin/applications/$id/decision", $data)->assertConflict();
         $this->get('/applications/'.$id)->assertOk()->assertSee('Review history')->assertSee($data['reason']);
         $this->assertDatabaseCount('application_reviews', 1);
+    }
+
+    public function test_resubmission_after_more_information_can_be_approved_with_earlier_documents(): void
+    {
+        $lawyer = $this->account();
+        $id = $this->application($lawyer);
+        DB::table('credential_files')->insert(['lawyer_application_id' => $id, 'revision' => 1, 'path' => 'kept.pdf', 'original_name' => 'kept.pdf', 'scan_status' => 'clean']);
+        $admin = $this->account('admin');
+        $this->actingAs($admin)->postJson("/api/admin/v1/admin/applications/$id/decision", ['decision' => 'more_information', 'reason' => 'Correct the enrolment number.', 'revision' => 1])->assertOk();
+        $this->get('/applications/'.$id)->assertOk()->assertSee('Waiting for the lawyer');
+
+        Sanctum::actingAs($lawyer);
+        $this->postJson('/api/v1/lawyer/application', ['bar_council' => 'Test Council', 'enrolment_number' => 'T/1/2020', 'practice_name' => 'Test Chambers', 'city' => 'Lucknow'])->assertSuccessful();
+
+        $this->actingAs($admin, 'web')->postJson("/api/admin/v1/admin/applications/$id/decision", ['decision' => 'approved', 'reason' => 'Verified after correction.', 'revision' => 2])->assertOk();
+        $this->assertDatabaseHas('lawyer_applications', ['id' => $id, 'status' => 'approved', 'revision' => 2]);
     }
 
     public function test_admin_cannot_submit_lawyer_application(): void
