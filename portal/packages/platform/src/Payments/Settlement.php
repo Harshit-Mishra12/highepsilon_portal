@@ -216,6 +216,10 @@ final class Settlement
             abort_unless($refund && $refund->status === 'approved', 409, 'Approve the refund before sending it to the provider.');
             $order = DB::table('payment_orders')->where('id', $refund->payment_order_id)->lockForUpdate()->first();
             $booking = $refund->booking_id ? DB::table('bookings')->where('id', $refund->booking_id)->lockForUpdate()->first() : null;
+            // A late payment for a slot that was never confirmed credited nobody: refund the payer and leave the lawyer and the slot alone.
+            if ($booking && ! DB::table('ledger_entries')->where('reference', "booking:{$booking->id}:held")->exists()) {
+                $booking = null;
+            }
             $released = $booking && DB::table('ledger_entries')->where('reference', "booking:{$booking->id}:release-in")->exists();
             if ($booking && $released) {
                 $balance = self::balances($booking->lawyer_id);

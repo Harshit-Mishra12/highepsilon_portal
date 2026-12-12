@@ -94,6 +94,7 @@ class WorkspaceController extends Controller
         abort_if($record->portal_user_id, 409, 'This client record already has a confirmed link.');
         DB::table('practice_clients')->where('id', $client)->update(['pending_portal_user_id' => $target->id, 'updated_at' => now()]);
         Audit::record($request->user()->id, 'client.link_requested', 'practice_client', $client);
+        Notices::send($target->id, 'client.link.'.$client, 'Your lawyer asked to link with you. Please confirm it.', '/shared-with-me');
 
         return back()->with('status', 'Link requested. The Client must confirm it in their own account before any share.');
     }
@@ -240,6 +241,7 @@ class WorkspaceController extends Controller
         $id = DB::table('case_updates')->insertGetId(['legal_case_id' => $case, 'author_id' => $request->user()->id, 'recipient_id' => $client->portal_user_id,
             'title' => $data['title'], 'body' => $data['body'], 'created_at' => now(), 'updated_at' => now()]);
         Audit::record($request->user()->id, 'case.update_shared', 'case_update', $id);
+        Notices::send($client->portal_user_id, 'case.update.'.$id, 'A practice shared a case update with you.', '/shared-with-me');
 
         return back()->with('status', 'Only the selected update was shared with the confirmed Client.');
     }
