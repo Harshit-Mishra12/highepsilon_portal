@@ -8,7 +8,7 @@ None of these is recorded as received. Each blocks the listed work. Track "asked
 | --- | --- | --- | --- | --- |
 | OI-1 | ICICI documentation, sandbox access, confirmation of hold/release/payout capability | PAY-10..14, PAY-30, CALL-01 | — | — |
 | OI-2 | Signed Uttar Pradesh format inventory and at least one legally reviewed deed format | TPL-01, TPL-02 | — | — |
-| OI-3 | Plan prices, seats, trial terms | PAY-23, paid plan activation | — | — |
+| OI-3 | Trial and downgrade terms (prices and seats confirmed 14 Dec 2026: Solo ₹999/month 1 seat, Chambers ₹2,499/month 3, Firm ₹24,999/year 10) | PAY-23, paid plan activation | — | — |
 | OI-4 | Booking, cancellation, refund and completion policies | PAY-14, PAY-23, CALL-04 | — | — |
 | OI-5 | Tax and rounding rules | PAY-15 | — | — |
 | OI-6 | Email, push provider accounts | OPS-02, PUSH-03 | — | — |

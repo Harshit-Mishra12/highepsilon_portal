@@ -3,11 +3,10 @@
 @php($me = auth()->user())
 <h2>Plans &amp; pricing</h2>
 <p class="muted">Browsing lawyers is free for everyone. Plans are bought by a lawyer's practice and decide how many lawyer seats it can use. Clients pay only for the consultations they book.</p>
-@if($simulated)<div class="notice">SAMPLE PLANS — these prices are placeholders and payments are simulated (no real money). Prices exclude {{ $tax }}% simulated tax.</div>@endif
+@if($simulated)<div class="notice">Online payment is in test mode: no real money is taken at checkout. Prices exclude {{ $tax }}% tax.</div>@endif
 <div class="plan-grid">
 @forelse($plans as $plan)
-  <article class="plan-card @if($loop->index === 1) featured @endif">
-    @if($loop->index === 1)<span class="badge">Most chosen</span>@endif
+  <article class="plan-card">
     <h3>{{ $plan->name }}</h3>
     <div class="price">INR {{ \HighEpsilon\Platform\Support\Money::format($plan->price_minor) }} <small>/ {{ $plan->term === 'yearly' ? 'year' : 'month' }}</small></div>
     <ul><li>{{ $plan->lawyer_seats }} lawyer seat{{ $plan->lawyer_seats > 1 ? 's' : '' }}</li><li>Cases, clients, files and drafts</li><li>Client chat and consultations</li></ul>

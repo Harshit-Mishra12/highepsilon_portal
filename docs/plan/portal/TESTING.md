@@ -32,6 +32,8 @@ Rules: never point tests at the development or production database; unit suites 
 | Load (manual) | `tests/load` | `reverb-soak.mjs`: real WebSockets against Reverb (RT-01) |
 | Manual | Laragon sites | Signed-in pass (WEB-02) |
 
+Plan, seat and role cases for Chambers/Firm practices: `ChambersFirmScenariosTest` (automated) and [../../testing/TEST-SCENARIOS-PLANS.md](../../testing/TEST-SCENARIOS-PLANS.md) (manual, not yet run by hand).
+
 ## 3. Scenario matrix by milestone
 
 Each scenario needs an automated test or a recorded manual run with evidence. Status here is a pointer, not a claim.

@@ -22,7 +22,7 @@ Updated 9 December 2026. Everything still open for the portal, grouped by what b
 | --- | --- |
 | OI-1 ICICI documentation, sandbox, capability | PAY-10..14, PAY-30, CALL-01 |
 | OI-2 Signed UP format inventory and reviewed deed | TPL-01, TPL-02 |
-| OI-3 Plan prices, seats, trials | PAY-23, paid activation |
+| OI-3 Trial and downgrade terms (prices and seats confirmed 14 Dec 2026) | PAY-23, paid activation |
 | OI-4 Booking, cancellation, refund, completion policies | PAY-14, PAY-23, CALL-04 |
 | OI-5 Tax and rounding rules | PAY-15 |
 | OI-6 Email and push accounts | OPS-02, PUSH-03 |

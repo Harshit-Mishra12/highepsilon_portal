@@ -7,6 +7,8 @@ Reusable end-to-end walkthroughs for the **local** setup. All people and records
 | 1 | [Land boundary application](#scenario-1--land-boundary-application) | Adv. Anita Verma, Verma Law Chambers | Rajesh Kumar | Page rate, firm plan, PDF payment, file sharing | Run in browser on 10 Dec 2026 |
 | 2 | [Security deposit not returned](#scenario-2--security-deposit-not-returned) | Adv. Imran Khan, Khan Legal Services | Neha Agarwal | Consultation booking, plan renewal, client link, case, PDF payment | Run in browser on 10 Dec 2026: all steps passed |
 
+Chambers and Firm (several lawyers, seats, roles, upgrades): [TEST-SCENARIOS-PLANS.md](TEST-SCENARIOS-PLANS.md).
+
 ## Before you start
 
 | What | Address |
@@ -44,7 +46,7 @@ Case: **DEMO-100, Property boundary dispute** (already exists).
 | Sr. No. | Who | Steps | Expected result |
 |---|---|---|---|
 | 1.1 | Admin | Open **Page rates**. Category **Applications**, rate **20**, click **Save a new rate version**. | New rate version is listed. |
-| 1.2 | Anita | Open http://127.0.0.1:8080/practices/2/billing. Only if no plan is active: buy **Chambers (sample)** and click **Pay**. | Firm plan is active. |
+| 1.2 | Anita | Open http://127.0.0.1:8080/practices/2/billing. Only if no plan is active: buy **Chambers** and click **Pay**. | Firm plan is active. |
 | 1.3 | Anita | Open http://127.0.0.1:8080/practices/2/drafts/create. Type **Application**, format **SYNTHETIC SAMPLE — Application to district office**, case **DEMO-100**, title `Boundary request - Rajesh`. Click **Create draft**. | Draft opens. |
 | 1.4 | Anita | Fill in the details from the table below and click **Save as new revision**. | A new revision is saved. |
 | 1.5 | Anita | Click **Check page count**. | Shows **1** page. |
@@ -88,7 +90,7 @@ Neha's Client ID: `CLI-01M9A7Z6PC76QN2SBQ7DW8J2P6`
 |---|---|---|---|
 | 2.1 | Neha | Open http://127.0.0.1:8080/lawyers/LAW-01M9A7Z3KTAMR4YX5M5K20P918, pick a time and click **Book and pay**. | Checkout opens. |
 | 2.2 | Neha | Click **Pay**, then **View my bookings**. | **Payment 1** succeeds; consultation is confirmed. |
-| 2.3 | Imran | Open http://127.0.0.1:8080/practices/5/billing and choose **Solo (sample)**. | Checkout shows **₹1,178.82**. |
+| 2.3 | Imran | Open http://127.0.0.1:8080/practices/5/billing and choose **Solo**. | Checkout shows **₹1,178.82**. |
 | 2.4 | Imran | Click **Pay**, then **View your plan**. | **Payment 2** succeeds; plan is active. |
 | 2.5 | Imran | Open http://127.0.0.1:8080/practices/5/clients. Client name `Neha Agarwal`, click **Add client record**. | Client record is created. |
 | 2.6 | Imran | Paste Neha's Client ID into **Verified Client ID**, tick the box, click **Request portal link**. | Link is requested. |

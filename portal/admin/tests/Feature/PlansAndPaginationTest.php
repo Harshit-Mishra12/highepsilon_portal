@@ -12,7 +12,7 @@ class PlansAndPaginationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_three_sample_plans_are_public_and_the_seeder_is_repeatable(): void
+    public function test_three_plans_are_public_and_the_seeder_is_repeatable(): void
     {
         $this->artisan('platform:sample-plans')->assertSuccessful();
         $this->artisan('platform:sample-plans')->assertSuccessful();
