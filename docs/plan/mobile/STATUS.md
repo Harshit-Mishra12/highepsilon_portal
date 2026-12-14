@@ -59,3 +59,16 @@ Missing (backlog): Client-specific journeys (MOB-CLIENT), language selector (MOB
 
 - 9 Dec 2026 — Support and Availability screens; `EXPO_PUBLIC_API_URL` support; `tools/run-mobile.ps1`; mobile declared an independent project; plan restructured.
 - 9 Dec 2026 — Offline drafts (keep, queue, sync, conflict buttons) and firm group chat management built.
+
+## Emulator run, 12 December 2026 (Expo Go, Pixel 5 API 30, local backend)
+
+Passed (emulator): register and verify (lawyer, client), professional details, credential upload, Admin "more information" rounds and approval, practice, failed and successful simulated plan payment, client link by Client ID (wrong ID refused), case, share file and update, chat both ways with a file attachment, client opens the file. API failure and permission cases: 21 passed.
+
+Fixed in this run: file upload failed on Android in Expo Go; client link request was sent without a Client ID; no way to share a case file; screens kept stale data after returning; alerts did not open their page; no Message button on bookings; sign-up timed out at 20 seconds. The app now uses the live API by default (`app.json`).
+
+Not yet exercised: signed-in use against the live server, booking Message button, signature and scanner uploads, dev build, physical device, iOS.
+
+## Hearings on the app dashboard, 14 December 2026
+
+- Lawyer Home shows the same filterable hearings list (`src/HearingsSection.tsx`) and a "Consultation availability" shortcut.
+- Type check, 29 tests and lint (0 errors) pass. Not yet checked on the emulator or a device. It needs the matching backend change deployed to show on the live server.

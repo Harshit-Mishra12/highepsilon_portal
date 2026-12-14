@@ -2,7 +2,7 @@
 @section('content')
 @php($tz = config('workspace.display_timezone'))
 <h2>Consultation availability</h2><p class="muted">Times are entered and shown in IST. Overlapping availability is rejected.</p>
-<div class="notice">Online booking and payment are not enabled yet. Slots are visible on your published profile but cannot be booked until the payment provider is integrated.</div>
+@if(\HighEpsilon\Platform\Api\Chrome::payments() === 'none')<div class="notice">Online booking and payment are not enabled yet. Slots are visible on your published profile but cannot be booked until the payment provider is integrated.</div>@else<div class="notice">Clients can book open slots from your published public profile. Payments are simulated for testing.</div>@endif
 @if($approved)<form method="post" action="/availability" class="card">@csrf<h3>Add availability</h3><label>Date<input type="date" name="date" required></label><label>Start time (IST)<input type="time" name="start" required></label><label>Duration (minutes)<input type="number" name="duration" min="15" max="240" value="30" required></label>
 <label>Mode<select name="mode">@foreach($modes as $key => $label)<option value="{{ $key }}" @disabled(!empty($draft['consultation_modes']) && !in_array($key, $draft['consultation_modes'], true))>{{ $label }}</option>@endforeach</select></label>
 <label>Fee for this slot (INR)<input name="fee" inputmode="decimal" value="{{ isset($draft['consultation_fee_minor']) ? \HighEpsilon\Platform\Support\Money::format($draft['consultation_fee_minor']) : '' }}" required></label><button>Add slot</button></form>@else<div class="notice">Credential approval is required before adding availability.</div>@endif

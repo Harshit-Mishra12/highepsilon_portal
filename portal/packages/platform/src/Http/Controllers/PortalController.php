@@ -15,10 +15,12 @@ class PortalController extends Controller
         $user = $request->user();
         $active = $user->account_status === 'active' && $user->hasVerifiedEmail();
         $practices = $active && in_array($user->account_type, ['lawyer', 'staff'], true) ? Dashboard::practice($user) : [];
+        $filters = $request->validate(['when' => 'nullable|in:'.implode(',', array_keys(Dashboard::HEARING_PERIODS)), 'practice' => 'nullable|integer', 'q' => 'nullable|string|max:100']);
+        $hearings = $active && in_array($user->account_type, ['lawyer', 'staff'], true) ? Dashboard::hearings($user, array_filter($filters)) : null;
         $client = $active && $user->account_type === 'client' ? Dashboard::client($user) : null;
         $profile = $user->account_type === 'lawyer' ? DB::table('lawyer_profiles')->where('user_id', $user->id)->first() : null;
 
-        return view('platform::portal-dashboard', compact('application', 'files', 'practices', 'client', 'profile'));
+        return view('platform::portal-dashboard', compact('application', 'files', 'practices', 'client', 'profile', 'hearings'));
     }
 
     public function submit(Request $request)

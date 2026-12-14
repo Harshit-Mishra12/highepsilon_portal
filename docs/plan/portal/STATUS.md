@@ -111,3 +111,9 @@ Updated 9 December 2026. Status vocabulary: `Not started`, `In progress`, `Built
 - 10 Dec 2026 — fixed the Website crash on the draft page-count screen (view ran a backend-only permission check; the controller now passes the membership) and raw `@include` text on the files and earnings pages. Checked in the local browser; `portal/admin` tests 163 passed.
 - 9 Dec 2026 (later) — Admin backend work for M2: push device tokens and fake sender; OpenAPI file and uniform error `code`; scan-job failure handling, `platform:rescan-files`; `platform:backup` and `platform:restore-check`; system-status panel and new health checks; finance screens (refunds, payouts with reconcile/retry/hold, internal reconciliation, CSV reports); live Reverb soak; Playwright rewrite. Migrations `2026_12_13_000001`, `2026_12_14_000001` (applied to the local development database).
 - 9 Dec 2026 — folder restructure to `portal/` (ADR-004); separate run commands; plan restructured into `shared/`, `portal/`, `mobile/`.
+
+## Lawyer hearings on the dashboard, 14 December 2026
+
+- The lawyer/staff dashboard lists hearings from every case the viewer may see, with filters for period, practice and a search (case, court, venue); 10 per page (`Dashboard::hearings`, `partials/hearings.blade.php`).
+- "Availability" (consultation slots) is now in the lawyer sidebar; its notice now says booking works when simulated payments are on.
+- Verified: Admin 190 and Website 16 tests pass; dashboard and Availability checked on the local Website.

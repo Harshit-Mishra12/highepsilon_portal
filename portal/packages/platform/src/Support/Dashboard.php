@@ -50,6 +50,66 @@ final class Dashboard
         return $rows;
     }
 
+    public const HEARING_PERIODS = ['upcoming' => 'Today and later', 'today' => 'Today', 'week' => 'Next 7 days', 'month' => 'Next 30 days', 'past' => 'Past hearings'];
+
+    /** Every hearing the viewer may see, across all their practices. Null when they have no access to case records anywhere. */
+    public static function hearings(User $user, array $filters): ?array
+    {
+        $tz = config('workspace.display_timezone');
+        $cases = collect();
+        $practices = [];
+        foreach (DB::table('memberships')->join('practices', 'practices.id', '=', 'memberships.practice_id')
+            ->where(['memberships.user_id' => $user->id, 'memberships.status' => 'active'])->orderBy('practices.name')->get(['practices.id', 'practices.name']) as $practice) {
+            try {
+                $member = PracticeAccess::membership($user, $practice->id);
+            } catch (HttpException) {
+                continue;
+            }
+            if (! PracticeAccess::allows($member, 'case_records')) {
+                continue;
+            }
+            $practices[$practice->id] = $practice->name;
+            $cases = $cases->merge(PracticeAccess::cases($user, $member)->pluck('legal_cases.id'));
+        }
+        if (! $practices) {
+            return null;
+        }
+        $when = $filters['when'] ?? 'upcoming';
+        $chosen = (int) ($filters['practice'] ?? 0);
+        $search = trim((string) ($filters['q'] ?? ''));
+        $today = Carbon::now($tz)->startOfDay();
+        $query = DB::table('calendar_events')->join('legal_cases', 'legal_cases.id', '=', 'calendar_events.legal_case_id')
+            ->join('practices', 'practices.id', '=', 'legal_cases.practice_id')
+            ->whereIn('calendar_events.legal_case_id', $cases)->where('calendar_events.type', 'hearing')->whereNull('calendar_events.cancelled_at');
+        if ($when === 'past') {
+            $query->where('starts_at', '<', $today->copy()->utc())->orderByDesc('starts_at');
+        } else {
+            $query->where('starts_at', '>=', $today->copy()->utc())->orderBy('starts_at');
+            $days = ['today' => 0, 'week' => 6, 'month' => 29][$when] ?? null;
+            if ($days !== null) {
+                $query->where('starts_at', '<=', $today->copy()->addDays($days)->endOfDay()->utc());
+            }
+        }
+        // A practice the viewer does not belong to simply matches nothing.
+        if ($chosen) {
+            $query->where('legal_cases.practice_id', $chosen);
+        }
+        if ($search !== '') {
+            $like = '%'.addcslashes(mb_strtolower($search), '%_\\').'%';
+            $query->where(function ($q) use ($like) {
+                foreach (['calendar_events.title', 'calendar_events.venue', 'legal_cases.reference', 'legal_cases.title', 'legal_cases.court'] as $column) {
+                    $q->orWhereRaw("lower($column) like ?", [$like]);
+                }
+            });
+        }
+        $list = $query->select('calendar_events.id', 'calendar_events.title', 'calendar_events.starts_at', 'calendar_events.venue', 'calendar_events.legal_case_id',
+            'legal_cases.practice_id', 'legal_cases.reference', 'legal_cases.title as case_title', 'legal_cases.court', 'practices.name as practice_name')
+            ->orderBy('calendar_events.id')->paginate(10, ['*'], 'hearings_page')->withQueryString();
+
+        return ['list' => $list, 'practices' => collect($practices)->map(fn ($name, $id) => (object) ['id' => $id, 'name' => $name])->values(),
+            'periods' => self::HEARING_PERIODS, 'filters' => ['when' => $when, 'practice' => $chosen, 'q' => $search]];
+    }
+
     public static function client(User $user): array
     {
         return [
