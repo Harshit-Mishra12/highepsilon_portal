@@ -13,6 +13,9 @@
 @forelse($bookings as $b)
 <article class="card"><h3>{{ \Illuminate\Support\Carbon::parse($b->starts_at, 'UTC')->timezone($tz)->format('D d M Y H:i') }} IST · {{ ucfirst($b->mode) }}</h3>
 <p>{{ $role === 'lawyer' ? 'Client: '.$b->client_name : 'Lawyer: '.$b->lawyer_name }} · <strong>{{ str_replace('_', ' ', $b->status) }}</strong>@if($b->payment_status) · payment {{ $b->payment_status }}@endif · INR {{ \HighEpsilon\Platform\Support\Money::format($b->fee_minor + $b->tax_minor) }}</p>
+@if($b->meet_url)@include('platform::partials.meet-link', ['url' => $b->meet_url, 'with' => $role === 'lawyer' ? $b->client_name : $b->lawyer_name])
+@if($role === 'lawyer' && $meet)<form method="post" action="/bookings/{{ $b->id }}/meet-link" class="actions">@csrf<input type="hidden" name="replace" value="1"><button class="secondary small">Get a new link</button></form>@endif
+@elseif($b->meet_allowed && $meet)<form method="post" action="/bookings/{{ $b->id }}/meet-link" class="actions">@csrf<button class="small">Create Google Meet link</button></form>@endif
 @if($b->status === 'pending_payment')<p class="hint">Held until {{ \Illuminate\Support\Carbon::parse($b->reservation_expires_at, 'UTC')->timezone($tz)->format('H:i') }} IST. <a href="/payments/{{ $b->provider_ref }}">Continue to payment</a></p>@endif
 @if($b->status === 'confirmed')
 @php($mine = $role === 'lawyer' ? $b->lawyer_response : $b->client_response)
@@ -26,9 +29,6 @@
 @else<form method="post" action="/bookings/{{ $b->id }}/add-client" class="actions">@csrf<button>Add as my client</button></form>@endif
 @endif
 @if(in_array($b->status, \HighEpsilon\Platform\Support\Chat::BOOKED, true))<div class="actions"><form method="post" action="/messages/booking/{{ $b->id }}">@csrf<button class="secondary small">Message</button></form>@include('platform::partials.whatsapp-contact', ['phone' => $b->contact_phone, 'label' => 'WhatsApp'])</div>@endif
-@if($b->meet_url)<div class="actions"><a href="{{ $b->meet_url }}" target="_blank" rel="noopener noreferrer">Join Google Meet</a><span class="hint">Private link for you and {{ $role === 'lawyer' ? $b->client_name : $b->lawyer_name }}; the same for later consultations. Please do not forward it. For audio only, turn your camera off.</span></div>
-@if($role === 'lawyer' && $meet)<form method="post" action="/bookings/{{ $b->id }}/meet-link" class="actions">@csrf<input type="hidden" name="replace" value="1"><button class="secondary small">Get a new link</button></form>@endif
-@elseif($b->meet_allowed && $meet)<form method="post" action="/bookings/{{ $b->id }}/meet-link" class="actions">@csrf<button class="small">Create Google Meet link</button></form>@endif
 @if($b->status === 'needs_resolution')<p class="hint">An administrator will decide this booking. Earnings stay on hold meanwhile.</p>@endif
 @if($b->provider_ref)<p><a href="/payments/{{ $b->provider_ref }}/receipt">Receipt</a></p>@endif</article>
 @empty<p>{{ array_filter($filters) ? 'No bookings match these filters.' : 'No bookings yet.' }}</p>@endforelse

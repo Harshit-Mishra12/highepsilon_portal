@@ -3,6 +3,7 @@
 namespace HighEpsilon\Platform\Http\Controllers;
 
 use HighEpsilon\Platform\Support\Dashboard;
+use HighEpsilon\Platform\Meet\MeetLinks;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -20,7 +21,24 @@ class PortalController extends Controller
         $client = $active && $user->account_type === 'client' ? Dashboard::client($user) : null;
         $profile = $user->account_type === 'lawyer' ? DB::table('lawyer_profiles')->where('user_id', $user->id)->first() : null;
 
-        return view('platform::portal-dashboard', compact('application', 'files', 'practices', 'client', 'profile', 'hearings'));
+        $meetings = $active && in_array($user->account_type, ['lawyer', 'client'], true) ? $this->meetings($user) : collect();
+
+        return view('platform::portal-dashboard', compact('application', 'files', 'practices', 'client', 'profile', 'hearings', 'meetings'));
+    }
+
+    /** The next call consultations with their Meet link, for the top of the dashboard. */
+    private function meetings(object $user)
+    {
+        [$mine, $theirs] = $user->account_type === 'lawyer' ? ['lawyer_id', 'client_id'] : ['client_id', 'lawyer_id'];
+
+        return DB::table('bookings')->join('users', 'users.id', '=', "bookings.$theirs")->where("bookings.$mine", $user->id)
+            ->where('bookings.status', 'confirmed')->whereIn('bookings.mode', MeetLinks::MODES)->where('bookings.ends_at', '>', now()->utc()->toDateTimeString())
+            ->orderBy('bookings.starts_at')->limit(3)->select('bookings.*', 'users.name as with_name')->get()
+            ->map(function ($b) {
+                $b->meet_url = MeetLinks::shownFor($b);
+
+                return $b;
+            })->filter(fn ($b) => $b->meet_url)->values();
     }
 
     public function submit(Request $request)

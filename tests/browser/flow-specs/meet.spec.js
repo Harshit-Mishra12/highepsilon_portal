@@ -35,6 +35,7 @@ async function links(page, name) {
 }
 
 test('one Meet link per lawyer and client, shared by both and never by another pair', async ({ browser }) => {
+  test.setTimeout(240_000); // five bookings pages, three sign-ins and the chat step
   const [publicId, ...slots] = tinker(`
     $l = DB::table('users')->where('email', '${LAWYER}')->first();
     DB::table('bookings')->where('lawyer_id', $l->id)->update(['status' => 'cancelled']);

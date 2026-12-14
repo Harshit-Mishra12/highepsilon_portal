@@ -3,8 +3,10 @@
 namespace HighEpsilon\Platform\Jobs;
 
 use HighEpsilon\Platform\Meet\MeetLinks;
+use HighEpsilon\Platform\Support\Notices;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /** Prepares the pair's Meet link after a booking is confirmed. A failure never touches the payment or the booking. */
@@ -23,7 +25,14 @@ class CreateMeetLink implements ShouldQueue
             return;
         }
         try {
-            MeetLinks::ensure($booking->lawyer_id, $booking->client_id);
+            $reused = MeetLinks::current($booking->lawyer_id, $booking->client_id) !== null;
+            $link = MeetLinks::ensure($booking->lawyer_id, $booking->client_id);
+            if ($reused) { // a new link announces itself; a reused one is repeated for this consultation
+                $when = Carbon::parse($booking->starts_at, 'UTC')->timezone(config('workspace.display_timezone'))->format('d M H:i');
+                foreach ([$booking->lawyer_id, $booking->client_id] as $user) {
+                    Notices::send($user, "meet.booking.{$booking->id}", "Google Meet link for your consultation on $when IST: {$link->url}", '/bookings');
+                }
+            }
         } catch (\Throwable $e) {
             report($e);
             if ($this->attempts() < $this->tries) {

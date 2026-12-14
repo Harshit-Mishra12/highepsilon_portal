@@ -210,6 +210,9 @@ tr:last-child td{border-bottom:0}
 .chat-log{max-height:30rem;overflow-y:auto;border:1px solid var(--line);border-radius:var(--radius);padding:16px;background:var(--surface-2);display:flex;flex-direction:column}
 .chat-message{margin:5px 0;padding:10px 14px;border-radius:12px 12px 12px 4px;background:var(--surface);border:1px solid var(--line);max-width:78%;font-size:14px;align-self:flex-start}
 .chat-message.mine{align-self:flex-end;background:var(--ink);color:#fff;border-color:var(--ink);border-radius:12px 12px 4px 12px}
+.meet-box{margin:14px 0;padding:12px 16px;background:var(--success-bg);border:1px solid var(--success-line);border-left:4px solid var(--success);border-radius:var(--radius-sm)}
+.meet-box .actions{margin:0 0 6px}
+.meet-url{font-size:13px;overflow-wrap:anywhere;user-select:all}
 .chat-message a{color:inherit;text-decoration:underline;overflow-wrap:anywhere}
 .chat-message small{display:block;color:var(--subtle);font-size:11px;margin-bottom:2px}
 .chat-message.mine small{color:rgba(255,255,255,.6)}

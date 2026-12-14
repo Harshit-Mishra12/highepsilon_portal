@@ -94,7 +94,7 @@ class MeetLinkTest extends TestCase
         $this->assertSame(1, DB::table('meet_links')->count());
         $this->assertSame($url, $this->url($lawyer, $client));
         foreach ([$lawyer, $client] as $user) {
-            $this->assertSame(1, DB::table('platform_notices')->where(['user_id' => $user->id, 'title' => 'Your private Google Meet link is ready.'])->count());
+            $this->assertSame(1, DB::table('platform_notices')->where('user_id', $user->id)->where('title', "Your private Google Meet link is ready: $url")->count());
         }
     }
 
@@ -112,16 +112,16 @@ class MeetLinkTest extends TestCase
         $this->actingAs($b)->get('/bookings')->assertSee($urls[2])->assertDontSee($urls[0])->assertDontSee($urls[1]);
     }
 
-    public function test_offline_bookings_get_no_link(): void
+    public function test_in_person_bookings_get_no_link(): void
     {
         $lawyer = $this->lawyer();
         $client = $this->account('client');
         $this->paidBooking($lawyer, $client, 'in_person');
-        $phone = $this->booking($lawyer, $client, 'confirmed', 'phone');
+        $visit = $this->booking($lawyer, $client, 'confirmed', 'in_person');
 
         $this->assertSame(0, DB::table('meet_links')->count());
         $this->actingAs($client)->get('/bookings')->assertDontSee('Google Meet');
-        $this->actingAs($client)->post("/bookings/$phone/meet-link")->assertStatus(409);
+        $this->actingAs($client)->post("/bookings/$visit/meet-link")->assertStatus(409);
         $this->assertSame(0, DB::table('meet_links')->count());
     }
 
@@ -323,6 +323,22 @@ class MeetLinkTest extends TestCase
         $this->assertNotNull($other);
         $this->assertNotSame($room, $other);
         $this->assertNull($this->url($junior, $client));
+    }
+
+    public function test_a_phone_booking_shows_the_link_on_the_dashboard_and_in_notifications(): void
+    {
+        $lawyer = $this->lawyer();
+        $client = $this->account('client');
+        $this->paidBooking($lawyer, $client, 'phone');
+        $url = $this->url($lawyer, $client);
+        $this->assertNotNull($url);
+        $this->paidBooking($lawyer, $client, 'phone'); // same link, announced again
+
+        foreach ([$lawyer, $client] as $user) {
+            $this->actingAs($user)->get('/dashboard')->assertOk()->assertSee('Your next calls')->assertSee('href="'.$url.'"', false);
+            $this->actingAs($user)->get('/notifications')->assertSee('href="'.$url.'"', false);
+            $this->assertSame(2, DB::table('platform_notices')->where('user_id', $user->id)->where('title', 'like', "%$url")->count());
+        }
     }
 
     public function test_a_url_already_given_to_one_pair_is_never_given_to_another(): void

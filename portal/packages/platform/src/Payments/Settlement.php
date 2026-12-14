@@ -70,7 +70,7 @@ final class Settlement
         Audit::record(null, 'booking.confirmed', 'booking', $booking->id);
         Notices::send($booking->client_id, "booking.confirmed.{$booking->id}", 'Your consultation is confirmed.', '/bookings');
         Notices::send($booking->lawyer_id, "booking.new.{$booking->id}", 'A new paid consultation was booked.', '/bookings');
-        if ($booking->mode === 'online' && MeetLinks::enabled()) {
+        if (in_array($booking->mode, MeetLinks::MODES, true) && MeetLinks::enabled()) {
             CreateMeetLink::dispatch($booking->id)->afterCommit();
         }
 

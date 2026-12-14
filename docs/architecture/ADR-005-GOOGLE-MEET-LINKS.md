@@ -52,3 +52,5 @@ so publish it and complete Google's verification before real use.
 Update, 14 December 2026: no one has to press a button. A failed creation is retried up to five times, and opening the bookings page prepares a missing link for any confirmed online consultation still ahead. The button stays as a last resort.
 
 Update, 14 December 2026: a lawyer can send a meeting link from a conversation (`POST /messages/{id}/meet`). A chat with exactly one lawyer and one client uses that pair's link; a firm group, or a practice-client chat with more people, has its own link (`conversations.meet_url`). Clerks and clients cannot send one. A member removed from a group keeps any link they saw until the lawyer sends a new one, and the old link is not switched off at Google.
+
+Update, 14 December 2026 (user request): phone consultations get the link too; in-person ones do not. The link is shown in a highlighted box on the booking card and under "Your next calls" on the lawyer's and client's dashboard, and is written in the in-app notification to both (and therefore in push or email notices when those are enabled).

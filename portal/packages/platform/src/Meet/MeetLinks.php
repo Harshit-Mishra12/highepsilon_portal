@@ -2,6 +2,7 @@
 
 namespace HighEpsilon\Platform\Meet;
 
+use HighEpsilon\Platform\Jobs\CreateMeetLink;
 use HighEpsilon\Platform\Support\Audit;
 use HighEpsilon\Platform\Support\Chat;
 use HighEpsilon\Platform\Support\Notices;
@@ -23,16 +24,38 @@ final class MeetLinks
         };
     }
 
+    /** Consultations held on a call. In-person ones get no link. */
+    public const MODES = ['online', 'phone'];
+
     /** Whether a booking may show or create the pair's link. */
     public static function allows(object $booking): bool
     {
-        return $booking->mode === 'online' && in_array($booking->status, Chat::BOOKED, true)
+        return in_array($booking->mode, self::MODES, true) && in_array($booking->status, Chat::BOOKED, true)
             && DB::table('users')->whereIn('id', [$booking->lawyer_id, $booking->client_id])->where('account_status', 'active')->count() === 2;
     }
 
     public static function current(int $lawyer, int $client): ?object
     {
         return DB::table('meet_links')->where(['lawyer_id' => $lawyer, 'client_id' => $client, 'current' => true])->first();
+    }
+
+    /**
+     * The link to show on a booking. A consultation still ahead without one (confirmed before the switch-on, or every
+     * retry failed) gets it here, without a click.
+     */
+    public static function shownFor(object $booking): ?string
+    {
+        if (! self::allows($booking)) {
+            return null;
+        }
+        $url = self::current($booking->lawyer_id, $booking->client_id)?->url;
+        if (! $url && self::enabled() && $booking->ends_at > now()->utc()->toDateTimeString()
+            && Cache::add("meet-backfill:{$booking->lawyer_id}:{$booking->client_id}", true, 60)) {
+            CreateMeetLink::dispatch($booking->id);
+            $url = self::current($booking->lawyer_id, $booking->client_id)?->url;
+        }
+
+        return $url;
     }
 
     /** The pair's link, created on first use. */
@@ -90,7 +113,7 @@ final class MeetLinks
             }
             Audit::record(null, 'meet.link_created', 'meet_link', $id);
             foreach ([$lawyer, $client] as $user) {
-                Notices::send($user, "meet.link.{$id}", 'Your private Google Meet link is ready.', '/bookings');
+                Notices::send($user, "meet.link.{$id}", 'Your private Google Meet link is ready: '.$made['url'], '/bookings');
             }
 
             return DB::table('meet_links')->find($id);

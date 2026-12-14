@@ -39,6 +39,6 @@ Later the same day, with the highepsilon98 Google account (project HighEpsilon, 
 
 Live, 14 December 2026: the four settings were saved in Coolify, the app was redeployed (commit fad81f5) and `php artisan meet:check` in the live `admin` container created a real link. No booking was run on live (no payment provider). Still open: replace the client secret that appeared in a screenshot, publish the OAuth app (the current refresh token expires about 7 days after 14 December), and get the client's written approval.
 
-Follow-up, 14 December 2026: automatic retries and bookings-page backfill added locally; not yet deployed.
+Follow-up, 14 December 2026: automatic retries and bookings-page backfill added; deployed 14 December 2026 (commit f29563f).
 
-Follow-up, 14 December 2026: "Send Google Meet link" in messages for lawyers (client and team chats); not yet deployed.
+Follow-up, 14 December 2026: "Send Google Meet link" in messages for lawyers (client and team chats); deployed 14 December 2026 (commit f29563f). No signed-in check on live yet.

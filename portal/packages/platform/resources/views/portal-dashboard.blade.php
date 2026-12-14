@@ -2,6 +2,10 @@
 @section('content')
 @php($tz = config('workspace.display_timezone'))
 <h2>Hello, {{ auth()->user()->name }}</h2><p class="muted">{{ auth()->user()->public_id ?? 'Identity issued after email verification' }}</p>
+@if(($meetings ?? collect())->isNotEmpty())<section class="card"><h3>Your next calls</h3>
+@foreach($meetings as $m)<p><strong>{{ \Illuminate\Support\Carbon::parse($m->starts_at, 'UTC')->timezone($tz)->format('D d M H:i') }} IST</strong> · {{ ucfirst($m->mode) }} · {{ $m->with_name }}</p>
+@include('platform::partials.meet-link', ['url' => $m->meet_url, 'with' => $m->with_name])@endforeach
+<p><a href="/bookings">All bookings →</a></p></section>@endif
 <div class="status-grid"><article><span>ACCOUNT</span><strong>{{ auth()->user()->account_status }}</strong></article><article><span>EMAIL</span><strong>{{ auth()->user()->email_verified_at ? 'Verified' : 'Awaiting verification' }}</strong></article>@if(auth()->user()->account_type === 'lawyer')<article><span>PROFESSIONAL REVIEW</span><strong>{{ str_replace('_',' ', $application->status ?? 'Not submitted') }}</strong></article><article><span>PUBLIC PROFILE</span><strong>{{ $profile?->published ? 'Published' : str_replace('_',' ', $profile->status ?? 'Not started') }}</strong></article>@endif</div>
 @if(!auth()->user()->email_verified_at)<div class="card"><h3>Verify your email</h3><p>Open the email to activate your basic account. Your mobile number is not verified by that link.</p><form method="post" action="/verification/resend">@csrf<button>Resend verification</button></form><a href="/dashboard">Refresh status</a></div>
 @elseif(auth()->user()->account_status !== 'active')<div class="notice">Protected actions are unavailable in your current account state.</div>
