@@ -52,6 +52,7 @@ test('one Meet link per lawyer and client, shared by both and never by another p
   const second = await links(two, 'Lawyer:');
   expect(first).toHaveLength(2);
   expect(new Set(first).size).toBe(1);
+  if (process.env.MEET_DRIVER === 'google') expect(first[0]).toMatch(/^https:\/\/meet\.google\.com\//);
   expect(second).toHaveLength(1);
   expect(second[0]).not.toBe(first[0]);
 
@@ -67,6 +68,15 @@ test('one Meet link per lawyer and client, shared by both and never by another p
   expect(renewed[0]).not.toBe(first[0]);
   expect(renewed[0]).not.toBe(second[0]);
   await expect(one.getByRole('button', { name: 'Get a new link' })).toHaveCount(0);
+  // The lawyer sends the link in the consultation chat; the client can click it there.
+  await lawyer.locator('article', { hasText: 'Vikram Yadav' }).first().locator('form[action^="/messages/booking/"] button').click();
+  await lawyer.getByRole('button', { name: 'Send Google Meet link' }).click();
+  await expect(lawyer.locator('.chat-message').last().getByRole('link')).toHaveAttribute('href', renewed[0]);
+  const chat = lawyer.url();
+  await one.goto(new URL(chat).pathname);
+  await expect(one.locator('.chat-message').last().getByRole('link')).toHaveAttribute('href', renewed[0]);
+  await expect(one.getByRole('button', { name: 'Send Google Meet link' })).toHaveCount(0);
+  await one.goto('/bookings?when=upcoming&status=confirmed&mode=online');
   await one.setViewportSize({ width: 375, height: 812 });
   await one.screenshot({ path: 'test-results/meet-client-mobile.png', fullPage: true });
 });

@@ -4,6 +4,7 @@ namespace HighEpsilon\Platform\Http\Controllers;
 
 use HighEpsilon\Platform\Api\Api;
 use HighEpsilon\Platform\Events\MessagePosted;
+use HighEpsilon\Platform\Meet\MeetLinks;
 use HighEpsilon\Platform\Models\User;
 use HighEpsilon\Platform\Support\Audit;
 use HighEpsilon\Platform\Support\Chat;
@@ -144,7 +145,8 @@ class ChatController extends Controller
             'scheme' => config('broadcasting.connections.reverb.public.scheme')] : null;
 
         return view('platform::conversation', ['conversation' => $conversation, 'practice' => $practice, 'members' => $members, 'realtime' => $realtime,
-            'messages' => $messages->map(fn ($m) => $this->payload($m, $request->user()->id)), 'files' => $this->attachable($request, $conversation)]);
+            'messages' => $messages->map(fn ($m) => $this->payload($m, $request->user()->id)), 'files' => $this->attachable($request, $conversation),
+            'meet' => MeetLinks::enabled() && $this->maySendMeet($request->user(), $conversation)]);
     }
 
     public function poll(Request $request, int $id)
@@ -173,28 +175,92 @@ class ChatController extends Controller
             if ($data['stored_file_id'] ?? null) {
                 abort_unless($this->attachable($request, $conversation)->contains('id', (int) $data['stored_file_id']), 422, 'That file cannot be attached here.');
             }
-            DB::table('messages')->insertOrIgnore(['conversation_id' => $id, 'sender_id' => $user->id, 'client_message_id' => $data['client_message_id'],
-                'body' => trim((string) ($data['body'] ?? '')) ?: null, 'stored_file_id' => $data['stored_file_id'] ?? null, 'created_at' => now()]);
-            $existing = DB::table('messages')->where(['sender_id' => $user->id, 'client_message_id' => $data['client_message_id']])->first();
-            abort_unless($existing->conversation_id === $id, 409);
-            DB::table('conversations')->where('id', $id)->update(['updated_at' => now()]);
-            if ($existing->stored_file_id) {
-                Audit::record($user->id, 'message.file_attached', 'stored_file', $existing->stored_file_id);
-            }
-            foreach (DB::table('conversation_members')->where(['conversation_id' => $id, 'active' => true])->where('user_id', '!=', $user->id)->pluck('user_id') as $recipient) {
-                Notices::send($recipient, 'message.'.$id.'.'.now()->format('YmdH'), 'You have a new message.', '/messages/'.$id, false);
-            }
-            try {
-                event(new MessagePosted($id, $existing->id));
-            } catch (\Throwable) {
-                // Realtime delivery is best effort; the message is stored and polling delivers it.
-            }
+            $existing = $this->post($id, $user->id, $data['client_message_id'], trim((string) ($data['body'] ?? '')) ?: null, $data['stored_file_id'] ?? null);
         }
         $this->markRead($id, $user->id, $existing->id);
         if (! Api::isPage($request)) {
             $message = $this->messages($id, $existing->id - 1, 1)->where('messages.id', $existing->id)->first();
 
             return response()->json(['message' => $this->payload($message, $user->id)]);
+        }
+
+        return redirect('/messages/'.$id);
+    }
+
+    /** Stores one message and tells the other members. */
+    private function post(int $id, int $sender, string $key, ?string $body, mixed $file = null): object
+    {
+        DB::table('messages')->insertOrIgnore(['conversation_id' => $id, 'sender_id' => $sender, 'client_message_id' => $key,
+            'body' => $body, 'stored_file_id' => $file, 'created_at' => now()]);
+        $message = DB::table('messages')->where(['sender_id' => $sender, 'client_message_id' => $key])->first();
+        abort_unless($message->conversation_id === $id, 409);
+        DB::table('conversations')->where('id', $id)->update(['updated_at' => now()]);
+        if ($message->stored_file_id) {
+            Audit::record($sender, 'message.file_attached', 'stored_file', $message->stored_file_id);
+        }
+        foreach (DB::table('conversation_members')->where(['conversation_id' => $id, 'active' => true])->where('user_id', '!=', $sender)->pluck('user_id') as $recipient) {
+            Notices::send($recipient, 'message.'.$id.'.'.now()->format('YmdH'), 'You have a new message.', '/messages/'.$id, false);
+        }
+        try {
+            event(new MessagePosted($id, $message->id));
+        } catch (\Throwable) {
+            // Realtime delivery is best effort; the message is stored and polling delivers it.
+        }
+
+        return $message;
+    }
+
+    /** ADR-005: only a lawyer sends meeting links: their own consultation, or a practice conversation they belong to. */
+    private function maySendMeet(User $user, object $conversation): bool
+    {
+        if ($user->account_type !== 'lawyer') {
+            return false;
+        }
+        if ($conversation->type === 'booking') {
+            return (int) $conversation->lawyer_id === $user->id;
+        }
+
+        return DB::table('memberships')->where(['practice_id' => $conversation->practice_id, 'user_id' => $user->id, 'status' => 'active'])
+            ->whereIn('role', Access::LAWYERS)->exists();
+    }
+
+    /** One lawyer and one client share the pair's link; anything with more people, or a team, has its own. */
+    private function meetUrl(User $user, object $conversation, bool $replace): string
+    {
+        $client = null;
+        if ($conversation->type === 'booking') {
+            $client = (int) $conversation->client_id;
+        } elseif ($conversation->type === 'practice_client') {
+            $portal = (int) DB::table('practice_clients')->where('id', $conversation->practice_client_id)->value('portal_user_id');
+            $others = array_values(array_diff(Chat::eligible($conversation), [$user->id]));
+            $client = $others === [$portal] ? $portal : null;
+        }
+        if (! $client) {
+            return MeetLinks::room($conversation->id, $replace);
+        }
+
+        return ($replace ? MeetLinks::replace($user->id, $client) : MeetLinks::ensure($user->id, $client))->url;
+    }
+
+    public function meet(Request $request, int $id)
+    {
+        $conversation = $this->conversation($request, $id);
+        $user = $request->user();
+        abort_unless($this->maySendMeet($user, $conversation), 403, 'Only a lawyer can send a meeting link.');
+        abort_unless(MeetLinks::enabled(), 503, 'Google Meet links are not switched on.');
+        if ($conversation->type !== 'booking') {
+            Access::membership($user, $conversation->practice_id, true);
+        }
+        $data = $request->validate(['client_message_id' => 'required|uuid', 'replace' => 'nullable|boolean']);
+        // A double press carries the same key: one link, one message.
+        if (! DB::table('messages')->where(['sender_id' => $user->id, 'client_message_id' => $data['client_message_id']])->exists()) {
+            try {
+                $url = $this->meetUrl($user, $conversation, $request->boolean('replace'));
+            } catch (\Throwable $e) {
+                report($e);
+                abort(409, 'The meeting link could not be created right now. Please try again in a few minutes.');
+            }
+            $this->post($id, $user->id, $data['client_message_id'], 'Join our Google Meet: '.$url);
         }
 
         return redirect('/messages/'.$id);

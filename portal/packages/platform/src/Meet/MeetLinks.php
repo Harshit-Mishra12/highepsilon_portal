@@ -47,6 +47,25 @@ final class MeetLinks
         return self::locked($lawyer, $client, fn () => self::issue($lawyer, $client));
     }
 
+    /** The link of a team or multi-person conversation, created on first use. */
+    public static function room(int $conversation, bool $replace = false): string
+    {
+        return Cache::lock("meet-room:$conversation", 60)->block(20, function () use ($conversation, $replace) {
+            $url = DB::table('conversations')->where('id', $conversation)->value('meet_url');
+            if ($url && ! $replace) {
+                return $url;
+            }
+            if (! self::enabled()) {
+                throw new RuntimeException('Google Meet links are not switched on.');
+            }
+            $made = self::create();
+            DB::table('conversations')->where('id', $conversation)->update(['meet_url' => $made['url'], 'meet_space' => $made['space']]);
+            Audit::record(null, 'meet.link_created', 'conversation', $conversation);
+
+            return $made['url'];
+        });
+    }
+
     private static function locked(int $lawyer, int $client, \Closure $work): object
     {
         return Cache::lock("meet-link:$lawyer:$client", 60)->block(20, $work);

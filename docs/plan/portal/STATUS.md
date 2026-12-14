@@ -4,7 +4,7 @@ Updated 9 December 2026. Status vocabulary: `Not started`, `In progress`, `Built
 
 ## 1. Milestone summary
 
-14 December 2026: automatic Google Meet link per lawyer and client is `Built` and automated-tested with the simulator and a faked Google API. No real Google account has been connected, so no real link or call is verified. PRD in-app calls (PL-06) are still not built. See [GOOGLE-MEET-PLAN.md](GOOGLE-MEET-PLAN.md).
+14 December 2026: automatic Google Meet link per lawyer and client is `Built` and automated-tested with the simulator and a faked Google API. A real Google account was connected locally, real links were created and the owner reported a working two-device call; the live site was configured the same day and `meet:check` passed there, with no live booking yet. The refresh token expires around 21 December 2026 until the OAuth app is published. PRD in-app calls (PL-06) are still not built. See [GOOGLE-MEET-PLAN.md](GOOGLE-MEET-PLAN.md).
 
 | Milestone | State | Notes |
 | --- | --- | --- |

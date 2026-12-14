@@ -12,7 +12,7 @@ class CreateMeetLink implements ShouldQueue
 {
     use Queueable;
 
-    public int $tries = 1; // the booking page offers "Create" if this did not work
+    public int $tries = 5; // retried by itself; the booking page button is only the last resort
 
     public function __construct(public int $bookingId) {}
 
@@ -26,6 +26,9 @@ class CreateMeetLink implements ShouldQueue
             MeetLinks::ensure($booking->lawyer_id, $booking->client_id);
         } catch (\Throwable $e) {
             report($e);
+            if ($this->attempts() < $this->tries) {
+                $this->release(60 * $this->attempts()); // e.g. Google's per-minute limit
+            }
         }
     }
 }

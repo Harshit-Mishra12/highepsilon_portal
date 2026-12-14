@@ -13,7 +13,12 @@
     var pending = m.client_message_id && log.querySelector('[data-pending="' + m.client_message_id + '"]'); if (pending) pending.remove();
     var div = document.createElement('div'); div.className = 'chat-message' + (m.mine ? ' mine' : ''); div.dataset.id = m.id;
     var meta = document.createElement('small'); meta.textContent = m.sender + ' · ' + m.at + ' IST'; div.appendChild(meta);
-    if (m.body) { var body = document.createElement('div'); body.className = 'prewrap'; body.textContent = m.body; div.appendChild(body); }
+    if (m.body) { var body = document.createElement('div'); body.className = 'prewrap';
+      m.body.split(/(https:\/\/meet\.(?:google\.com|example\.test)\/[a-z0-9-]+)/).forEach(function (part, i) { // odd parts are meeting links
+        if (i % 2 === 0) { body.appendChild(document.createTextNode(part)); return; }
+        var link = document.createElement('a'); link.href = part; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = part; body.appendChild(link);
+      });
+      div.appendChild(body); }
     if (m.file) { var a = document.createElement('a'); a.href = m.file.url; a.textContent = '📎 ' + m.file.name; div.appendChild(a); }
     log.appendChild(div); last = Math.max(last, m.id); log.scrollTop = log.scrollHeight;
   }

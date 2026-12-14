@@ -45,6 +45,10 @@ build PL-06 and does not replace it on paper. Get written approval before offeri
 4. Set the client ID and secret, run `php artisan meet:authorize`, sign in with the platform's Google account and follow the prompt.
 5. Set the refresh token and `MEET_DRIVER=google`, then run `php artisan meet:check`.
 
-Unverified: Google's documentation does not say whether a personal `@gmail.com` account can create spaces; `meet:check` will show it.
+Checked on 14 December 2026: a personal `@gmail.com` account can create spaces.
 The scope is classed **sensitive**, and a consent screen left in "Testing" issues refresh tokens that expire after about 7 days,
 so publish it and complete Google's verification before real use.
+
+Update, 14 December 2026: no one has to press a button. A failed creation is retried up to five times, and opening the bookings page prepares a missing link for any confirmed online consultation still ahead. The button stays as a last resort.
+
+Update, 14 December 2026: a lawyer can send a meeting link from a conversation (`POST /messages/{id}/meet`). A chat with exactly one lawyer and one client uses that pair's link; a firm group, or a practice-client chat with more people, has its own link (`conversations.meet_url`). Clerks and clients cannot send one. A member removed from a group keeps any link they saw until the lawyer sends a new one, and the old link is not switched off at Google.

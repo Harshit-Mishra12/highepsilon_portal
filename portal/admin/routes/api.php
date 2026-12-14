@@ -116,6 +116,7 @@ Route::middleware([ApiAccount::class, PageResponse::class])->group(function () {
             Route::post('/messages/start/{client}', [Chat::class, 'start'])->whereNumber('client');
             Route::post('/messages/booking/{booking}', [Chat::class, 'startBooking'])->whereNumber('booking');
             Route::get('/messages/{id}', [Chat::class, 'show'])->whereNumber('id');
+            Route::post('/messages/{id}/meet', [Chat::class, 'meet'])->whereNumber('id')->middleware('throttle:10,1');
             Route::get('/messages/{id}/poll', [Chat::class, 'poll'])->whereNumber('id')->middleware('throttle:60,1');
             Route::post('/messages/{id}', [Chat::class, 'send'])->whereNumber('id')->middleware('throttle:30,1');
             Route::get('/messages/{id}/files/{message}', [Chat::class, 'file'])->whereNumber(['id', 'message']);

@@ -2,14 +2,17 @@
 
 namespace Tests\Feature;
 
+use HighEpsilon\Platform\Jobs\CreateMeetLink;
 use HighEpsilon\Platform\Meet\GoogleMeet;
 use HighEpsilon\Platform\Meet\MeetLinks;
+use HighEpsilon\Platform\Support\Chat;
 use HighEpsilon\Platform\Testing\FoundationFixtures;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 use Tests\WebsiteRoundTrip;
 
@@ -164,7 +167,6 @@ class MeetLinkTest extends TestCase
         $lawyer = $this->lawyer();
         $client = $this->account('client');
         $booking = $this->booking($lawyer, $client);
-        $this->actingAs($client)->get('/bookings')->assertSee('Create Google Meet link');
         $this->actingAs($client)->post("/bookings/$booking/meet-link")->assertRedirect()->assertSessionHas('status');
         $this->actingAs($lawyer)->post("/bookings/$booking/meet-link")->assertRedirect();
         $this->assertSame(1, DB::table('meet_links')->count());
@@ -245,6 +247,82 @@ class MeetLinkTest extends TestCase
         $this->fakeGoogle(['https://meet.google.com/ggg-hhhh-iii']);
         $this->actingAs($client)->post("/bookings/$booking/meet-link")->assertSessionHas('status');
         $this->assertSame('https://meet.google.com/ggg-hhhh-iii', $this->url($lawyer, $client));
+    }
+
+    public function test_a_consultation_without_a_link_gets_one_when_the_page_is_opened(): void
+    {
+        $lawyer = $this->lawyer();
+        [$one, $two] = [$this->account('client'), $this->account('client')];
+        $this->booking($lawyer, $one); // confirmed without the payment job, as before the switch-on
+        $this->booking($lawyer, $two);
+
+        $this->actingAs($lawyer)->get('/bookings')->assertOk()->assertSee('Join Google Meet')->assertDontSee('Create Google Meet link');
+
+        $this->assertNotNull($this->url($lawyer, $one));
+        $this->assertNotSame($this->url($lawyer, $one), $this->url($lawyer, $two));
+        $this->actingAs($one)->get('/bookings')->assertSee($this->url($lawyer, $one))->assertDontSee($this->url($lawyer, $two));
+        $this->assertSame(2, DB::table('meet_links')->count());
+    }
+
+    public function test_a_failed_attempt_is_queued_again(): void
+    {
+        $this->google();
+        $this->fakeGoogle(['x'], 429);
+        $lawyer = $this->lawyer();
+        $booking = $this->booking($lawyer, $this->account('client'));
+
+        $job = (new CreateMeetLink($booking))->withFakeQueueInteractions();
+        $job->handle();
+
+        $job->assertReleased(60);
+        $this->assertSame(0, DB::table('meet_links')->count());
+    }
+
+    public function test_a_lawyer_sends_the_pair_link_in_the_consultation_chat(): void
+    {
+        $lawyer = $this->lawyer();
+        $client = $this->account('client');
+        $conversation = Chat::forBooking(DB::table('bookings')->find($this->booking($lawyer, $client)), $lawyer->id)->id;
+
+        $this->actingAs($lawyer)->get("/messages/$conversation")->assertOk()->assertSee('Send Google Meet link');
+        $this->actingAs($client)->get("/messages/$conversation")->assertOk()->assertDontSee('Send Google Meet link');
+        $this->actingAs($client)->post("/messages/$conversation/meet", ['client_message_id' => (string) Str::uuid()])->assertForbidden();
+
+        $key = (string) Str::uuid();
+        $this->actingAs($lawyer)->post("/messages/$conversation/meet", ['client_message_id' => $key])->assertRedirect();
+        $this->actingAs($lawyer)->post("/messages/$conversation/meet", ['client_message_id' => $key])->assertRedirect();
+        $url = $this->url($lawyer, $client);
+        $this->assertSame(['Join our Google Meet: '.$url], DB::table('messages')->pluck('body')->all());
+        $this->actingAs($client)->get("/messages/$conversation")->assertSee('href="'.$url.'"', false);
+    }
+
+    public function test_a_team_group_and_a_multi_person_client_chat_get_their_own_links(): void
+    {
+        $owner = $this->approvedLawyer();
+        $practice = $this->practiceFor($owner);
+        $client = $this->account('client');
+        $record = $this->clientRecord($practice, $client);
+        $junior = $this->member($practice, 'junior_lawyer');
+        $clerk = $this->member($practice, 'clerk');
+        $this->caseFor($practice, $record, [$junior]);
+        $this->actingAs($owner)->post("/practices/$practice/groups", ['title' => 'Litigation', 'members' => [$junior->id, $clerk->id]])->assertRedirect();
+        $group = (int) DB::table('conversations')->where('type', 'firm_group')->value('id');
+        $shared = Chat::forClient($record, $owner->id)->id;
+        $send = fn ($who, $conversation) => $this->actingAs($who)->post("/messages/$conversation/meet", ['client_message_id' => (string) Str::uuid()]);
+
+        $send($clerk, $group)->assertForbidden();
+        $send($junior, $group)->assertRedirect();
+        $send($owner, $group)->assertRedirect();
+        $room = DB::table('conversations')->where('id', $group)->value('meet_url');
+        $this->assertNotNull($room);
+        $this->actingAs($clerk)->get("/messages/$group")->assertSee($room)->assertDontSee('Send Google Meet link');
+        $this->assertSame(2, DB::table('messages')->where('body', 'Join our Google Meet: '.$room)->count());
+
+        $send($junior, $shared)->assertRedirect(); // owner, junior and client: not a private pair
+        $other = DB::table('conversations')->where('id', $shared)->value('meet_url');
+        $this->assertNotNull($other);
+        $this->assertNotSame($room, $other);
+        $this->assertNull($this->url($junior, $client));
     }
 
     public function test_a_url_already_given_to_one_pair_is_never_given_to_another(): void

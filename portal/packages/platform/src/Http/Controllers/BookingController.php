@@ -2,6 +2,7 @@
 
 namespace HighEpsilon\Platform\Http\Controllers;
 
+use HighEpsilon\Platform\Jobs\CreateMeetLink;
 use HighEpsilon\Platform\Meet\MeetLinks;
 use HighEpsilon\Platform\Payments\Payments;
 use HighEpsilon\Platform\Payments\Settlement;
@@ -11,6 +12,7 @@ use HighEpsilon\Platform\Support\Notices;
 use HighEpsilon\Platform\Support\PracticeAccess as Access;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 /** CL-02 booking, LW-06 consultation desk, completion responses and cancellations. */
@@ -58,15 +60,21 @@ class BookingController extends Controller
             });
         }
         // ADR-005: the pair's Meet link, only on their own eligible online bookings.
-        $bookings->getCollection()->transform(function ($b) {
+        // A consultation still ahead without a link (confirmed before the switch-on, or every retry failed) gets one without a click.
+        $meet = MeetLinks::enabled();
+        $bookings->getCollection()->transform(function ($b) use ($meet, $now) {
             $b->meet_allowed = MeetLinks::allows($b);
+            if ($meet && $b->meet_allowed && $b->ends_at > $now && ! MeetLinks::current($b->lawyer_id, $b->client_id)
+                && Cache::add("meet-backfill:{$b->lawyer_id}:{$b->client_id}", true, 60)) {
+                CreateMeetLink::dispatch($b->id);
+            }
             $b->meet_url = $b->meet_allowed ? MeetLinks::current($b->lawyer_id, $b->client_id)?->url : null;
 
             return $b;
         });
         $own = fn () => DB::table('bookings')->where($column, $user->id);
 
-        return view('platform::bookings', ['bookings' => $bookings, 'role' => $user->account_type, 'enabled' => Payments::enabled(), 'meet' => MeetLinks::enabled(), 'filters' => $filters, 'practice' => $practice,
+        return view('platform::bookings', ['bookings' => $bookings, 'role' => $user->account_type, 'enabled' => Payments::enabled(), 'meet' => $meet, 'filters' => $filters, 'practice' => $practice,
             'statuses' => $own()->distinct()->orderBy('status')->pluck('status'), 'modes' => $own()->distinct()->orderBy('mode')->pluck('mode'),
             'upcoming' => $own()->where('status', 'confirmed')->where('ends_at', '>', $now)->count()]);
     }
