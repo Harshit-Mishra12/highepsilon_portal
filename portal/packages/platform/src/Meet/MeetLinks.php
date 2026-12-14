@@ -51,7 +51,7 @@ final class MeetLinks
         $url = self::current($booking->lawyer_id, $booking->client_id)?->url;
         if (! $url && self::enabled() && $booking->ends_at > now()->utc()->toDateTimeString()
             && Cache::add("meet-backfill:{$booking->lawyer_id}:{$booking->client_id}", true, 60)) {
-            CreateMeetLink::dispatch($booking->id);
+            CreateMeetLink::dispatchSync($booking->id); // now, so this very page shows it: a queued job would finish too late
             $url = self::current($booking->lawyer_id, $booking->client_id)?->url;
         }
 

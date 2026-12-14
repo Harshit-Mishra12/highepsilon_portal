@@ -11,26 +11,33 @@
 <label>Mode<select name="mode"><option value="">All</option>@foreach($modes as $mode)<option value="{{ $mode }}" @selected(($filters['mode'] ?? '') === $mode)>{{ ucfirst(str_replace('_', ' ', $mode)) }}</option>@endforeach</select></label>
 </div><div class="actions"><button>Filter</button><a href="/bookings">Clear</a></div></form>
 @forelse($bookings as $b)
-<article class="card"><h3>{{ \Illuminate\Support\Carbon::parse($b->starts_at, 'UTC')->timezone($tz)->format('D d M Y H:i') }} IST · {{ ucfirst($b->mode) }}</h3>
-<p>{{ $role === 'lawyer' ? 'Client: '.$b->client_name : 'Lawyer: '.$b->lawyer_name }} · <strong>{{ str_replace('_', ' ', $b->status) }}</strong>@if($b->payment_status) · payment {{ $b->payment_status }}@endif · INR {{ \HighEpsilon\Platform\Support\Money::format($b->fee_minor + $b->tax_minor) }}</p>
-@if($b->meet_url)@include('platform::partials.meet-link', ['url' => $b->meet_url, 'with' => $role === 'lawyer' ? $b->client_name : $b->lawyer_name])
-@if($role === 'lawyer' && $meet)<form method="post" action="/bookings/{{ $b->id }}/meet-link" class="actions">@csrf<input type="hidden" name="replace" value="1"><button class="secondary small">Get a new link</button></form>@endif
-@elseif($b->meet_allowed && $meet)<form method="post" action="/bookings/{{ $b->id }}/meet-link" class="actions">@csrf<button class="small">Create Google Meet link</button></form>@endif
+@php($other = $role === 'lawyer' ? $b->client_name : $b->lawyer_name)
+@php($booked = in_array($b->status, \HighEpsilon\Platform\Support\Chat::BOOKED, true))
+<article class="card booking">
+<header class="booking-head"><div><h3>{{ \Illuminate\Support\Carbon::parse($b->starts_at, 'UTC')->timezone($tz)->format('D d M Y H:i') }} IST · {{ ucfirst($b->mode) }}</h3>
+<p>{{ $role === 'lawyer' ? 'Client: '.$b->client_name : 'Lawyer: '.$b->lawyer_name }}</p></div>
+<div class="booking-tags"><span class="tag {{ $b->status }}">{{ str_replace('_', ' ', $b->status) }}</span>@if($b->payment_status)<span>payment {{ $b->payment_status }}</span>@endif<strong>INR {{ \HighEpsilon\Platform\Support\Money::format($b->fee_minor + $b->tax_minor) }}</strong></div></header>
+@if($b->meet_url)@include('platform::partials.meet-link', ['url' => $b->meet_url, 'with' => $other])@endif
 @if($b->status === 'pending_payment')<p class="hint">Held until {{ \Illuminate\Support\Carbon::parse($b->reservation_expires_at, 'UTC')->timezone($tz)->format('H:i') }} IST. <a href="/payments/{{ $b->provider_ref }}">Continue to payment</a></p>@endif
 @if($b->status === 'confirmed')
 @php($mine = $role === 'lawyer' ? $b->lawyer_response : $b->client_response)
 @if($b->ends_at <= now()->utc()->toDateTimeString() && ! $mine)<form method="post" action="/bookings/{{ $b->id }}/respond" class="actions">@csrf<span>Did the consultation take place?</span><button name="response" value="completed">Yes, completed</button><button name="response" value="no_show" class="secondary">The other side did not attend</button><button name="response" value="dispute" class="secondary">There is a problem</button></form>@elseif($mine)<p class="hint">Your response: {{ str_replace('_', ' ', $mine) }}. Waiting for the other side.</p>@endif
-@if($b->starts_at > now()->utc()->toDateTimeString())<form method="post" action="/bookings/{{ $b->id }}/cancel" class="actions">@csrf<input name="reason" placeholder="Reason for cancelling" required minlength="5" maxlength="200"><button class="secondary">Cancel and request refund</button></form>@endif
 @endif
-@if($role === 'lawyer' && in_array($b->status, ['confirmed', 'completed', 'needs_resolution']))
+@if($role === 'lawyer' && $booked)
 @if(! $practice)<p class="hint"><a href="/practices">Create your practice</a> to add this person as a client.</p>
 @elseif($b->client_link === 'linked')<p class="hint">Already your client · <a href="/practices/{{ $practice }}/cases">Open cases</a></p>
-@elseif($b->client_link === 'pending')<p class="hint">Added to your clients · waiting for them to confirm the link.</p>
-@else<form method="post" action="/bookings/{{ $b->id }}/add-client" class="actions">@csrf<button>Add as my client</button></form>@endif
+@elseif($b->client_link === 'pending')<p class="hint">Added to your clients · waiting for them to confirm the link.</p>@endif
 @endif
-@if(in_array($b->status, \HighEpsilon\Platform\Support\Chat::BOOKED, true))<div class="actions"><form method="post" action="/messages/booking/{{ $b->id }}">@csrf<button class="secondary small">Message</button></form>@include('platform::partials.whatsapp-contact', ['phone' => $b->contact_phone, 'label' => 'WhatsApp'])</div>@endif
 @if($b->status === 'needs_resolution')<p class="hint">An administrator will decide this booking. Earnings stay on hold meanwhile.</p>@endif
-@if($b->provider_ref)<p><a href="/payments/{{ $b->provider_ref }}/receipt">Receipt</a></p>@endif</article>
+@if($booked || $b->provider_ref)<div class="booking-actions">
+@if($booked)<form method="post" action="/messages/booking/{{ $b->id }}">@csrf<button class="secondary small">Message</button></form>@include('platform::partials.whatsapp-contact', ['phone' => $b->contact_phone, 'label' => 'WhatsApp'])@endif
+@if(! $b->meet_url && $b->meet_allowed && $meet)<form method="post" action="/bookings/{{ $b->id }}/meet-link">@csrf<button class="small">Create Google Meet link</button></form>@endif
+@if($role === 'lawyer' && $booked && $practice && ! $b->client_link)<form method="post" action="/bookings/{{ $b->id }}/add-client">@csrf<button class="small">Add as my client</button></form>@endif
+@if($role === 'lawyer' && $meet && $b->meet_url)<form method="post" action="/bookings/{{ $b->id }}/meet-link">@csrf<input type="hidden" name="replace" value="1"><button class="secondary small">Get a new link</button></form>@endif
+@if($b->provider_ref)<a class="receipt" href="/payments/{{ $b->provider_ref }}/receipt">Receipt</a>@endif
+</div>@endif
+@if($b->status === 'confirmed' && $b->starts_at > now()->utc()->toDateTimeString())<details class="booking-cancel"><summary>Cancel this booking</summary><form method="post" action="/bookings/{{ $b->id }}/cancel">@csrf<input name="reason" placeholder="Reason for cancelling" aria-label="Reason for cancelling" required minlength="5" maxlength="200"><button class="secondary small">Cancel and request refund</button></form></details>@endif
+</article>
 @empty<p>{{ array_filter($filters) ? 'No bookings match these filters.' : 'No bookings yet.' }}</p>@endforelse
 @include('platform::partials.pager', ['pager' => $bookings])
 @endsection

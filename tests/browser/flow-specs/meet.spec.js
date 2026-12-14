@@ -60,6 +60,7 @@ test('one Meet link per lawyer and client, shared by both and never by another p
   const lawyer = await signedIn(browser, LAWYER);
   expect(await links(lawyer, 'Vikram Yadav')).toEqual(first);
   expect(await links(lawyer, 'Farah Siddiqui')).toEqual(second);
+  await lawyer.setViewportSize({ width: 1280, height: 900 });
   await lawyer.screenshot({ path: 'test-results/meet-lawyer.png', fullPage: true });
 
   // The lawyer replaces the leaked link; the client sees only the new one.

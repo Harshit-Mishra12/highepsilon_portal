@@ -336,3 +336,23 @@ a.pager-btn:hover{border-color:var(--brass,#b08a4f);background:#faf6ee}
 .filters{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin:12px 0}
 .filters label{flex:1 1 170px;margin:0}
 .hearing-row{display:flex;flex-direction:column;gap:2px;padding:12px 0;border-top:1px solid var(--line)}
+
+/* Booking card. */
+.card .actions form,.booking-actions form{margin:0;display:inline-flex}
+.booking-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px 16px}
+.booking-head h3{margin:0 0 4px}
+.booking-head p{margin:0}
+.booking-tags{display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-size:13px;color:var(--muted)}
+.booking-tags strong{font-size:15px;color:var(--ink)}
+.tag{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;text-transform:capitalize;border:1px solid var(--line-2);background:var(--surface-2);color:var(--ink)}
+.tag.confirmed,.tag.completed{background:var(--success-bg);border-color:var(--success-line);color:#184d33}
+.tag.cancelled,.tag.refunded,.tag.expired{background:var(--danger-bg);border-color:var(--danger-line);color:#7c241c}
+.booking>.hint{margin-top:12px}
+.booking-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.booking-actions button,.booking-actions .button{height:40px;padding:0 16px;margin:0}
+.booking-actions .receipt{margin-left:auto;font-size:14px}
+.booking-cancel{margin-top:14px}
+.booking-cancel summary{font-size:13px;color:var(--subtle)}
+.card .booking-cancel form{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.booking-cancel input{flex:1 1 240px;width:auto}
+@media(max-width:560px){.booking-actions .receipt{margin-left:0;width:100%}}

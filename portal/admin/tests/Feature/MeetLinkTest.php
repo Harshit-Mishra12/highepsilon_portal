@@ -341,6 +341,16 @@ class MeetLinkTest extends TestCase
         }
     }
 
+    public function test_the_first_page_load_shows_the_link_even_with_a_background_queue(): void
+    {
+        config(['queue.default' => 'database']); // as on the live site
+        $lawyer = $this->lawyer();
+        $client = $this->account('client');
+        $this->booking($lawyer, $client, 'confirmed', 'phone');
+
+        $this->actingAs($lawyer)->get('/bookings')->assertOk()->assertSee('Join Google Meet')->assertDontSee('Create Google Meet link');
+    }
+
     public function test_a_url_already_given_to_one_pair_is_never_given_to_another(): void
     {
         $this->google();
