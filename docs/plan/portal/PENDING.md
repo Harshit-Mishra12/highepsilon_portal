@@ -20,6 +20,7 @@ Updated 9 December 2026. Everything still open for the portal, grouped by what b
 
 | Input (see [../shared/RISKS-AND-DECISIONS.md](../shared/RISKS-AND-DECISIONS.md)) | Blocks |
 | --- | --- |
+| Platform Google account and OAuth client for Meet; written approval for automatic Meet links (ADR-005) | Real meeting links |
 | OI-1 ICICI documentation, sandbox, capability | PAY-10..14, PAY-30, CALL-01 |
 | OI-2 Signed UP format inventory and reviewed deed | TPL-01, TPL-02 |
 | OI-3 Trial and downgrade terms (prices and seats confirmed 14 Dec 2026) | PAY-23, paid activation |

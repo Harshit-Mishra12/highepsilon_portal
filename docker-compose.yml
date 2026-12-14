@@ -52,6 +52,11 @@ x-admin-env: &admin-env
   # Push notifications: set PUSH_DRIVER=fcm and FIREBASE_CREDENTIALS (base64 service-account JSON) in Coolify.
   PUSH_DRIVER: ${PUSH_DRIVER:-none}
   FIREBASE_CREDENTIALS: ${FIREBASE_CREDENTIALS:-}
+  # Google Meet links (ADR-005): MEET_DRIVER=google plus the three GOOGLE_MEET_* values, set in Coolify.
+  MEET_DRIVER: ${MEET_DRIVER:-none}
+  GOOGLE_MEET_CLIENT_ID: ${GOOGLE_MEET_CLIENT_ID:-}
+  GOOGLE_MEET_CLIENT_SECRET: ${GOOGLE_MEET_CLIENT_SECRET:-}
+  GOOGLE_MEET_REFRESH_TOKEN: ${GOOGLE_MEET_REFRESH_TOKEN:-}
   # Off by default: lets an Admin record a plan term by hand while no payment provider is connected.
   # Testing phase: simulated payments, no money moves. Set ALLOW_SIMULATED_PAYMENTS=false before real users.
   PAYMENTS_DRIVER: ${PAYMENTS_DRIVER:-simulated}

@@ -2,6 +2,8 @@
 
 namespace HighEpsilon\Platform\Payments;
 
+use HighEpsilon\Platform\Jobs\CreateMeetLink;
+use HighEpsilon\Platform\Meet\MeetLinks;
 use HighEpsilon\Platform\Support\Audit;
 use HighEpsilon\Platform\Support\Notices;
 use Illuminate\Support\Facades\Crypt;
@@ -68,6 +70,9 @@ final class Settlement
         Audit::record(null, 'booking.confirmed', 'booking', $booking->id);
         Notices::send($booking->client_id, "booking.confirmed.{$booking->id}", 'Your consultation is confirmed.', '/bookings');
         Notices::send($booking->lawyer_id, "booking.new.{$booking->id}", 'A new paid consultation was booked.', '/bookings');
+        if ($booking->mode === 'online' && MeetLinks::enabled()) {
+            CreateMeetLink::dispatch($booking->id)->afterCommit();
+        }
 
         return true;
     }

@@ -93,6 +93,7 @@ Route::middleware([ApiAccount::class, PageResponse::class])->group(function () {
             Route::post('/slots/{slot}/book', [Bookings::class, 'book'])->whereNumber('slot')->middleware('throttle:10,1');
             Route::post('/bookings/{booking}/add-client', [Bookings::class, 'addClient'])->whereNumber('booking')->middleware('throttle:10,1');
             Route::post('/bookings/{booking}/respond', [Bookings::class, 'respond'])->whereNumber('booking')->middleware('throttle:10,1');
+            Route::post('/bookings/{booking}/meet-link', [Bookings::class, 'meetLink'])->whereNumber('booking')->middleware('throttle:10,1');
             Route::post('/bookings/{booking}/cancel', [Bookings::class, 'cancel'])->whereNumber('booking')->middleware('throttle:10,1');
             Route::get('/earnings', [Earnings::class, 'index']);
             Route::post('/earnings/beneficiary', [Earnings::class, 'beneficiary'])->middleware('throttle:10,1');

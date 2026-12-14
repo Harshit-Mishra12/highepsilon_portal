@@ -1,0 +1,50 @@
+# ADR-005: Automatic Google Meet links per lawyer and client
+
+Date: 14 December 2026. Status: implemented in the web portal and API. Needs Google credentials before real links can be created.
+
+## Decision (user request)
+
+The platform creates a Google Meet link itself. There is **one link per lawyer and client pair**, reused for every later online
+consultation between the two. A link that has ever belonged to a pair is never given to another pair.
+
+## PRD difference: needs the owner's written approval
+
+PRDv2.2 excludes automated Meet creation (paragraph 0845) and asks for in-app WebRTC calls (PL-06). This feature does not
+build PL-06 and does not replace it on paper. Get written approval before offering it to real users.
+
+## How it works
+
+- `meet_links` stores each link. Unique on the URL (no reuse across pairs, ever) and on (lawyer, client, current).
+- Creation: queued when an online booking is confirmed; the **Create** button on the booking covers older bookings and failures.
+- Who sees it: only the booking's own lawyer and client, on an online booking that is confirmed, completed or under resolution,
+  while both accounts are active. `POST /api/v1/bookings/{id}/meet-link`.
+- Replacement: the lawyer can issue a new link. The old one is kept as retired.
+- Google: `spaces.create` with `accessType: OPEN`, from **one platform Google account**, so nobody has to be admitted by a host.
+
+## Limits
+
+- With `OPEN`, anyone who is given the link can join. The platform controls who is shown the link, not who opens it.
+  Hiding a link in the portal (cancelled booking, replaced link) does not close the Meet room.
+- No call status or duration is recorded. A call never completes a booking or releases money.
+- Audio calls are the same link with the camera off.
+- The mobile apps receive `meet_url` in the bookings API but have no button yet.
+
+## Settings (Admin application only)
+
+| Variable | Value |
+|---|---|
+| `MEET_DRIVER` | `none` (default), `google`, or `simulator` (never in production; its links are not real meetings) |
+| `GOOGLE_MEET_CLIENT_ID`, `GOOGLE_MEET_CLIENT_SECRET` | OAuth client of type **Desktop app** |
+| `GOOGLE_MEET_REFRESH_TOKEN` | From `php artisan meet:authorize` |
+
+## Google setup
+
+1. Google Cloud console: create a project and enable **Google Meet REST API**.
+2. Configure the OAuth consent screen with scope `https://www.googleapis.com/auth/meetings.space.created`.
+3. Create an OAuth client of type **Desktop app**.
+4. Set the client ID and secret, run `php artisan meet:authorize`, sign in with the platform's Google account and follow the prompt.
+5. Set the refresh token and `MEET_DRIVER=google`, then run `php artisan meet:check`.
+
+Unverified: Google's documentation does not say whether a personal `@gmail.com` account can create spaces; `meet:check` will show it.
+The scope is classed **sensitive**, and a consent screen left in "Testing" issues refresh tokens that expire after about 7 days,
+so publish it and complete Google's verification before real use.

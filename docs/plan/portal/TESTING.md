@@ -19,6 +19,8 @@ cd tests\load; npm run soak             # live Reverb soak, see tests/load/rever
 
 Rules: never point tests at the development or production database; unit suites must not run concurrently with browser tests against the same test database; never overwrite ignored `.env`/`.env.testing`.
 
+Google Meet links: `php artisan test --filter=MeetLinkTest` in `portal/admin` (simulator and faked Google API). A real check needs credentials: `php artisan meet:check`.
+
 ## 2. Layers
 
 | Layer | Where | Covers |

@@ -70,6 +70,10 @@ PowerShell, to base64-encode the downloaded key file onto the clipboard:
 
 Never commit the service-account file. Users turn browser notifications on from the **Notifications** page.
 
+### Google Meet links
+
+Off until set. Follow the Google setup in [ADR-005](../architecture/ADR-005-GOOGLE-MEET-LINKS.md), then set `MEET_DRIVER=google`, `GOOGLE_MEET_CLIENT_ID`, `GOOGLE_MEET_CLIENT_SECRET` and `GOOGLE_MEET_REFRESH_TOKEN` in Coolify, redeploy, and run `php artisan meet:check` in the `admin` container.
+
 ## 3. First administrator
 
 Coolify → the resource → **Terminal** → container `admin`:

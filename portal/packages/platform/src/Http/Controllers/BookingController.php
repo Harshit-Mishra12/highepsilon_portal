@@ -2,6 +2,7 @@
 
 namespace HighEpsilon\Platform\Http\Controllers;
 
+use HighEpsilon\Platform\Meet\MeetLinks;
 use HighEpsilon\Platform\Payments\Payments;
 use HighEpsilon\Platform\Payments\Settlement;
 use HighEpsilon\Platform\Support\Audit;
@@ -56,9 +57,16 @@ class BookingController extends Controller
                 return $b;
             });
         }
+        // ADR-005: the pair's Meet link, only on their own eligible online bookings.
+        $bookings->getCollection()->transform(function ($b) {
+            $b->meet_allowed = MeetLinks::allows($b);
+            $b->meet_url = $b->meet_allowed ? MeetLinks::current($b->lawyer_id, $b->client_id)?->url : null;
+
+            return $b;
+        });
         $own = fn () => DB::table('bookings')->where($column, $user->id);
 
-        return view('platform::bookings', ['bookings' => $bookings, 'role' => $user->account_type, 'enabled' => Payments::enabled(), 'filters' => $filters, 'practice' => $practice,
+        return view('platform::bookings', ['bookings' => $bookings, 'role' => $user->account_type, 'enabled' => Payments::enabled(), 'meet' => MeetLinks::enabled(), 'filters' => $filters, 'practice' => $practice,
             'statuses' => $own()->distinct()->orderBy('status')->pluck('status'), 'modes' => $own()->distinct()->orderBy('mode')->pluck('mode'),
             'upcoming' => $own()->where('status', 'confirmed')->where('ends_at', '>', $now)->count()]);
     }
@@ -106,6 +114,26 @@ class BookingController extends Controller
         $ref = DB::table('payment_orders')->where('id', DB::table('bookings')->where('id', $booking)->value('payment_order_id'))->value('provider_ref');
 
         return redirect('/payments/'.$ref);
+    }
+
+    /** Creates the pair's Meet link, or (lawyer only) replaces it. */
+    public function meetLink(Request $request, int $booking)
+    {
+        $user = $request->user();
+        $record = DB::table('bookings')->where('id', $booking)->where(fn ($q) => $q->where('lawyer_id', $user->id)->orWhere('client_id', $user->id))->first();
+        abort_unless($record, 404);
+        abort_unless(MeetLinks::enabled(), 503, 'Google Meet links are not switched on.');
+        abort_unless(MeetLinks::allows($record), 409, 'A meeting link is available only for a confirmed online consultation.');
+        $replace = $request->boolean('replace');
+        abort_if($replace && (int) $record->lawyer_id !== (int) $user->id, 403, 'Only the lawyer can issue a new link.');
+        try {
+            $replace ? MeetLinks::replace($record->lawyer_id, $record->client_id) : MeetLinks::ensure($record->lawyer_id, $record->client_id);
+        } catch (\Throwable $e) {
+            report($e);
+            abort(409, 'The meeting link could not be created right now. Please try again in a few minutes.');
+        }
+
+        return back()->with('status', $replace ? 'A new meeting link is ready. Do not use the old one.' : 'Your meeting link is ready.');
     }
 
     public function respond(Request $request, int $booking)

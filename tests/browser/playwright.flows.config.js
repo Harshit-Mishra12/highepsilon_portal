@@ -14,7 +14,7 @@ const reverb = {
   REVERB_HOST: '127.0.0.1', REVERB_PORT: '8090', REVERB_SCHEME: 'http', REVERB_PUBLIC_PORT: process.env.REVERB_PUBLIC_PORT || '8090',
 };
 const admin = {
-  APP_ENV: 'testing', DB_DATABASE: database, QUEUE_CONNECTION: 'sync', PAYMENTS_DRIVER: 'simulated', PUSH_DRIVER: 'none',
+  APP_ENV: 'testing', DB_DATABASE: database, QUEUE_CONNECTION: 'sync', PAYMENTS_DRIVER: 'simulated', PUSH_DRIVER: 'none', MEET_DRIVER: 'simulator',
   MAIL_MAILER: 'smtp', MAIL_HOST: '127.0.0.1', MAIL_PORT: '1025', MAIL_SCHEME: 'smtp', MAIL_USERNAME: '', MAIL_PASSWORD: '',
   MAIL_FROM_ADDRESS: 'no-reply@highepsilon.com', MAIL_FROM_NAME: 'HighEpsilon',
   WEBSITE_URL: 'http://127.0.0.1:8001', ADMIN_URL: 'http://127.0.0.1:8003', ...reverb,

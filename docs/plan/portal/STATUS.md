@@ -4,6 +4,8 @@ Updated 9 December 2026. Status vocabulary: `Not started`, `In progress`, `Built
 
 ## 1. Milestone summary
 
+14 December 2026: automatic Google Meet link per lawyer and client is `Built` and automated-tested with the simulator and a faked Google API. No real Google account has been connected, so no real link or call is verified. PRD in-app calls (PL-06) are still not built. See [GOOGLE-MEET-PLAN.md](GOOGLE-MEET-PLAN.md).
+
 | Milestone | State | Notes |
 | --- | --- | --- |
 | M1 Kickoff | In progress | Local runtime verified; no commit history, no remote CI run |
