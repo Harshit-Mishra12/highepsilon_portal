@@ -2,6 +2,7 @@
 @section('content')
 @php($v = fn ($key, $default = '') => old($key, is_array($draft[$key] ?? null) ? implode(', ', $draft[$key]) : ($draft[$key] ?? $default)))
 <h2>Public profile</h2><p class="muted">You edit a private draft. Only an administrator-approved revision you consented to publish appears in the directory.</p>
+@if($onboarding ?? null)@include('platform::partials.onboarding')@endif
 <div class="status-grid"><article><span>DRAFT STATUS</span><strong>{{ str_replace('_',' ', $profile->status ?? 'not started') }}</strong></article><article><span>PUBLISHED</span><strong>{{ $published ? 'Revision '.$profile->published_revision.($profile->visible ? '' : ' (hidden)') : 'Not published' }}</strong></article><article><span>CREDENTIALS</span><strong>{{ $approved ? 'Approved' : 'Not approved' }}</strong></article></div>
 @if($profile?->review_reason)<div class="notice">Latest review note: {{ $profile->review_reason }}</div>@endif
 @if(!$approved)<div class="notice">You can prepare a draft, but publication requires approved credentials.</div>@endif
@@ -20,7 +21,7 @@
 <label>Default consultation fee (INR, before any approved tax)<input name="consultation_fee" inputmode="decimal" value="{{ old('consultation_fee', isset($draft['consultation_fee_minor']) ? \HighEpsilon\Platform\Support\Money::format($draft['consultation_fee_minor']) : '') }}" required></label>
 <p class="hint">Fee changes apply to new availability only. Existing slots and bookings keep their recorded fee.</p>
 <button @disabled($profile?->status === 'pending_review')>Save private draft</button></form>
-@if($profile && in_array($profile->status, ['draft','changes_requested']) && $approved)<form method="post" action="/profile/submit" class="card">@csrf<input type="hidden" name="revision" value="{{ $profile->revision }}"><h3>Submit for publication</h3><label><span><input type="checkbox" name="publication_consent" value="1" required> I consent to publishing the fields above in the public directory, including my self-declared experience.</span></label><button>Submit for review</button></form>@endif
+@if($profile && in_array($profile->status, ['draft','changes_requested']) && $approved)<form method="post" action="/profile/submit" class="card" id="submit">@csrf<input type="hidden" name="revision" value="{{ $profile->revision }}"><h3>Submit for publication</h3><label><span><input type="checkbox" name="publication_consent" value="1" required> I consent to publishing the fields above in the public directory, including my self-declared experience.</span></label><button>Submit for review</button></form>@endif
 @if($published)<form method="post" action="/profile/visibility" class="card">@csrf<input type="hidden" name="visible" value="{{ $profile->visible ? 0 : 1 }}"><h3>Directory visibility</h3><p>Hiding stops new directory discovery; existing commitments remain.</p><button class="secondary">{{ $profile->visible ? 'Hide from directory' : 'Show in directory' }}</button> <a href="/lawyers/{{ auth()->user()->public_id }}">View public page</a></form>@endif
 <p><a href="/availability">Manage availability →</a></p>
 @endsection

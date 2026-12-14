@@ -3,6 +3,7 @@
 namespace HighEpsilon\Platform\Http\Controllers;
 
 use HighEpsilon\Platform\Support\Dashboard;
+use HighEpsilon\Platform\Support\LawyerOnboarding;
 use HighEpsilon\Platform\Meet\MeetLinks;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -23,7 +24,9 @@ class PortalController extends Controller
 
         $meetings = $active && in_array($user->account_type, ['lawyer', 'client'], true) ? $this->meetings($user) : collect();
 
-        return view('platform::portal-dashboard', compact('application', 'files', 'practices', 'client', 'profile', 'hearings', 'meetings'));
+        $onboarding = $user->account_type === 'lawyer' ? LawyerOnboarding::for($user) : null;
+
+        return view('platform::portal-dashboard', compact('application', 'files', 'practices', 'client', 'profile', 'hearings', 'meetings', 'onboarding'));
     }
 
     /** The next call consultations with their Meet link, for the top of the dashboard. */

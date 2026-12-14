@@ -356,3 +356,25 @@ a.pager-btn:hover{border-color:var(--brass,#b08a4f);background:#faf6ee}
 .card .booking-cancel form{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
 .booking-cancel input{flex:1 1 240px;width:auto}
 @media(max-width:560px){.booking-actions .receipt{margin-left:0;width:100%}}
+
+/* Lawyer "getting listed" steps */
+.journey{border-left:4px solid var(--brass)}
+.journey-count{margin:0 0 4px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.journey-bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:4px 0 12px}
+.journey-bar span{display:block;height:100%;background:var(--brass)}
+.journey-action{font-weight:600}
+.journey summary{cursor:pointer;font-weight:600;font-size:15px;margin-top:8px}
+.journey ol{list-style:none;margin:12px 0 0;padding:0}
+.journey li{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+.journey-dot{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;border:1px solid var(--line-2);color:var(--muted)}
+.journey-title{flex:1;min-width:0}
+.journey-title small{display:block;color:var(--muted);font-size:12px}
+.journey-state{font-size:13px;color:var(--muted);white-space:nowrap}
+.journey-done .journey-dot{background:#2f7d4f;border-color:#2f7d4f;color:#fff}
+.journey-done .journey-state{color:#2f7d4f}
+.journey-current .journey-dot{background:var(--ink);border-color:var(--ink);color:#fff}
+.journey-current .journey-title,.journey-current .journey-state,.journey-attention .journey-title{font-weight:600;color:var(--ink)}
+.journey-waiting .journey-dot{border:2px solid var(--brass);color:var(--ink)}
+.journey-attention .journey-dot{background:#a5452f;border-color:#a5452f;color:#fff}
+.journey-attention .journey-state{color:#a5452f;font-weight:600}
+.journey-todo .journey-title{color:var(--muted)}

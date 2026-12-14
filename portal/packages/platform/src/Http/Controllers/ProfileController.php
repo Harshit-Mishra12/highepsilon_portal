@@ -4,6 +4,7 @@ namespace HighEpsilon\Platform\Http\Controllers;
 
 use HighEpsilon\Platform\Payments\Payments;
 use HighEpsilon\Platform\Support\Audit;
+use HighEpsilon\Platform\Support\LawyerOnboarding;
 use HighEpsilon\Platform\Support\Money;
 use HighEpsilon\Platform\Support\Notices;
 use Illuminate\Http\Request;
@@ -34,7 +35,8 @@ class ProfileController extends Controller
         $published = $profile?->published ? json_decode($profile->published, true) : null;
         $approved = $this->approved($request->user()->id);
 
-        return view('platform::profile', ['profile' => $profile, 'draft' => $draft, 'published' => $published, 'approved' => $approved, 'modes' => self::MODES]);
+        return view('platform::profile', ['profile' => $profile, 'draft' => $draft, 'published' => $published, 'approved' => $approved, 'modes' => self::MODES,
+            'onboarding' => LawyerOnboarding::for($request->user())]);
     }
 
     public function save(Request $request)

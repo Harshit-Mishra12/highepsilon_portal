@@ -124,3 +124,8 @@ Updated 9 December 2026. Status vocabulary: `Not started`, `In progress`, `Built
 
 - Automated browser run of the Chambers walkthrough with a newly registered owner: plan purchase, invitations, client link, case, assignment, hearing, sharing, chat, client submission, refusal checks and one consultation all passed (23/23). Not run on the live site.
 - Fixed: the practice overview still said live billing was not integrated while simulated payment was on.
+
+## Lawyer "Getting listed" steps, 14 December 2026
+
+- The lawyer dashboard and public profile page show seven steps from email verification to appearing in Find a lawyer: who acts, the state of each, and what to do next, including Admin's reason when more information or changes are asked for. Rules in `Support/LawyerOnboarding`; `GET /api/v1/dashboard` and `/profile` return the same data as `onboarding`.
+- Verified locally: Admin 212 and Website 16 tests pass; a browser walk of a new lawyer showed the expected step after each action, at desktop and 375 px. Not checked on the live site.
