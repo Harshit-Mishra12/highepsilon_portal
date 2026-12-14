@@ -119,3 +119,8 @@ Updated 9 December 2026. Status vocabulary: `Not started`, `In progress`, `Built
 - The lawyer/staff dashboard lists hearings from every case the viewer may see, with filters for period, practice and a search (case, court, venue); 10 per page (`Dashboard::hearings`, `partials/hearings.blade.php`).
 - "Availability" (consultation slots) is now in the lawyer sidebar; its notice now says booking works when simulated payments are on.
 - Verified: Admin 190 and Website 16 tests pass; dashboard and Availability checked on the local Website.
+
+## Chambers scenario run, 14 December 2026 (local)
+
+- Automated browser run of the Chambers walkthrough with a newly registered owner: plan purchase, invitations, client link, case, assignment, hearing, sharing, chat, client submission, refusal checks and one consultation all passed (23/23). Not run on the live site.
+- Fixed: the practice overview still said live billing was not integrated while simulated payment was on.
