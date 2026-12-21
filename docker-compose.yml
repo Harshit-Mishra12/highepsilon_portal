@@ -25,6 +25,8 @@ x-admin-env: &admin-env
   CACHE_STORE: database
   CACHE_PREFIX: highepsilon_admin
   QUEUE_CONNECTION: database
+  # Must exceed the worker's 90-second timeout to avoid overlapping retries.
+  DB_QUEUE_RETRY_AFTER: ${DB_QUEUE_RETRY_AFTER:-120}
   # Live chat. The backend publishes to the reverb container; browsers connect through the website's own domain.
   # Coolify generates the key and secret itself.
   BROADCAST_CONNECTION: ${BROADCAST_CONNECTION:-reverb}
@@ -135,6 +137,8 @@ services:
   worker:
     <<: *admin-app
     command: ["worker"]
+    # Allow a running job to finish before Docker forces shutdown.
+    stop_grace_period: 120s
     depends_on:
       admin:
         condition: service_healthy

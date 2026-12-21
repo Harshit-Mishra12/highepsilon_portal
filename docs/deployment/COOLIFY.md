@@ -1,11 +1,17 @@
 # Deploying HighEpsilon on Coolify
 
+Last reviewed: 21 December 2026.
+
 | Address | What it serves | Compose service |
 |---|---|---|
 | `https://highepsilon.com` | Public website, Lawyer / Client / Law firm portal | `website` |
 | `https://admin.highepsilon.com` | Admin panel and REST API (`/api/v1`, also for mobile) | `admin` |
 
 The stack in [`docker-compose.yml`](../../docker-compose.yml) also runs `worker` (queued jobs), `scheduler` (reminders), `reverb` (instant chat, reached through `https://highepsilon.com/app/...`; no domain or setting needed) and `mysql`. Only `website` and `admin` get a domain.
+
+The worker runs continuously; it no longer exits on an hourly timer. Laravel checks its 128 MB memory threshold between jobs and exits when that threshold is reached; Docker's `restart: unless-stopped` policy restarts it after exits. This threshold is not a hard container memory cap. PHP runs directly as PID 1 through gosu, and Docker allows 120 seconds for graceful shutdown. The database queue retry window defaults to 120 seconds, above the 90-second job timeout; any Coolify override must preserve this gap. Background roles compile Blade views on demand, while web containers precompile them at startup.
+
+After deploying this change, confirm the worker command has no `--max-time=3600`, verify its effective database `retry_after` is 120, and check queue backlog, failed jobs, logs and memory over more than one hour. Existing restart counts are historical; observe whether the count increases. Rebuild/recreate worker containers on every code deployment so the long-running process loads the new release. The local changes have not been verified on the live server.
 
 Server needs: about 1.5 GB free RAM.
 

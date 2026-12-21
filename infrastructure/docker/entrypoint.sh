@@ -14,10 +14,10 @@ fi
 as_app() { runuser -u www-data -- "$@"; }
 
 as_app php artisan config:cache
-as_app php artisan view:cache
 
 case "${1:-web}" in
   web)
+    as_app php artisan view:cache
     as_app php artisan route:cache
     if [ "${RUN_MIGRATIONS:-false}" = "true" ]; then
       as_app php artisan migrate --force
@@ -25,7 +25,9 @@ case "${1:-web}" in
     exec apache2-foreground
     ;;
   worker)
-    exec runuser -u www-data -- php artisan queue:work --sleep=1 --tries=3 --timeout=90 --max-time=3600
+    # Run PHP directly as PID 1 so Docker's stop signal reaches Laravel.
+    # Recycle on memory pressure, rather than restarting an idle worker hourly.
+    exec gosu www-data php artisan queue:work --sleep=1 --tries=3 --timeout=90 --memory=128
     ;;
   reverb)
     exec runuser -u www-data -- php artisan reverb:start --host=0.0.0.0 --port=8080

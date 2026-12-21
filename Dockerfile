@@ -22,7 +22,7 @@ CMD ["web"]
 FROM base AS admin
 # MySQL client for platform:backup.
 RUN apt-get update \
- && apt-get install -y --no-install-recommends default-mysql-client \
+ && apt-get install -y --no-install-recommends default-mysql-client gosu \
  && rm -rf /var/lib/apt/lists/*
 COPY infrastructure/docker/mysql-client.cnf /etc/mysql/conf.d/zz-app.cnf
 

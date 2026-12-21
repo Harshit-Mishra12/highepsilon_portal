@@ -1,5 +1,7 @@
 # Portal — release and operations
 
+Last reviewed: 21 December 2026.
+
 ## 1. Environments
 
 | Env | Purpose | Data | Status |
@@ -9,7 +11,7 @@
 | Staging | Production-like rehearsal, demos, UAT | Synthetic or anonymised | Not created (OPS-01) |
 | Production | Live | Real | Not created; live money and live provider actions stay disabled until approved |
 
-After a reboot locally: start Laragon Apache (`httpd.exe`) and MySQL, then confirm with `php tools/check-local.php`. Local queues run synchronously; production uses queue workers.
+After a reboot locally: start Laragon Apache (`httpd.exe`) and MySQL, then confirm with `php tools/check-local.php`. Local queues run synchronously; production uses queue workers. The updated Coolify worker runs continuously with a 128 MB Laravel memory guard, a 90-second job timeout, a 120-second database retry window and a 120-second Docker stop grace period. Redeploy/recreate the worker on each release. These local changes require an image rebuild and live verification; see `docs/deployment/COOLIFY.md`.
 
 ## 2. CI pipeline (target)
 

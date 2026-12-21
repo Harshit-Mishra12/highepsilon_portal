@@ -1,6 +1,10 @@
 # Portal — Status
 
-Updated 9 December 2026. Status vocabulary: `Not started`, `In progress`, `Built`, `Verified (automated)`, `Verified (device)`, `Accepted (client)`, `Blocked (owner)`, `Deferred (decision)`. Only the client can set `Accepted`. Nothing here is client-accepted or evidence of payment. Update this file in the same change as the work.
+Updated 21 December 2026. Status vocabulary: `Not started`, `In progress`, `Built`, `Verified (automated)`, `Verified (device)`, `Accepted (client)`, `Blocked (owner)`, `Deferred (decision)`. Only the client can set `Accepted`. Nothing here is client-accepted or evidence of payment. Update this file in the same change as the work.
+
+## Worker restart correction — 21 December 2026
+
+Built locally: removed the hourly queue-worker exit, retained an explicit 128 MB memory guard, raised the database retry window to 120 seconds above the 90-second timeout, enabled direct signal delivery through gosu with a 120-second Docker stop grace period, and limited eager Blade compilation to web containers. Deployment and live queue/memory verification remain pending. This is not evidence of a full project performance audit.
 
 ## 1. Milestone summary
 
