@@ -1,15 +1,22 @@
 @extends('platform::layout')
 @section('content')
 @php($tz = config('workspace.display_timezone'))
-<h2>{{ $role === 'lawyer' ? 'Consultation desk' : 'My bookings' }}</h2>
-@if($enabled)<div class="notice">PAYMENT SIMULATOR — bookings here use simulated payments only.</div>@endif
-@if($role === 'lawyer')<p class="muted">Every consultation clients have booked with you. Upcoming confirmed: <strong>{{ $upcoming }}</strong> · <a href="/availability">Manage your time slots</a></p>@endif
-<form method="get" action="/bookings" class="card"><div class="grid-2">
+<div class="dash-head">
+  <div>
+    <h2>{{ $role === 'lawyer' ? 'Consultation desk' : 'My bookings' }}</h2>
+    @if($role === 'lawyer')<p class="dash-sub">Upcoming confirmed: <strong>{{ $upcoming }}</strong></p>@endif
+  </div>
+  <div class="dash-quick">
+    @if($role === 'lawyer')<a class="button secondary small" href="/availability">Manage time slots →</a>@else<a class="button secondary small" href="/lawyers">Find a lawyer →</a>@endif
+  </div>
+</div>
+@if($enabled)<div class="notice compact-notice">PAYMENT SIMULATOR — bookings here use simulated payments only.</div>@endif
+<form method="get" action="/bookings" class="card filter-card"><div class="filter-grid">
 <label>When<select name="when"><option value="">All</option><option value="upcoming" @selected(($filters['when'] ?? '') === 'upcoming')>Upcoming</option><option value="past" @selected(($filters['when'] ?? '') === 'past')>Past</option></select></label>
 <label>Slot date<input type="date" name="date" value="{{ $filters['date'] ?? '' }}"></label>
 <label>Status<select name="status"><option value="">All</option>@foreach($statuses as $status)<option value="{{ $status }}" @selected(($filters['status'] ?? '') === $status)>{{ ucfirst(str_replace('_', ' ', $status)) }}</option>@endforeach</select></label>
 <label>Mode<select name="mode"><option value="">All</option>@foreach($modes as $mode)<option value="{{ $mode }}" @selected(($filters['mode'] ?? '') === $mode)>{{ ucfirst(str_replace('_', ' ', $mode)) }}</option>@endforeach</select></label>
-</div><div class="actions"><button>Filter</button><a href="/bookings">Clear</a></div></form>
+<div class="filter-actions"><button class="small">Filter</button><a href="/bookings">Clear</a></div></div></form>
 @forelse($bookings as $b)
 @php($other = $role === 'lawyer' ? $b->client_name : $b->lawyer_name)
 @php($booked = in_array($b->status, \HighEpsilon\Platform\Support\Chat::BOOKED, true))
@@ -30,7 +37,7 @@
 @endif
 @if($b->status === 'needs_resolution')<p class="hint">An administrator will decide this booking. Earnings stay on hold meanwhile.</p>@endif
 @if($booked || $b->provider_ref)<div class="booking-actions">
-@if($booked && $b->contact_phone)<span class="hint"><strong>Contact phone:</strong> {{ $b->contact_phone }}</span>@endif
+@if($booked && $b->contact_phone)<span class="phone-pill">📞 {{ $b->contact_phone }}</span>@endif
 @if($booked)<form method="post" action="/messages/booking/{{ $b->id }}">@csrf<button class="secondary small">Message</button></form>@include('platform::partials.whatsapp-contact', ['phone' => $b->contact_phone, 'label' => 'WhatsApp'])@endif
 @if(! $b->meet_url && $b->meet_allowed && $meet)<form method="post" action="/bookings/{{ $b->id }}/meet-link">@csrf<button class="small">Create Google Meet link</button></form>@endif
 @if($role === 'lawyer' && $booked && $practice && ! $b->client_link)<form method="post" action="/bookings/{{ $b->id }}/add-client">@csrf<button class="small">Add as my client</button></form>@endif

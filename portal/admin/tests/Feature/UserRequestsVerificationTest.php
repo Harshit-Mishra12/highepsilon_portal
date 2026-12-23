@@ -214,7 +214,7 @@ class UserRequestsVerificationTest extends TestCase
         ])->assertRedirect();
 
         $this->actingAs($lawyer)->get("/availability?from_date=$newDate&to_date=$newDate")->assertOk()
-            ->assertSee($newLabel.' 14:30–15:15 IST');
+            ->assertSee($newLabel.' · 14:30–15:15 IST');
     }
 
     public function test_client_and_lawyer_dashboards_show_3_day_hearings_and_today_hearing_notifications(): void

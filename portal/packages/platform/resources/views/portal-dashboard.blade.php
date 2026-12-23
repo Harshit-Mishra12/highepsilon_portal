@@ -1,39 +1,161 @@
 @extends('platform::layout')
 @section('content')
 @php($tz = config('workspace.display_timezone'))
-<h2>Hello, {{ auth()->user()->name }}</h2><p class="muted">{{ auth()->user()->public_id ?? 'Identity issued after email verification' }}</p>
-@if(($meetings ?? collect())->isNotEmpty())<section class="card"><h3>Your next calls</h3>
-@foreach($meetings as $m)<p><strong>{{ \Illuminate\Support\Carbon::parse($m->starts_at, 'UTC')->timezone($tz)->format('D d M H:i') }} IST</strong> · {{ ucfirst($m->mode) }} · {{ $m->with_name }}</p>
-@include('platform::partials.meet-link', ['url' => $m->meet_url, 'with' => $m->with_name])@endforeach
-<p><a href="/bookings">All bookings →</a></p></section>@endif
-<div class="status-grid"><article><span>ACCOUNT</span><strong>{{ auth()->user()->account_status }}</strong></article><article><span>EMAIL</span><strong>{{ auth()->user()->email_verified_at ? 'Verified' : 'Awaiting verification' }}</strong></article>@if(auth()->user()->account_type === 'lawyer')<article><span>PROFESSIONAL REVIEW</span><strong>{{ str_replace('_',' ', $application->status ?? 'Not submitted') }}</strong></article><article><span>PUBLIC PROFILE</span><strong>{{ $profile?->published ? 'Published' : str_replace('_',' ', $profile->status ?? 'Not started') }}</strong></article>@endif</div>
+@php($u = auth()->user())
+<div class="dash-head">
+  <div>
+    <h2>Hello, {{ $u->name }}</h2>
+    <p class="dash-sub"><span class="id-pill">{{ $u->public_id ?? 'Identity issued after email verification' }}</span></p>
+  </div>
+  @if($u->email_verified_at && $u->account_status === 'active')
+  <div class="dash-quick">
+    @if($u->account_type === 'client')
+      <a class="button small" href="/lawyers">Find a lawyer</a>
+      <a class="button secondary small" href="/shared-with-me">Shared with me</a>
+      <a class="button secondary small" href="/messages">Messages</a>
+    @else
+      <a class="button small" href="/practices">Practices</a>
+      @if($u->account_type === 'lawyer')
+        <a class="button secondary small" href="/availability">Availability</a>
+        <a class="button secondary small" href="/profile">Public profile</a>
+      @endif
+      <a class="button secondary small" href="/messages">Messages</a>
+    @endif
+  </div>
+  @endif
+</div>
+
+<div class="status-grid compact-tiles">
+  <article><span>ACCOUNT</span><strong>{{ $u->account_status }}</strong></article>
+  <article><span>EMAIL</span><strong>{{ $u->email_verified_at ? 'Verified' : 'Awaiting verification' }}</strong></article>
+  @if($u->account_type === 'lawyer')
+    <article><span>PROFESSIONAL REVIEW</span><strong>{{ str_replace('_',' ', $application->status ?? 'Not submitted') }}</strong></article>
+    <article><span>PUBLIC PROFILE</span><strong>{{ $profile?->published ? 'Published' : str_replace('_',' ', $profile->status ?? 'Not started') }}</strong></article>
+  @endif
+</div>
+
 @if($onboarding ?? null)@include('platform::partials.onboarding')@endif
-@if(!auth()->user()->email_verified_at)<div class="card"><h3>Verify your email</h3><p>Open the email to activate your basic account. Your mobile number is not verified by that link.</p><form method="post" action="/verification/resend">@csrf<button>Resend verification</button></form><a href="/dashboard">Refresh status</a></div>
-@elseif(auth()->user()->account_status !== 'active')<div class="notice">Protected actions are unavailable in your current account state.</div>
-@elseif(auth()->user()->account_type === 'client')
-@if(($recentHearings ?? collect())->isNotEmpty())<section class="card compact-card"><h3>Hearings (next 3 days)</h3>
-@foreach($recentHearings as $h)<p class="hearing-compact"><strong>{{ \Illuminate\Support\Carbon::parse($h->starts_at)->timezone($tz)->format('D d M, H:i') }} IST</strong> · {{ $h->title }} · {{ $h->reference }} ({{ $h->court }}@if($h->venue), {{ $h->venue }}@endif)</p>@endforeach
-</section>@endif
-<div class="status-grid"><article><span>PRACTICE LINKS TO CONFIRM</span><strong>{{ $client['links'] }}</strong></article><article><span>SHARED UPDATES</span><strong>{{ $client['updates'] }}</strong></article><article><span>SHARED FILES</span><strong>{{ $client['files'] }}</strong></article><article><span>DOCUMENTS TO CONFIRM</span><strong>{{ $client['confirmations'] }}</strong></article></div>
-<div class="card"><h3>Your account</h3><p><a href="/shared-with-me">Practice links, shared updates and documents to confirm →</a></p><p><a href="/files">My files and submissions →</a></p><p><a href="/messages">Messages →</a></p><p><a href="/lawyers">Find a lawyer →</a></p><p><a href="/support">Support →</a></p></div>
+
+@if(!$u->email_verified_at)
+  <section class="card compact-card"><h3>Verify your email</h3><p>Open the email to activate your basic account. Your mobile number is not verified by that link.</p><form method="post" action="/verification/resend" class="actions">@csrf<button class="small">Resend verification</button><a href="/dashboard">Refresh status</a></form></section>
+@elseif($u->account_status !== 'active')
+  <div class="notice">Protected actions are unavailable in your current account state.</div>
+@elseif($u->account_type === 'client')
+  <div class="status-grid compact-tiles">
+    <article><span>PRACTICE LINKS TO CONFIRM</span><strong>{{ $client['links'] }}</strong></article>
+    <article><span>SHARED UPDATES</span><strong>{{ $client['updates'] }}</strong></article>
+    <article><span>SHARED FILES</span><strong>{{ $client['files'] }}</strong></article>
+    <article><span>DOCUMENTS TO CONFIRM</span><strong>{{ $client['confirmations'] }}</strong></article>
+  </div>
+  <div class="dash-grid">
+    <section class="card compact-card">
+      <div class="card-head"><h3>Hearings (next 3 days)</h3><a class="card-link" href="/hearings">View all hearings →</a></div>
+      @forelse(($recentHearings ?? collect()) as $h)
+        <div class="dash-row">
+          <span class="time-pill">{{ \Illuminate\Support\Carbon::parse($h->starts_at)->timezone($tz)->format('D d M, H:i') }} IST</span>
+          <div class="dash-row-body"><strong>{{ $h->title }}</strong> · {{ $h->reference }}<small>{{ $h->court }}@if($h->venue) · {{ $h->venue }}@endif</small></div>
+        </div>
+      @empty
+        <p class="muted" style="margin:4px 0 0">No hearings in the next 3 days.</p>
+      @endforelse
+    </section>
+    @if(($meetings ?? collect())->isNotEmpty())
+      <section class="card compact-card">
+        <div class="card-head"><h3>Your next calls</h3><a class="card-link" href="/bookings">All bookings →</a></div>
+        @foreach($meetings as $m)
+          <div class="dash-row-stack">
+            <p class="hearing-compact"><strong>{{ \Illuminate\Support\Carbon::parse($m->starts_at, 'UTC')->timezone($tz)->format('D d M H:i') }} IST</strong> · {{ ucfirst($m->mode) }} · {{ $m->with_name }}</p>
+            @include('platform::partials.meet-link', ['url' => $m->meet_url, 'with' => $m->with_name])
+          </div>
+        @endforeach
+      </section>
+    @else
+      <section class="card compact-card">
+        <div class="card-head"><h3>Quick links</h3></div>
+        <div class="quick-list">
+          <a href="/shared-with-me">Practice links, shared updates and documents to confirm →</a>
+          <a href="/files">My files and submissions →</a>
+          <a href="/bookings">My consultations &amp; bookings →</a>
+          <a href="/support">Support desk →</a>
+        </div>
+      </section>
+    @endif
+  </div>
 @else
-@if(auth()->user()->account_type === 'lawyer')<div class="notice">Professional actions require approved credentials, active practice membership and a verified eligible plan.</div>@endif
-@if(($recentHearings ?? collect())->isNotEmpty() && ! request()->hasAny(['when', 'practice', 'q']))<section class="card compact-card"><h3>Hearings (next 3 days)</h3>
-@foreach($recentHearings as $h)<p class="hearing-compact"><strong>{{ \Illuminate\Support\Carbon::parse($h->starts_at)->timezone($tz)->format('D d M, H:i') }} IST</strong> · <a href="/practices/{{ $h->practice_id }}/cases/{{ $h->legal_case_id }}">{{ $h->title }} · {{ $h->reference }}</a> · {{ $h->court }}@if($h->venue) ({{ $h->venue }})@endif</p>@endforeach
-</section>@endif
-@include('platform::partials.hearings')
-@foreach($practices as $row)<section class="card"><h3><a href="/practices/{{ $row['id'] }}">{{ $row['name'] }}</a></h3><p class="muted">{{ str_replace('_',' ',$row['role']) }} · {{ $row['plan'] }}</p>
-<div class="status-grid"><article><span>TODAY</span><strong>{{ $row['today']->count() }}</strong></article><article><span>HEARINGS (7 DAYS)</span><strong>{{ $row['hearings']->count() }}</strong></article><article><span>MY OPEN TASKS</span><strong>{{ $row['tasks']->count() }}</strong></article><article><span>CLIENT REQUESTS (30 DAYS)</span><strong>{{ $row['requests'] }}</strong></article>@if(!is_null($row['outstanding']))<article><span>OUTSTANDING MANUAL FEES</span><strong>INR {{ \HighEpsilon\Platform\Support\Money::format($row['outstanding']) }}</strong></article>@endif</div>
-@foreach($row['today'] as $event)<p>Today {{ \Illuminate\Support\Carbon::parse($event->starts_at)->timezone($tz)->format('H:i') }} IST · {{ $event->type }} · {{ $event->title }} ({{ $event->reference }})</p>@endforeach
-@foreach($row['tasks'] as $task)<p>Task due {{ \Illuminate\Support\Carbon::parse($task->deadline)->timezone($tz)->format('d M H:i') }} IST · {{ $task->title }}</p>@endforeach
-</section>@endforeach
-<div class="card"><h3>Practice workspace</h3><p><a href="/practices">Open practices, cases, clients and team →</a></p>@if(auth()->user()->account_type === 'lawyer')<p><a href="/profile">Public profile →</a> · <a href="/availability">Availability →</a> · <a href="/signatures">Signature images →</a></p>@endif<p><a href="/files">My files →</a> · <a href="/messages">Messages →</a> · <a href="/support">Support →</a></p></div>
-@if(auth()->user()->account_type === 'lawyer')
-@if($application?->review_reason)<div class="card"><h3>Review feedback</h3><p>{{ $application->review_reason }}</p><small>Application {{ $application->reference }}</small></div>@endif
-@if(!$application || $application->status === 'more_information')<div class="card" id="professional-details"><h3>Professional details</h3>@if($application?->status === 'more_information')<p><strong>Admin asked for more information.</strong> Add any new document under Supporting credentials first, then check these details and press Resubmit. Your application is not reviewed again until you do.</p>@endif<form method="post" action="/lawyer/application">@csrf
-@foreach(['bar_council'=>'Bar Council','enrolment_number'=>'Enrolment number','practice_name'=>'Practice / firm name','city'=>'City'] as $field=>$label)<label>{{ $label }}<input name="{{ $field }}" required maxlength="255" value="{{ old($field, $application?->$field) }}"></label>@endforeach<button>{{ $application ? 'Resubmit to Admin' : 'Submit professional details' }} →</button></form></div>@endif
-@if($application)<div class="card" id="credentials"><h3>Supporting credentials</h3><p class="muted">PDF, JPEG or PNG. Development limit: {{ config('credentials.max_kilobytes') }} KB. Files must pass scanning before review.</p>@foreach($files as $file)<p>{{ $file->original_name }} · revision {{ $file->revision }} · {{ str_replace('_',' ',$file->scan_status) }} @if($file->scan_status === 'clean')<a href="/credentials/{{ $file->id }}/download">Download</a>@endif</p>@endforeach
-@if(in_array($application->status,['submitted','more_information']))<form method="post" action="/lawyer/credentials" enctype="multipart/form-data">@csrf<label>Credential file<input type="file" name="credential" required accept=".pdf,.jpg,.jpeg,.png"></label><button>Upload for safety scan →</button></form>@endif<a href="/dashboard">Refresh scan status</a></div>@endif
-@endif
+  @if($u->account_type === 'lawyer')<div class="notice compact-notice">Professional actions require approved credentials, active practice membership and a verified eligible plan.</div>@endif
+  <div class="dash-grid">
+    <section class="card compact-card" id="hearings">
+      <div class="card-head"><h3>Hearings (next 3 days)</h3><a class="card-link" href="/hearings">View all hearings →</a></div>
+      @forelse(($recentHearings ?? collect()) as $h)
+        <div class="dash-row">
+          <span class="time-pill">{{ \Illuminate\Support\Carbon::parse($h->starts_at)->timezone($tz)->format('D d M, H:i') }} IST</span>
+          <div class="dash-row-body"><a href="/practices/{{ $h->practice_id }}/cases/{{ $h->legal_case_id }}">{{ $h->title }} · {{ $h->reference }}</a><small>{{ $h->court }}@if($h->venue) · {{ $h->venue }}@endif</small></div>
+        </div>
+      @empty
+        <p class="muted" style="margin:4px 0 0">No hearings in the next 3 days.</p>
+      @endforelse
+    </section>
+    @if(($meetings ?? collect())->isNotEmpty())
+      <section class="card compact-card">
+        <div class="card-head"><h3>Your next calls</h3><a class="card-link" href="/bookings">All bookings →</a></div>
+        @foreach($meetings as $m)
+          <div class="dash-row-stack">
+            <p class="hearing-compact"><strong>{{ \Illuminate\Support\Carbon::parse($m->starts_at, 'UTC')->timezone($tz)->format('D d M H:i') }} IST</strong> · {{ ucfirst($m->mode) }} · {{ $m->with_name }}</p>
+            @include('platform::partials.meet-link', ['url' => $m->meet_url, 'with' => $m->with_name])
+          </div>
+        @endforeach
+      </section>
+    @else
+      <section class="card compact-card">
+        <div class="card-head"><h3>Practice workspace</h3><a class="card-link" href="/practices">Open practices →</a></div>
+        <div class="quick-list">
+          <a href="/practices">Cases, clients and team →</a>
+          @if($u->account_type === 'lawyer')<a href="/availability">Manage consultation availability →</a><a href="/bookings">Consultation desk →</a><a href="/signatures">Signature images →</a>@endif
+          <a href="/files">My files →</a>
+          <a href="/support">Support →</a>
+        </div>
+      </section>
+    @endif
+  </div>
+
+  @foreach($practices as $row)
+    <section class="card compact-card">
+      <div class="card-head">
+        <div><h3><a href="/practices/{{ $row['id'] }}">{{ $row['name'] }}</a></h3><p class="muted" style="margin:0">{{ str_replace('_',' ',$row['role']) }} · {{ $row['plan'] }}</p></div>
+        <a class="card-link" href="/practices/{{ $row['id'] }}/cases">Cases →</a>
+      </div>
+      <div class="status-grid compact-tiles">
+        <article><span>TODAY</span><strong>{{ $row['today']->count() }}</strong></article>
+        <article><span>HEARINGS (7 DAYS)</span><strong>{{ $row['hearings']->count() }}</strong></article>
+        <article><span>MY OPEN TASKS</span><strong>{{ $row['tasks']->count() }}</strong></article>
+        <article><span>CLIENT REQUESTS (30 DAYS)</span><strong>{{ $row['requests'] }}</strong></article>
+        @if(!is_null($row['outstanding']))<article><span>OUTSTANDING MANUAL FEES</span><strong>INR {{ \HighEpsilon\Platform\Support\Money::format($row['outstanding']) }}</strong></article>@endif
+      </div>
+      @foreach($row['today'] as $event)<p class="hearing-compact">Today {{ \Illuminate\Support\Carbon::parse($event->starts_at)->timezone($tz)->format('H:i') }} IST · {{ $event->type }} · {{ $event->title }} ({{ $event->reference }})</p>@endforeach
+      @foreach($row['tasks'] as $task)<p class="hearing-compact">Task due {{ \Illuminate\Support\Carbon::parse($task->deadline)->timezone($tz)->format('d M H:i') }} IST · {{ $task->title }}</p>@endforeach
+    </section>
+  @endforeach
+
+  @if($u->account_type === 'lawyer')
+    @if($application?->review_reason)<section class="card compact-card"><h3>Review feedback</h3><p>{{ $application->review_reason }}</p><small>Application {{ $application->reference }}</small></section>@endif
+    @if(!$application || $application->status === 'more_information')
+      <section class="card compact-card" id="professional-details"><h3>Professional details</h3>
+      @if($application?->status === 'more_information')<p><strong>Admin asked for more information.</strong> Add any new document under Supporting credentials first, then check these details and press Resubmit. Your application is not reviewed again until you do.</p>@endif
+      <form method="post" action="/lawyer/application" class="compact-form">@csrf
+        <div class="grid-2">@foreach(['bar_council'=>'Bar Council','enrolment_number'=>'Enrolment number','practice_name'=>'Practice / firm name','city'=>'City'] as $field=>$label)<label>{{ $label }}<input name="{{ $field }}" required maxlength="255" value="{{ old($field, $application?->$field) }}"></label>@endforeach</div>
+        <div class="actions"><button>{{ $application ? 'Resubmit to Admin' : 'Submit professional details' }} →</button></div>
+      </form></section>
+    @endif
+    @if($application)
+      <section class="card compact-card" id="credentials">
+        <div class="card-head"><h3>Supporting credentials</h3><a class="card-link" href="/dashboard">Refresh scan status</a></div>
+        <p class="muted">PDF, JPEG or PNG. Development limit: {{ config('credentials.max_kilobytes') }} KB. Files must pass scanning before review.</p>
+        @foreach($files as $file)<p class="hearing-compact">{{ $file->original_name }} · revision {{ $file->revision }} · <span class="badge">{{ str_replace('_',' ',$file->scan_status) }}</span> @if($file->scan_status === 'clean')<a href="/credentials/{{ $file->id }}/download">Download</a>@endif</p>@endforeach
+        @if(in_array($application->status,['submitted','more_information']))
+          <form method="post" action="/lawyer/credentials" enctype="multipart/form-data" class="compact-form">@csrf<div class="grid-2"><label>Credential file<input type="file" name="credential" required accept=".pdf,.jpg,.jpeg,.png"></label><div class="filter-actions"><button class="small">Upload for safety scan →</button></div></div></form>
+        @endif
+      </section>
+    @endif
+  @endif
 @endif
 @endsection

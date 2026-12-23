@@ -3,10 +3,11 @@
 <p><a href="/my-documents">← My documents</a></p>
 <h2>New application</h2>
 @if($rate)<div class="notice">Writing, saving and previewing are free. The final PDF costs INR {{ \HighEpsilon\Platform\Support\Money::format($rate->rate_minor) }} per page, plus tax.</div>@endif
-<form method="get" action="/my-documents/create" class="card"><div class="grid-2">
+<form method="get" action="/my-documents/create" class="card filter-card"><div class="filter-grid">
 @foreach(['state' => ['State', $states], 'department' => ['Department', $departments], 'type' => ['Application type', $types]] as $key => [$label, $options])
 <label>{{ $label }}<select name="{{ $key }}"><option value="">All</option>@foreach($options as $option)<option @selected(($filters[$key] ?? '') === $option)>{{ $option }}</option>@endforeach</select></label>
-@endforeach</div><button class="secondary">Show formats</button></form>
+@endforeach
+<div class="filter-actions"><button class="secondary small">Show formats</button></div></div></form>
 @forelse($formats as $format)
 <section class="card"><h3>{{ $format->title }}</h3>
 <p class="muted">{{ $format->state }}{{ $format->district ? ', '.$format->district : '' }}@if($format->department) · {{ $format->department }}@endif @if($format->application_type) · {{ $format->application_type }}@endif · version {{ $format->revision }}</p>

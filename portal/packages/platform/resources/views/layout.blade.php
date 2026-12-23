@@ -35,6 +35,7 @@
         $user = auth()->user();
         if ($website) {
             $items[] = ['/dashboard', 'Dashboard', 'grid', null];
+            if ($user->account_type !== 'lawyer') $items[] = ['/lawyers', 'Book a lawyer', 'search', null];
             if (in_array($user->account_type, ['lawyer', 'staff'])) $items[] = ['/practices', 'Practices', 'briefcase', null];
             if ($user->account_type === 'lawyer') array_push($items, ['/profile', 'Profile', 'id', null], ['/availability', 'Availability', 'check', null]);
             if ($user->account_type === 'client') array_push($items, ['/my-documents', 'My documents', 'file', null], ['/shared-with-me', 'Shared with me', 'inbox', null]);
@@ -46,8 +47,7 @@
             $items[] = ['/support', 'Support', 'help', null];
             $items[] = ['/account', 'Account', 'user', null];
             $items[] = ['/security', 'Sign-in security', 'shield', null];
-            $items[] = ['/lawyers', 'Find a lawyer', 'search', null];
-            $items[] = ['/plans', 'Plans & pricing', 'card', null];
+            if ($user->account_type !== 'client') $items[] = ['/plans', 'Plans & pricing', 'card', null];
         } else {
             $can = fn ($capability) => \HighEpsilon\Platform\Support\AdminAccess::can($user, $capability);
             $items[] = ['/dashboard', 'Overview', 'grid', null];
@@ -89,7 +89,8 @@
     <header class="topbar">
       <label for="nav-toggle" class="menu-button" title="Menu"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="sr">Menu</span></label>
       <span class="topbar-title">{{ $portalLabel }}</span>
-      <span class="topbar-actions">@if($website)<a href="/notifications" class="icon-button" title="Notifications">{!! $icon('bell') !!}<span class="sr">Notifications</span></a>@endif<span class="avatar small" aria-hidden="true">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</span></span>
+      @php($unreadNotices = $website ? \HighEpsilon\Platform\Api\Chrome::notices() : 0)
+      <span class="topbar-actions">@if($website)@if(auth()->user()->account_type === 'client')<a href="/lawyers" class="topbar-plan" title="Find a lawyer">{!! $icon('search') !!}<span>Find a lawyer</span></a>@else<a href="/plans" class="topbar-plan" title="Plans &amp; pricing">{!! $icon('card') !!}<span>Plans</span></a>@endif<a href="/notifications" class="icon-button topbar-bell" title="Notifications">{!! $icon('bell') !!}@if($unreadNotices)<span class="bell-badge">{{ $unreadNotices > 99 ? '99+' : $unreadNotices }}</span>@endif<span class="sr">Notifications</span></a>@endif<span class="avatar small" aria-hidden="true">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</span></span>
     </header>
     <main id="main" class="content">
       @if(session('status'))<div class="notice success" role="status">{{ session('status') }}</div>@endif

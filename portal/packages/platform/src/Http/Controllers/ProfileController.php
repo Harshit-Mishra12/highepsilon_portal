@@ -142,7 +142,7 @@ class ProfileController extends Controller
             $toUtc = Carbon::createFromFormat('Y-m-d', $filters['to_date'], $tz)->addDay()->startOfDay()->utc();
             $query->where('starts_at', '<', $toUtc);
         }
-        $slots = $query->orderBy('starts_at')->get();
+        $slots = $query->orderBy('starts_at')->paginate(10)->withQueryString();
         $profile = DB::table('lawyer_profiles')->where('user_id', $request->user()->id)->first();
         $draft = $profile ? json_decode($profile->published ?? $profile->draft, true) : [];
 

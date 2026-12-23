@@ -128,14 +128,15 @@ class ProfileCalendarTest extends TestCase
         foreach (['Past-Matter' => now()->subDays(5), 'Soon-Matter' => now()->addDays(2), 'Later-Matter' => now()->addDays(60)] as $title => $at) {
             DB::table('calendar_events')->insert(['legal_case_id' => $case, 'created_by' => $owner->id, 'type' => 'hearing', 'title' => $title, 'starts_at' => $at, 'venue' => null, 'created_at' => now(), 'updated_at' => now()]);
         }
-        $this->actingAs($owner)->get('/dashboard')->assertOk()->assertSeeInOrder(['Soon-Matter', 'Later-Matter'])->assertDontSee('Past-Matter');
-        $this->actingAs($owner)->get('/dashboard?when=week')->assertOk()->assertSee('Soon-Matter')->assertDontSee('Later-Matter');
-        $this->actingAs($owner)->get('/dashboard?when=past')->assertOk()->assertSee('Past-Matter')->assertDontSee('Soon-Matter');
-        $this->actingAs($owner)->get('/dashboard?q=later-mat')->assertOk()->assertSee('Later-Matter')->assertDontSee('Soon-Matter');
-        $this->actingAs($owner)->get('/dashboard?q=%25')->assertOk()->assertSee('No hearings match');
-        $this->actingAs($owner)->get('/dashboard?practice='.($practice + 999))->assertOk()->assertSee('No hearings match');
+        $this->actingAs($owner)->get('/dashboard')->assertOk()->assertSee('Soon-Matter')->assertDontSee('Later-Matter')->assertDontSee('Past-Matter')->assertSee('/hearings');
+        $this->actingAs($owner)->get('/hearings')->assertOk()->assertSeeInOrder(['Soon-Matter', 'Later-Matter'])->assertDontSee('Past-Matter');
+        $this->actingAs($owner)->get('/hearings?when=week')->assertOk()->assertSee('Soon-Matter')->assertDontSee('Later-Matter');
+        $this->actingAs($owner)->get('/hearings?when=past')->assertOk()->assertSee('Past-Matter')->assertDontSee('Soon-Matter');
+        $this->actingAs($owner)->get('/hearings?q=later-mat')->assertOk()->assertSee('Later-Matter')->assertDontSee('Soon-Matter');
+        $this->actingAs($owner)->get('/hearings?q=%25')->assertOk()->assertSee('No hearings match');
+        $this->actingAs($owner)->get('/hearings?practice='.($practice + 999))->assertOk()->assertSee('No hearings match');
         // A member who is not assigned to the case sees none of its hearings.
-        $this->actingAs($junior)->get('/dashboard')->assertOk()->assertSee('No hearings match')->assertDontSee('Soon-Matter');
+        $this->actingAs($junior)->get('/hearings')->assertOk()->assertSee('No hearings match')->assertDontSee('Soon-Matter');
     }
 
     public function test_dashboard_and_notifications(): void

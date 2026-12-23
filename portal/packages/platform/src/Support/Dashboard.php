@@ -173,4 +173,43 @@ final class Dashboard
             ->get(['calendar_events.id', 'calendar_events.title', 'calendar_events.starts_at', 'calendar_events.venue',
                 'legal_cases.reference', 'legal_cases.title as case_title', 'legal_cases.court', 'practices.name as practice_name']);
     }
+
+    /** Full paginated hearings list with filters for a confirmed linked Client. */
+    public static function clientHearings(User $user, array $filters): array
+    {
+        $tz = config('workspace.display_timezone');
+        $when = $filters['when'] ?? 'upcoming';
+        $search = trim((string) ($filters['q'] ?? ''));
+        $today = Carbon::now($tz)->startOfDay();
+        $query = DB::table('calendar_events')
+            ->join('legal_cases', 'legal_cases.id', '=', 'calendar_events.legal_case_id')
+            ->join('practice_clients', 'practice_clients.id', '=', 'legal_cases.practice_client_id')
+            ->join('practices', 'practices.id', '=', 'legal_cases.practice_id')
+            ->where('practice_clients.portal_user_id', $user->id)
+            ->whereNotNull('practice_clients.linked_at')
+            ->where('calendar_events.type', 'hearing')
+            ->whereNull('calendar_events.cancelled_at');
+        if ($when === 'past') {
+            $query->where('calendar_events.starts_at', '<', $today->copy()->utc())->orderByDesc('calendar_events.starts_at');
+        } else {
+            $query->where('calendar_events.starts_at', '>=', $today->copy()->utc())->orderBy('calendar_events.starts_at');
+            $days = ['today' => 0, 'week' => 6, 'month' => 29][$when] ?? null;
+            if ($days !== null) {
+                $query->where('calendar_events.starts_at', '<=', $today->copy()->addDays($days)->endOfDay()->utc());
+            }
+        }
+        if ($search !== '') {
+            $like = '%'.addcslashes(mb_strtolower($search), '%_\\').'%';
+            $query->where(function ($q) use ($like) {
+                foreach (['calendar_events.title', 'calendar_events.venue', 'legal_cases.reference', 'legal_cases.title', 'legal_cases.court'] as $column) {
+                    $q->orWhereRaw("lower($column) like ?", [$like]);
+                }
+            });
+        }
+        $list = $query->select('calendar_events.id', 'calendar_events.title', 'calendar_events.starts_at', 'calendar_events.venue', 'calendar_events.legal_case_id',
+            'legal_cases.practice_id', 'legal_cases.reference', 'legal_cases.title as case_title', 'legal_cases.court', 'practices.name as practice_name')
+            ->orderBy('calendar_events.id')->paginate(10, ['*'], 'hearings_page')->withQueryString();
+
+        return ['list' => $list, 'practices' => collect(), 'periods' => self::HEARING_PERIODS, 'filters' => ['when' => $when, 'practice' => 0, 'q' => $search]];
+    }
 }

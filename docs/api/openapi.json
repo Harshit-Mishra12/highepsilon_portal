@@ -2957,6 +2957,62 @@
                 "x-rate-limit": "3 requests per 1 minute(s)"
             }
         },
+        "/hearings": {
+            "get": {
+                "operationId": "get_hearings",
+                "tags": [
+                    "Portal"
+                ],
+                "summary": "Hearings (Portal)",
+                "responses": {
+                    "200": {
+                        "description": "Success. Page endpoints return a PageEnvelope; data and file endpoints return their own body.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PageEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing, expired or revoked token",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Account or role not allowed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
+            }
+        },
         "/lawyer/application": {
             "post": {
                 "operationId": "post_lawyer.application",

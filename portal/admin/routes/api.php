@@ -60,6 +60,7 @@ Route::middleware([ApiAccount::class, PageResponse::class])->group(function () {
         Route::get('/auth/me', [Auth::class, 'me']);
         Route::post('/auth/logout', [Auth::class, 'logout']);
         Route::get('/dashboard', [Portal::class, 'dashboard']);
+        Route::get('/hearings', [Portal::class, 'hearings']);
         Route::post('/verification/resend', [Browser::class, 'resend'])->middleware('throttle:3,1');
         Route::get('/notifications', [Notices::class, 'index']);
         Route::get('/notifications/{id}', [Notices::class, 'open'])->whereNumber('id');

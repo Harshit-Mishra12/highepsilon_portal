@@ -32,6 +32,6 @@ class PlansAndPaginationTest extends TestCase
         $this->assertStringContainsString('…', $html);
         $single = view('platform::partials.pager', ['pager' => new LengthAwarePaginator([1, 2], 2, 10, 1, ['path' => '/x'])])->render();
         $this->assertStringContainsString('Showing 1–2 of 2', $single);
-        $this->assertStringNotContainsString('Next', $single);
+        $this->assertStringContainsString('aria-disabled="true">Next ›', $single);
     }
 }

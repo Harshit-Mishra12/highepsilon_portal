@@ -32,6 +32,16 @@
   var tick = 0; // fallback polling every 8 s; a slow safety poll every 32 s while the socket is live
   setInterval(function () { tick++; if (!live || tick % 4 === 0) poll(); }, 8000);
 
+  var bodyInput = document.getElementById('chat-body');
+  if (bodyInput) {
+    bodyInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        form.requestSubmit ? form.requestSubmit() : form.submit();
+      }
+    });
+  }
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var data = new FormData(form), key = data.get('client_message_id');
