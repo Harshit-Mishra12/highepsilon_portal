@@ -285,14 +285,16 @@ class MeetLinkTest extends TestCase
         $conversation = Chat::forBooking(DB::table('bookings')->find($this->booking($lawyer, $client)), $lawyer->id)->id;
 
         $this->actingAs($lawyer)->get("/messages/$conversation")->assertOk()->assertSee('Send Google Meet link');
-        $this->actingAs($client)->get("/messages/$conversation")->assertOk()->assertDontSee('Send Google Meet link');
-        $this->actingAs($client)->post("/messages/$conversation/meet", ['client_message_id' => (string) Str::uuid()])->assertForbidden();
+        $this->actingAs($client)->get("/messages/$conversation")->assertOk()->assertSee('Send Google Meet link')->assertDontSee('Send a new link');
+        // Both lawyer and client can send the pair's Google Meet link in chat; only the lawyer can replace it.
+        $this->actingAs($client)->post("/messages/$conversation/meet", ['client_message_id' => (string) Str::uuid(), 'replace' => 1])->assertForbidden();
+        $this->actingAs($client)->post("/messages/$conversation/meet", ['client_message_id' => (string) Str::uuid()])->assertRedirect();
 
         $key = (string) Str::uuid();
         $this->actingAs($lawyer)->post("/messages/$conversation/meet", ['client_message_id' => $key])->assertRedirect();
         $this->actingAs($lawyer)->post("/messages/$conversation/meet", ['client_message_id' => $key])->assertRedirect();
         $url = $this->url($lawyer, $client);
-        $this->assertSame(['Join our Google Meet: '.$url], DB::table('messages')->pluck('body')->all());
+        $this->assertSame(['Join our Google Meet: '.$url, 'Join our Google Meet: '.$url], DB::table('messages')->pluck('body')->all());
         $this->actingAs($client)->get("/messages/$conversation")->assertSee('href="'.$url.'"', false);
     }
 

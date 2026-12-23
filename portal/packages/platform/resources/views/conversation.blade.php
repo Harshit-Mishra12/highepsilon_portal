@@ -14,7 +14,7 @@
       <form method="post" action="/messages/{{ $conversation->id }}/meet" class="messenger-meet">@csrf
         <input type="hidden" name="client_message_id" value="{{ \Illuminate\Support\Str::uuid() }}">
         <button class="secondary small">Send Google Meet link</button>
-        <button class="secondary small" name="replace" value="1" title="Generate a fresh meeting link">Send a new link</button>
+        @if(auth()->user()->account_type === 'lawyer')<button class="secondary small" name="replace" value="1" title="Generate a fresh meeting link">Send a new link</button>@endif
       </form>
     @endif
   </header>

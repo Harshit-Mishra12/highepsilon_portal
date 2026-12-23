@@ -211,8 +211,11 @@ class ChatController extends Controller
     }
 
     /** ADR-005: only a lawyer sends meeting links: their own consultation, or a practice conversation they belong to. */
-    private function maySendMeet(User $user, object $conversation): bool
+    private function maySendMeet(User $user, object $conversation, bool $replace = false): bool
     {
+        if ($user->account_type === 'client') {
+            return ! $replace && in_array($conversation->type, ['booking', 'practice_client'], true);
+        }
         if ($user->account_type !== 'lawyer') {
             return false;
         }
@@ -227,31 +230,39 @@ class ChatController extends Controller
     /** One lawyer and one client share the pair's link; anything with more people, or a team, has its own. */
     private function meetUrl(User $user, object $conversation, bool $replace): string
     {
+        $lawyer = $user->account_type === 'lawyer' ? $user->id : null;
         $client = null;
         if ($conversation->type === 'booking') {
+            $lawyer = (int) $conversation->lawyer_id;
             $client = (int) $conversation->client_id;
         } elseif ($conversation->type === 'practice_client') {
             $portal = (int) DB::table('practice_clients')->where('id', $conversation->practice_client_id)->value('portal_user_id');
             $others = array_values(array_diff(Chat::eligible($conversation), [$user->id]));
-            $client = $others === [$portal] ? $portal : null;
+            if ($user->account_type === 'lawyer') {
+                $client = $others === [$portal] ? $portal : null;
+            } elseif ($user->id === $portal && count($others) === 1) {
+                $lawyer = (int) $others[0];
+                $client = $portal;
+            }
         }
-        if (! $client) {
+        if (! $lawyer || ! $client) {
             return MeetLinks::room($conversation->id, $replace);
         }
 
-        return ($replace ? MeetLinks::replace($user->id, $client) : MeetLinks::ensure($user->id, $client))->url;
+        return ($replace ? MeetLinks::replace($lawyer, $client) : MeetLinks::ensure($lawyer, $client))->url;
     }
 
     public function meet(Request $request, int $id)
     {
         $conversation = $this->conversation($request, $id);
         $user = $request->user();
-        abort_unless($this->maySendMeet($user, $conversation), 403, 'Only a lawyer can send a meeting link.');
+        $data = $request->validate(['client_message_id' => 'required|uuid', 'replace' => 'nullable|boolean']);
+        $replace = $request->boolean('replace');
+        abort_unless($this->maySendMeet($user, $conversation, $replace), 403, $replace ? 'Only a lawyer can replace a meeting link.' : 'You cannot send a meeting link here.');
         abort_unless(MeetLinks::enabled(), 503, 'Google Meet links are not switched on.');
-        if ($conversation->type !== 'booking') {
+        if ($user->account_type === 'lawyer' && $conversation->type !== 'booking') {
             Access::membership($user, $conversation->practice_id, true);
         }
-        $data = $request->validate(['client_message_id' => 'required|uuid', 'replace' => 'nullable|boolean']);
         // A double press carries the same key: one link, one message.
         if (! DB::table('messages')->where(['sender_id' => $user->id, 'client_message_id' => $data['client_message_id']])->exists()) {
             try {
