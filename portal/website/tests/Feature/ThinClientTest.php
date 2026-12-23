@@ -146,4 +146,10 @@ class ThinClientTest extends TestCase
         $this->signedIn()->post('/logout')->assertRedirect('/login')->assertSessionMissing('backend.token');
         Http::assertSent(fn (Request $r) => $r->url() === 'https://backend.test/api/v1/auth/logout' && $r->hasHeader('Authorization', 'Bearer secret-token'));
     }
+
+    public function test_public_privacy_and_terms_pages_render_and_link_in_footer(): void
+    {
+        $this->get('/privacy')->assertOk()->assertSee('Privacy Policy')->assertSee('href="/terms"', false);
+        $this->get('/terms')->assertOk()->assertSee('Terms of Service')->assertSee('href="/privacy"', false);
+    }
 }

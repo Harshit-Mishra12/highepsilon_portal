@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\Route;
  */
 
 Route::get('/', fn () => view('home'));
+Route::view('/privacy', 'privacy')->name('privacy');
+Route::view('/terms', 'terms')->name('terms');
 Route::get('/lawyer', fn () => redirect(auth()->check() ? '/dashboard' : '/login'));
 Route::get('/client', fn () => redirect(auth()->check() ? '/dashboard' : '/login'));
 
