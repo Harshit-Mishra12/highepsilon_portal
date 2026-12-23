@@ -119,4 +119,58 @@ final class Dashboard
             'confirmations' => DB::table('confirmation_requests')->where(['client_user_id' => $user->id, 'status' => 'pending'])->count(),
         ];
     }
+
+    /** Compact list of hearings in the next 3 days (today + 2 days in IST) for a lawyer/staff user. */
+    public static function hearingsThreeDays(User $user)
+    {
+        $tz = config('workspace.display_timezone');
+        $start = Carbon::now($tz)->startOfDay()->utc();
+        $end = Carbon::now($tz)->addDays(2)->endOfDay()->utc();
+        $cases = collect();
+        foreach (DB::table('memberships')->where(['user_id' => $user->id, 'status' => 'active'])->pluck('practice_id') as $practiceId) {
+            try {
+                $member = PracticeAccess::membership($user, $practiceId);
+            } catch (HttpException) {
+                continue;
+            }
+            if (PracticeAccess::allows($member, 'case_records')) {
+                $cases = $cases->merge(PracticeAccess::cases($user, $member)->pluck('legal_cases.id'));
+            }
+        }
+        if ($cases->isEmpty()) {
+            return collect();
+        }
+
+        return DB::table('calendar_events')->join('legal_cases', 'legal_cases.id', '=', 'calendar_events.legal_case_id')
+            ->join('practices', 'practices.id', '=', 'legal_cases.practice_id')
+            ->whereIn('calendar_events.legal_case_id', $cases)
+            ->where('calendar_events.type', 'hearing')->whereNull('calendar_events.cancelled_at')
+            ->whereBetween('calendar_events.starts_at', [$start, $end])
+            ->orderBy('calendar_events.starts_at')
+            ->limit(15)
+            ->get(['calendar_events.id', 'calendar_events.title', 'calendar_events.starts_at', 'calendar_events.venue', 'calendar_events.legal_case_id',
+                'legal_cases.practice_id', 'legal_cases.reference', 'legal_cases.title as case_title', 'legal_cases.court', 'practices.name as practice_name']);
+    }
+
+    /** Compact list of hearings in the next 3 days (today + 2 days in IST) for a confirmed linked Client. */
+    public static function clientHearingsThreeDays(User $user)
+    {
+        $tz = config('workspace.display_timezone');
+        $start = Carbon::now($tz)->startOfDay()->utc();
+        $end = Carbon::now($tz)->addDays(2)->endOfDay()->utc();
+
+        return DB::table('calendar_events')
+            ->join('legal_cases', 'legal_cases.id', '=', 'calendar_events.legal_case_id')
+            ->join('practice_clients', 'practice_clients.id', '=', 'legal_cases.practice_client_id')
+            ->join('practices', 'practices.id', '=', 'legal_cases.practice_id')
+            ->where('practice_clients.portal_user_id', $user->id)
+            ->whereNotNull('practice_clients.linked_at')
+            ->where('calendar_events.type', 'hearing')
+            ->whereNull('calendar_events.cancelled_at')
+            ->whereBetween('calendar_events.starts_at', [$start, $end])
+            ->orderBy('calendar_events.starts_at')
+            ->limit(15)
+            ->get(['calendar_events.id', 'calendar_events.title', 'calendar_events.starts_at', 'calendar_events.venue',
+                'legal_cases.reference', 'legal_cases.title as case_title', 'legal_cases.court', 'practices.name as practice_name']);
+    }
 }

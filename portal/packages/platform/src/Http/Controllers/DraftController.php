@@ -543,6 +543,51 @@ class DraftController extends Controller
         return back()->with('status', 'Final PDF added to the case files. Share it from the case page if the Client should receive it.');
     }
 
+    public function shareOutputWithClient(Request $request, int $practice, int $id, int $output)
+    {
+        [$member, $draft, $record] = $this->output($request, $practice, $id, $output);
+        Access::membership($request->user(), $practice, true);
+        Access::require($member, 'share');
+        abort_unless($draft->legal_case_id, 422, 'Only case drafts can be shared with a Client.');
+        $request->validate(['confirm_recipient' => 'accepted']);
+        $caseRecord = DB::table('legal_cases')->where(['id' => $draft->legal_case_id, 'practice_id' => $practice])->first();
+        abort_unless($caseRecord, 404);
+        $client = DB::table('practice_clients')->find($caseRecord->practice_client_id);
+        abort_unless($client && $client->portal_user_id && $client->linked_at, 409, 'The Client must confirm the account link first.');
+        abort_unless(Storage::disk('local')->exists($record->path), 404);
+
+        DB::transaction(function () use ($request, $practice, $id, $draft, $record, $client) {
+            $file = DB::table('stored_files')
+                ->where(['legal_case_id' => $draft->legal_case_id, 'sha256' => $record->artifact_sha256, 'source' => 'rendered'])
+                ->whereNull('deleted_at')
+                ->first();
+            if (! $file) {
+                $path = 'files/'.Str::uuid().'.pdf';
+                Storage::disk('local')->copy($record->path, $path);
+                $fid = DB::table('stored_files')->insertGetId([
+                    'owner_id' => $request->user()->id, 'practice_id' => $practice, 'legal_case_id' => $draft->legal_case_id, 'scope' => 'case',
+                    'source' => 'rendered', 'path' => $path, 'original_name' => 'draft-'.$id.'-r'.$record->revision.'.pdf',
+                    'mime' => 'application/pdf', 'size' => Storage::disk('local')->size($path),
+                    'sha256' => $record->artifact_sha256, 'scan_status' => 'clean', 'tags' => '["final output"]',
+                    'created_at' => now(), 'updated_at' => now(),
+                ]);
+                Audit::record($request->user()->id, 'file.created_from_final_output', 'stored_file', $fid);
+            } else {
+                $fid = $file->id;
+            }
+            abort_if(DB::table('file_shares')->where(['stored_file_id' => $fid, 'recipient_user_id' => $client->portal_user_id])->whereNull('revoked_at')->exists(), 409, 'Already shared with this Client.');
+            $share = DB::table('file_shares')->insertGetId([
+                'stored_file_id' => $fid, 'granted_by' => $request->user()->id, 'direction' => 'to_client',
+                'recipient_user_id' => $client->portal_user_id, 'legal_case_id' => $draft->legal_case_id,
+                'created_at' => now(), 'updated_at' => now(),
+            ]);
+            Audit::record($request->user()->id, 'file.shared', 'file_share', $share);
+            Notices::send($client->portal_user_id, 'file.shared.'.$share, 'A practice shared a document with you.', '/files');
+        });
+
+        return back()->with('status', 'Final PDF shared with the confirmed Client.');
+    }
+
     // ---- signature images (any active account, own images only) ------------
 
     public function signatures(Request $request)

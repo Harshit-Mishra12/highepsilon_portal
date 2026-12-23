@@ -30,6 +30,7 @@
 @endif
 @if($b->status === 'needs_resolution')<p class="hint">An administrator will decide this booking. Earnings stay on hold meanwhile.</p>@endif
 @if($booked || $b->provider_ref)<div class="booking-actions">
+@if($booked && $b->contact_phone)<span class="hint"><strong>Contact phone:</strong> {{ $b->contact_phone }}</span>@endif
 @if($booked)<form method="post" action="/messages/booking/{{ $b->id }}">@csrf<button class="secondary small">Message</button></form>@include('platform::partials.whatsapp-contact', ['phone' => $b->contact_phone, 'label' => 'WhatsApp'])@endif
 @if(! $b->meet_url && $b->meet_allowed && $meet)<form method="post" action="/bookings/{{ $b->id }}/meet-link">@csrf<button class="small">Create Google Meet link</button></form>@endif
 @if($role === 'lawyer' && $booked && $practice && ! $b->client_link)<form method="post" action="/bookings/{{ $b->id }}/add-client">@csrf<button class="small">Add as my client</button></form>@endif

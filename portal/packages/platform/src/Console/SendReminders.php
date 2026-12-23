@@ -14,7 +14,7 @@ class SendReminders extends Command
 
     public function handle(): int
     {
-        $sent = Reminders::dispatchDue();
+        $sent = Reminders::dispatchDue() + Reminders::dispatchTodayHearings();
         Health::beat('scheduler');
         $this->info($sent.' reminder(s) sent.');
 

@@ -128,11 +128,25 @@ class ProfileController extends Controller
     public function availability(Request $request)
     {
         $this->lawyer($request);
-        $slots = DB::table('availability_slots')->where('user_id', $request->user()->id)->where('ends_at', '>', now())->orderBy('starts_at')->get();
+        $filters = $request->validate([
+            'from_date' => 'nullable|date_format:Y-m-d',
+            'to_date' => 'nullable|date_format:Y-m-d|after_or_equal:from_date',
+        ]);
+        $tz = config('workspace.display_timezone');
+        $query = DB::table('availability_slots')->where('user_id', $request->user()->id)->where('ends_at', '>', now());
+        if (! empty($filters['from_date'])) {
+            $fromUtc = Carbon::createFromFormat('Y-m-d', $filters['from_date'], $tz)->startOfDay()->utc();
+            $query->where('starts_at', '>=', $fromUtc);
+        }
+        if (! empty($filters['to_date'])) {
+            $toUtc = Carbon::createFromFormat('Y-m-d', $filters['to_date'], $tz)->addDay()->startOfDay()->utc();
+            $query->where('starts_at', '<', $toUtc);
+        }
+        $slots = $query->orderBy('starts_at')->get();
         $profile = DB::table('lawyer_profiles')->where('user_id', $request->user()->id)->first();
         $draft = $profile ? json_decode($profile->published ?? $profile->draft, true) : [];
 
-        return view('platform::availability', ['slots' => $slots, 'draft' => $draft, 'modes' => self::MODES, 'approved' => $this->approved($request->user()->id)]);
+        return view('platform::availability', ['slots' => $slots, 'draft' => $draft, 'modes' => self::MODES, 'approved' => $this->approved($request->user()->id), 'filters' => $filters]);
     }
 
     public function addSlot(Request $request)
@@ -157,6 +171,115 @@ class ProfileController extends Controller
         });
 
         return back()->with('status', 'Availability saved. The fee shown is fixed for this slot even if your profile fee changes later.');
+    }
+
+    public function addBulkSlots(Request $request)
+    {
+        $this->lawyer($request);
+        abort_unless($this->approved($request->user()->id), 403, 'Credential approval is required.');
+        $data = $request->validate([
+            'start_date' => 'required|date_format:Y-m-d',
+            'end_date' => 'required|date_format:Y-m-d|after_or_equal:start_date',
+            'window_start' => 'required|date_format:H:i',
+            'window_end' => 'required|date_format:H:i',
+            'duration' => 'required|integer|min:15|max:240',
+            'days' => 'nullable|array',
+            'days.*' => 'integer|between:0,6',
+            'mode' => 'required|in:'.implode(',', array_keys(self::MODES)),
+            'fee' => 'required|string|max:20',
+        ]);
+        $fee = Money::minor($data['fee']);
+        abort_unless($fee >= 0, 422);
+
+        $tz = config('workspace.display_timezone');
+        $firstDay = Carbon::createFromFormat('Y-m-d', $data['start_date'], $tz)->startOfDay();
+        $lastDay = Carbon::createFromFormat('Y-m-d', $data['end_date'], $tz)->startOfDay();
+        abort_unless($firstDay->diffInDays($lastDay) <= 90, 422, 'Date range cannot exceed 90 days at once.');
+
+        $duration = (int) $data['duration'];
+        $sampleStart = Carbon::createFromFormat('Y-m-d H:i', $data['start_date'].' '.$data['window_start'], $tz);
+        $sampleEnd = Carbon::createFromFormat('Y-m-d H:i', $data['start_date'].' '.$data['window_end'], $tz);
+        abort_unless($sampleEnd->greaterThanOrEqualTo($sampleStart->copy()->addMinutes($duration)), 422, 'End time must allow at least one slot of the chosen duration.');
+
+        $allowedDays = ! empty($data['days']) ? array_map('intval', $data['days']) : [0, 1, 2, 3, 4, 5, 6];
+        $candidates = [];
+        for ($day = $firstDay->copy(); $day->lte($lastDay); $day->addDay()) {
+            if (! in_array($day->dayOfWeek, $allowedDays, true)) {
+                continue;
+            }
+            $cursor = Carbon::createFromFormat('Y-m-d H:i', $day->format('Y-m-d').' '.$data['window_start'], $tz);
+            $limit = Carbon::createFromFormat('Y-m-d H:i', $day->format('Y-m-d').' '.$data['window_end'], $tz);
+            while ($cursor->copy()->addMinutes($duration)->lte($limit)) {
+                $starts = $cursor->copy()->utc();
+                $ends = $cursor->copy()->addMinutes($duration)->utc();
+                if ($starts->isFuture()) {
+                    $candidates[] = ['starts' => $starts, 'ends' => $ends];
+                }
+                $cursor->addMinutes($duration);
+            }
+        }
+        abort_unless(count($candidates) > 0, 422, 'No future time slots matched the selected dates, days and time window.');
+
+        $result = DB::transaction(function () use ($request, $candidates, $data, $fee) {
+            DB::table('users')->where('id', $request->user()->id)->lockForUpdate()->first();
+            $created = 0;
+            $skipped = 0;
+            $firstId = null;
+            foreach ($candidates as $slot) {
+                $overlaps = DB::table('availability_slots')->where('user_id', $request->user()->id)
+                    ->whereIn('status', ['open', 'reserved', 'booked'])
+                    ->where('starts_at', '<', $slot['ends'])->where('ends_at', '>', $slot['starts'])->exists();
+                if ($overlaps) {
+                    $skipped++;
+                    continue;
+                }
+                $id = DB::table('availability_slots')->insertGetId([
+                    'user_id' => $request->user()->id, 'starts_at' => $slot['starts'], 'ends_at' => $slot['ends'],
+                    'mode' => $data['mode'], 'fee_minor' => $fee, 'currency' => 'INR', 'status' => 'open',
+                    'created_at' => now(), 'updated_at' => now(),
+                ]);
+                $firstId ??= $id;
+                $created++;
+            }
+            if ($firstId) {
+                Audit::record($request->user()->id, 'availability.bulk_created', 'availability_slot', $firstId);
+            }
+
+            return ['created' => $created, 'skipped' => $skipped];
+        });
+
+        abort_unless($result['created'] > 0, 409, 'All matching time slots overlap existing availability.');
+        $message = $result['created'].' time slot(s) added.'
+            .($result['skipped'] > 0 ? ' '.$result['skipped'].' overlapping slot(s) were skipped.' : '');
+
+        return back()->with('status', $message);
+    }
+
+    public function editSlot(Request $request, int $id)
+    {
+        $this->lawyer($request);
+        abort_unless($this->approved($request->user()->id), 403, 'Credential approval is required.');
+        $data = $request->validate([
+            'date' => 'required|date_format:Y-m-d',
+            'start' => 'required|date_format:H:i',
+            'duration' => 'required|integer|min:15|max:240',
+        ]);
+        $starts = Carbon::createFromFormat('Y-m-d H:i', $data['date'].' '.$data['start'], config('workspace.display_timezone'))->utc();
+        $ends = $starts->copy()->addMinutes((int) $data['duration']);
+        abort_unless($starts->isFuture(), 422, 'Availability must be in the future.');
+
+        DB::transaction(function () use ($request, $id, $starts, $ends) {
+            DB::table('users')->where('id', $request->user()->id)->lockForUpdate()->first();
+            $slot = DB::table('availability_slots')->where(['id' => $id, 'user_id' => $request->user()->id])->lockForUpdate()->first();
+            abort_unless($slot && $slot->status === 'open', 409, 'Only open unbooked slots can be edited.');
+            abort_if(DB::table('availability_slots')->where('user_id', $request->user()->id)->where('id', '!=', $id)
+                ->whereIn('status', ['open', 'reserved', 'booked'])
+                ->where('starts_at', '<', $ends)->where('ends_at', '>', $starts)->exists(), 409, 'This time overlaps existing availability.');
+            DB::table('availability_slots')->where('id', $id)->update(['starts_at' => $starts, 'ends_at' => $ends, 'updated_at' => now()]);
+            Audit::record($request->user()->id, 'availability.updated', 'availability_slot', $id);
+        });
+
+        return back()->with('status', 'Slot date and time updated.');
     }
 
     public function cancelSlot(Request $request, int $id)
@@ -184,7 +307,7 @@ class ProfileController extends Controller
             'language' => 'nullable|string|max:100', 'court' => 'nullable|string|max:100', 'mode' => 'nullable|in:'.implode(',', array_keys(self::MODES))]);
         $profiles = self::listed()->when($data['city'] ?? null, fn ($q, $v) => $q->where('lawyer_profiles.city', $v))
             ->when($data['district'] ?? null, fn ($q, $v) => $q->where('lawyer_profiles.district', $v))->orderBy('lawyer_profiles.id')->get()
-            ->map(fn ($row) => [...json_decode($row->published, true), 'public_id' => $row->public_id])
+            ->map(fn ($row) => [...collect(json_decode($row->published, true))->except('public_phone')->all(), 'public_id' => $row->public_id])
             ->filter(fn ($p) => self::contains([$p['display_name']], $data['name'] ?? null)
                 && self::contains($p['legal_areas'], $data['area'] ?? null) && self::contains($p['languages'], $data['language'] ?? null)
                 && self::contains($p['courts'], $data['court'] ?? null) && (empty($data['mode']) || in_array($data['mode'], $p['consultation_modes'], true)))->values();
@@ -207,7 +330,7 @@ class ProfileController extends Controller
         abort_unless($row, 404);
         $slots = DB::table('availability_slots')->where(['user_id' => $row->user_id, 'status' => 'open'])->where('starts_at', '>', now())->orderBy('starts_at')->limit(20)->get();
 
-        return view('platform::lawyer-public', ['profile' => json_decode($row->published, true), 'publicId' => $row->public_id, 'slots' => $slots, 'modes' => self::MODES,
+        return view('platform::lawyer-public', ['profile' => collect(json_decode($row->published, true))->except('public_phone')->all(), 'publicId' => $row->public_id, 'slots' => $slots, 'modes' => self::MODES,
             'bookable' => Payments::enabled() && auth()->check() && auth()->user()->account_type === 'client' && auth()->user()->hasVerifiedEmail()]);
     }
 }

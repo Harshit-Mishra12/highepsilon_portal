@@ -17,7 +17,7 @@
 <form method="post" action="{{ $base }}" class="card" id="draft-form">@csrf
 <h3>1. Fill in your details</h3>
 <input type="hidden" name="base_revision" value="{{ $rev }}"><input type="hidden" name="change_key" value="{{ (string) \Illuminate\Support\Str::uuid() }}">
-<label>Title<input name="title" value="{{ $revision->title }}" required maxlength="200"></label>
+<label>Title<input name="title" value="{{ $revision->title }}" required maxlength="200" data-dictation-target></label>
 @if($template)
 @foreach($template->fields as $field)
 @if($field['type'] === 'repeat')

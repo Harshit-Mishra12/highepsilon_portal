@@ -27,7 +27,7 @@ build PL-06 and does not replace it on paper. Get written approval before offeri
   Hiding a link in the portal (cancelled booking, replaced link) does not close the Meet room.
 - No call status or duration is recorded. A call never completes a booking or releases money.
 - Audio calls are the same link with the camera off.
-- The mobile apps receive `meet_url` in the bookings API but have no button yet.
+- The mobile app shows Join and lawyer send-link controls (14 December 2026; emulator-checked with the simulator, not yet published to phones).
 
 ## Settings (Admin application only)
 

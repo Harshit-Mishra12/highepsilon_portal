@@ -25,3 +25,5 @@ Date: 9 December 2026. Built from `admin/routes/api.php` page routes against `we
 | Account deletion | Verified (automated) | **Missing** | Backlog MOB-DELETE |
 | Credential upload / status | Verified (automated) | **Missing** | Backlog MOB-CRED |
 | Calls | Deferred | Deferred | Needs TURN (OI-7) |
+
+14 December 2026 emulator pass (Meet links, bookings, chat, alerts, client My documents, cases, drafts): see docs/plan/mobile/STATUS.md.

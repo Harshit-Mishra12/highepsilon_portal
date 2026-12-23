@@ -49,8 +49,199 @@
     consent.addEventListener('change', function () { sessionStorage.setItem('dictation-consent', consent.checked ? '1' : '0'); start.disabled = !consent.checked || !Recognition; });
   }
   var lastTarget = editor || form.querySelector('[data-dictation-target]');
-  form.addEventListener('focusin', function (e) { if (e.target.matches('[data-dictation-target]')) lastTarget = e.target; });
-  if (editor) editor.addEventListener('focus', function () { lastTarget = editor; });
+  var kbTarget = lastTarget;
+  var savedRange = null;
+  function saveEditorSelection() {
+    if (!editor) return;
+    var sel = window.getSelection();
+    if (sel && sel.rangeCount > 0) {
+      var r = sel.getRangeAt(0);
+      if (editor.contains(r.commonAncestorContainer)) savedRange = r.cloneRange();
+    }
+  }
+  function targetLabel(el) {
+    if (!el) return 'None';
+    if (el === editor) return 'Body';
+    if (el === text) return 'Dictation transcript';
+    var lbl = el.closest('label');
+    if (lbl && lbl.firstChild && lbl.firstChild.nodeType === 3) return lbl.firstChild.textContent.trim();
+    return el.getAttribute('name') || 'Field';
+  }
+  var kbTargetEl = document.getElementById('hindi-kb-target');
+  function updateKbLabel() { if (kbTargetEl) kbTargetEl.textContent = 'Typing into: ' + targetLabel(kbTarget); }
+
+  form.addEventListener('focusin', function (e) {
+    if (e.target.matches('[data-dictation-target]')) { lastTarget = e.target; kbTarget = e.target; updateKbLabel(); }
+    else if (e.target === text) { kbTarget = text; updateKbLabel(); }
+  });
+  if (editor) {
+    editor.addEventListener('focus', function () { lastTarget = editor; kbTarget = editor; updateKbLabel(); saveEditorSelection(); });
+    editor.addEventListener('keyup', saveEditorSelection);
+    editor.addEventListener('mouseup', saveEditorSelection);
+  }
+  if (text) text.addEventListener('focus', function () { kbTarget = text; updateKbLabel(); });
+  updateKbLabel();
+
+  // ---- Hindi Virtual Keyboard & Smart Phonetic Helper ----
+  var kbToggle = document.getElementById('hindi-kb-toggle');
+  var kbPanel = document.getElementById('hindi-kb');
+  var kbKeys = document.getElementById('hindi-kb-keys');
+  var phInput = document.getElementById('hindi-phonetic-input');
+  var phPreview = document.getElementById('hindi-phonetic-preview');
+  var phInsert = document.getElementById('hindi-phonetic-insert');
+
+  function insertIntoTarget(target, str) {
+    if (!target || !str) return;
+    if (target === editor) {
+      editor.focus();
+      var sel = window.getSelection();
+      if (savedRange && editor.contains(savedRange.commonAncestorContainer)) {
+        sel.removeAllRanges();
+        sel.addRange(savedRange);
+      }
+      document.execCommand('insertText', false, str);
+      saveEditorSelection();
+      if (source) source.value = editor.innerHTML;
+    } else {
+      target.focus();
+      var startPos = typeof target.selectionStart === 'number' ? target.selectionStart : target.value.length;
+      var endPos = typeof target.selectionEnd === 'number' ? target.selectionEnd : startPos;
+      target.value = target.value.slice(0, startPos) + str + target.value.slice(endPos);
+      var nextPos = startPos + str.length;
+      if (typeof target.setSelectionRange === 'function') target.setSelectionRange(nextPos, nextPos);
+    }
+    dirty = true;
+  }
+
+  function backspaceTarget(target) {
+    if (!target) return;
+    if (target === editor) {
+      editor.focus();
+      var sel = window.getSelection();
+      if (savedRange && editor.contains(savedRange.commonAncestorContainer)) {
+        sel.removeAllRanges();
+        sel.addRange(savedRange);
+      }
+      document.execCommand('delete', false, null);
+      saveEditorSelection();
+      if (source) source.value = editor.innerHTML;
+    } else {
+      target.focus();
+      var s = typeof target.selectionStart === 'number' ? target.selectionStart : target.value.length;
+      var e = typeof target.selectionEnd === 'number' ? target.selectionEnd : s;
+      if (s !== e) {
+        target.value = target.value.slice(0, s) + target.value.slice(e);
+        target.setSelectionRange(s, s);
+      } else if (s > 0) {
+        target.value = target.value.slice(0, s - 1) + target.value.slice(s);
+        target.setSelectionRange(s - 1, s - 1);
+      }
+    }
+    dirty = true;
+  }
+
+  // Phonetic Roman-to-Devanagari transliterator for fast Hinglish typing
+  function toDevanagari(input) {
+    var vowels = { aa: 'आ', A: 'आ', ii: 'ई', ee: 'ई', I: 'ई', uu: 'ऊ', oo: 'ऊ', U: 'ऊ', ai: 'ऐ', au: 'औ', ou: 'औ', ri: 'ऋ', a: 'अ', i: 'इ', u: 'उ', e: 'ए', o: 'ओ' };
+    var matras = { aa: 'ा', A: 'ा', ii: 'ी', ee: 'ी', I: 'ी', uu: 'ू', oo: 'ू', U: 'ू', ai: 'ै', au: 'ौ', ou: 'ौ', ri: 'ृ', a: '', i: 'ि', u: 'ु', e: 'े', o: 'ो' };
+    var cons = {
+      ksh: 'क्ष', gya: 'ज्ञ', shr: 'श्र', kh: 'ख', gh: 'घ', ng: 'ङ', chh: 'छ', ch: 'च', jh: 'झ', nj: 'ञ',
+      Th: 'ठ', Dh: 'ढ', th: 'थ', dh: 'ध', ph: 'फ', bh: 'भ', sh: 'श', Sh: 'ष',
+      k: 'क', g: 'ग', c: 'च', j: 'ज', T: 'ट', D: 'ड', N: 'ण', t: 'त', d: 'द', n: 'न',
+      p: 'प', f: 'फ', b: 'ब', m: 'म', y: 'य', r: 'र', l: 'ल', v: 'व', w: 'व', s: 'स', h: 'ह',
+      q: 'क़', x: 'क्स', z: 'ज़', R: 'ड़'
+    };
+    var out = '', i = 0, len = input.length;
+    while (i < len) {
+      var ch = input[i];
+      if (!/[a-zA-Z]/.test(ch)) { out += ch; i++; continue; }
+      if (ch === 'M') { out += 'ं'; i++; continue; }
+      if (ch === 'H') { out += 'ः'; i++; continue; }
+      var matchedC = null;
+      for (var cl = 3; cl >= 1; cl--) {
+        var subC = input.slice(i, i + cl);
+        if (cons[subC]) { matchedC = subC; break; }
+      }
+      if (matchedC) {
+        out += cons[matchedC];
+        i += matchedC.length;
+        var matchedV = null;
+        for (var vl = 2; vl >= 1; vl--) {
+          var subV = input.slice(i, i + vl);
+          if (Object.prototype.hasOwnProperty.call(matras, subV)) { matchedV = subV; break; }
+        }
+        if (matchedV) {
+          out += matras[matchedV];
+          i += matchedV.length;
+        } else if (i < len && /[a-zA-Z]/.test(input[i])) {
+          out += '्';
+        }
+      } else {
+        var matchedIndV = null;
+        for (var ivl = 2; ivl >= 1; ivl--) {
+          var subIV = input.slice(i, i + ivl);
+          if (vowels[subIV]) { matchedIndV = subIV; break; }
+        }
+        if (matchedIndV) { out += vowels[matchedIndV]; i += matchedIndV.length; }
+        else { out += ch; i++; }
+      }
+    }
+    return out;
+  }
+
+  if (kbToggle && kbPanel && kbKeys) {
+    var rows = [
+      ['अ','आ','इ','ई','उ','ऊ','ऋ','ए','ऐ','ओ','औ','अं','अः'],
+      ['ा','ि','ी','ु','ू','ृ','े','ै','ो','ौ','ं','ः','ँ','्','़'],
+      ['क','ख','ग','घ','ङ','च','छ','ज','झ','ञ','ट','ठ','ड','ढ','ण'],
+      ['त','थ','द','ध','न','प','फ','ब','भ','म','य','र','ल','व'],
+      ['श','ष','स','ह','क्ष','त्र','ज्ञ','श्र','ड़','ढ़','।','॥',',','.','?'],
+      ['०','१','२','३','४','५','६','७','८','९','Space','Backspace','Enter']
+    ];
+    rows.forEach(function (row) {
+      var rowEl = document.createElement('div');
+      rowEl.className = 'hindi-kb-row';
+      row.forEach(function (key) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'hindi-kb-key' + (key.length > 2 ? ' wide' : '');
+        btn.textContent = key;
+        btn.addEventListener('mousedown', function (e) { e.preventDefault(); });
+        btn.addEventListener('click', function () {
+          if (!kbTarget) kbTarget = lastTarget || editor || text;
+          if (key === 'Backspace') backspaceTarget(kbTarget);
+          else if (key === 'Space') insertIntoTarget(kbTarget, ' ');
+          else if (key === 'Enter') insertIntoTarget(kbTarget, '\n');
+          else insertIntoTarget(kbTarget, key);
+        });
+        rowEl.appendChild(btn);
+      });
+      kbKeys.appendChild(rowEl);
+    });
+    kbToggle.addEventListener('click', function () {
+      kbPanel.hidden = !kbPanel.hidden;
+      kbToggle.textContent = kbPanel.hidden ? 'Open Hindi keyboard' : 'Close Hindi keyboard';
+      updateKbLabel();
+    });
+    if (phInput && phPreview && phInsert) {
+      var syncPhonetic = function () { phPreview.textContent = phInput.value ? '→ ' + toDevanagari(phInput.value) : ''; };
+      phInput.addEventListener('input', syncPhonetic);
+      var commitPhonetic = function (suffix) {
+        var converted = toDevanagari(phInput.value.trim());
+        if (!converted) return;
+        insertIntoTarget(kbTarget || lastTarget || editor || text, converted + (suffix || ''));
+        phInput.value = ''; syncPhonetic();
+      };
+      phInput.addEventListener('keydown', function (e) {
+        if (e.key === ' ' || e.key === 'Enter') {
+          e.preventDefault();
+          commitPhonetic(e.key === ' ' ? ' ' : '');
+        }
+      });
+      phInsert.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      phInsert.addEventListener('click', function () { commitPhonetic(''); });
+    }
+  }
 
   insert.addEventListener('click', function () {
     var value = text.value.trim(); if (!value || !lastTarget) return;

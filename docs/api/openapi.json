@@ -1064,6 +1064,62 @@
                 ]
             }
         },
+        "/availability/bulk": {
+            "post": {
+                "operationId": "post_availability.bulk",
+                "tags": [
+                    "Profile"
+                ],
+                "summary": "Add Bulk Slots (Profile)",
+                "responses": {
+                    "200": {
+                        "description": "Success. Page endpoints return a PageEnvelope; data and file endpoints return their own body.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PageEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing, expired or revoked token",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Account or role not allowed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
+            }
+        },
         "/availability/{id}/cancel": {
             "post": {
                 "operationId": "post_availability._id_.cancel",
@@ -1071,6 +1127,72 @@
                     "Profile"
                 ],
                 "summary": "Cancel Slot (Profile)",
+                "responses": {
+                    "200": {
+                        "description": "Success. Page endpoints return a PageEnvelope; data and file endpoints return their own body.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PageEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing, expired or revoked token",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Account or role not allowed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
+            }
+        },
+        "/availability/{id}/edit": {
+            "post": {
+                "operationId": "post_availability._id_.edit",
+                "tags": [
+                    "Profile"
+                ],
+                "summary": "Edit Slot (Profile)",
                 "responses": {
                     "200": {
                         "description": "Success. Page endpoints return a PageEnvelope; data and file endpoints return their own body.",
@@ -7108,6 +7230,88 @@
                     "Draft"
                 ],
                 "summary": "To Case Files (Draft)",
+                "responses": {
+                    "200": {
+                        "description": "Success. Page endpoints return a PageEnvelope; data and file endpoints return their own body.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PageEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing, expired or revoked token",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Account or role not allowed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "practice",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "output",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
+            }
+        },
+        "/practices/{practice}/drafts/{id}/outputs/{output}/share": {
+            "post": {
+                "operationId": "post_practices._practice_.drafts._id_.outputs._output_.share",
+                "tags": [
+                    "Draft"
+                ],
+                "summary": "Share Output With Client (Draft)",
                 "responses": {
                     "200": {
                         "description": "Success. Page endpoints return a PageEnvelope; data and file endpoints return their own body.",

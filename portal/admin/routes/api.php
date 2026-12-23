@@ -78,6 +78,8 @@ Route::middleware([ApiAccount::class, PageResponse::class])->group(function () {
             Route::post('/profile/visibility', [Profiles::class, 'visibility']);
             Route::get('/availability', [Profiles::class, 'availability']);
             Route::post('/availability', [Profiles::class, 'addSlot']);
+            Route::post('/availability/bulk', [Profiles::class, 'addBulkSlots']);
+            Route::post('/availability/{id}/edit', [Profiles::class, 'editSlot']);
             Route::post('/availability/{id}/cancel', [Profiles::class, 'cancelSlot']);
             Route::get('/files', [Files::class, 'index']);
             Route::post('/files', [Files::class, 'upload'])->middleware('throttle:20,1');
@@ -184,6 +186,7 @@ Route::middleware([ApiAccount::class, PageResponse::class])->group(function () {
                     Route::post('/revisions/{revision}/finalise', [Drafts::class, 'finalise'])->whereNumber('revision')->middleware('throttle:20,1');
                     Route::get('/outputs/{output}', [Drafts::class, 'download'])->whereNumber('output');
                     Route::post('/outputs/{output}/case-file', [Drafts::class, 'toCaseFiles'])->whereNumber('output');
+                    Route::post('/outputs/{output}/share', [Drafts::class, 'shareOutputWithClient'])->whereNumber('output');
                 });
                 Route::get('/groups', [Chat::class, 'groups']);
                 Route::post('/groups', [Chat::class, 'createGroup']);

@@ -21,7 +21,7 @@
 @if($current)
 <form method="post" action="{{ $base }}" class="card" id="draft-form">@csrf
 <input type="hidden" name="base_revision" value="{{ $rev }}"><input type="hidden" name="change_key" value="{{ (string) \Illuminate\Support\Str::uuid() }}">
-<label>Title<input name="title" value="{{ $revision->title }}" required maxlength="200"></label>
+<label>Title<input name="title" value="{{ $revision->title }}" required maxlength="200" data-dictation-target></label>
 @if($template)<fieldset><legend>Format details</legend>
 @foreach($template->fields as $field)
 @if($field['type'] === 'repeat')
@@ -41,7 +41,7 @@
 @if($template)<p class="hint">Placeholders like <code>@{{ field_key }}</code> are filled from the format details above when the PDF is produced.</p>@endif
 @else<p class="hint">Deed text comes from the approved format and cannot be edited here; correct the details above instead.</p>@endif
 @include('platform::partials.dictation')
-<label>Private preparation notes (never printed or shared)<textarea name="private_notes" rows="4">{{ $revision->private_notes }}</textarea></label>
+<label>Private preparation notes (never printed or shared)<textarea name="private_notes" rows="4" data-dictation-target>{{ $revision->private_notes }}</textarea></label>
 <button>Save as new revision</button></form>
 @else
 <div class="card"><h3>Revision {{ $rev }} (read only)</h3><p class="hint">Older revisions are kept unchanged. Open the latest revision to edit.</p>@if($revision->private_notes)<p><strong>Private notes:</strong></p><p class="prewrap">{{ $revision->private_notes }}</p>@endif</div>
@@ -71,6 +71,7 @@
 <form method="post" action="{{ $base }}/revisions/{{ $rev }}/finalise">@csrf<label>Signature<select name="signature_application_id">@foreach($signatures as $signature)<option value="{{ $signature->id }}" @selected($loop->first)>With my signature on page {{ $signedPages($signature) }}, placed {{ \Illuminate\Support\Carbon::parse($signature->consented_at, 'UTC')->timezone($tz)->format('d M H:i') }} IST</option>@endforeach<option value="">Without signature image</option></select></label><button>Produce final PDF</button>
 <p class="hint">Requires a current practice plan for included exports. @if($draft->kind==='deed')Deeds also need your review and the Client confirmation of this exact revision.@endif</p></form></div>
 
-<div class="card"><h3>Final outputs</h3>@forelse($outputs as $output)@php($outRev = $revisionIds->search($output->draft_revision_id))<p>Revision {{ $outRev }} · {{ $output->page_count }} pages · {{ $output->signature_application_id ? 'with Signature Image' : 'unsigned' }} · {{ \Illuminate\Support\Carbon::parse($output->created_at)->timezone($tz)->format('d M Y H:i') }} IST · <a href="{{ $base }}/outputs/{{ $output->id }}" target="_blank" rel="noopener">View / print</a> · <a href="{{ $base }}/outputs/{{ $output->id }}?download=1">Download</a></p>@if($draft->legal_case_id)<form method="post" action="{{ $base }}/outputs/{{ $output->id }}/case-file">@csrf<button class="secondary">Add to case files</button></form>@endif @empty<p>No final output yet.</p>@endforelse</div>
+<div class="card"><h3>Final outputs</h3>@forelse($outputs as $output)@php($outRev = $revisionIds->search($output->draft_revision_id))<p>Revision {{ $outRev }} · {{ $output->page_count }} pages · {{ $output->signature_application_id ? 'with Signature Image' : 'unsigned' }} · {{ \Illuminate\Support\Carbon::parse($output->created_at)->timezone($tz)->format('d M Y H:i') }} IST · <a href="{{ $base }}/outputs/{{ $output->id }}" target="_blank" rel="noopener">View / print</a> · <a href="{{ $base }}/outputs/{{ $output->id }}?download=1">Download</a></p>@if($draft->legal_case_id)<div class="actions"><form method="post" action="{{ $base }}/outputs/{{ $output->id }}/case-file">@csrf<button class="secondary">Add to case files</button></form>@if($canShare && $client?->portal_user_id)<form method="post" action="{{ $base }}/outputs/{{ $output->id }}/share">@csrf<label><span><input type="checkbox" name="confirm_recipient" value="1" required> Share with {{ $client->name }} (confirmed linked account)</span></label><button>Share final PDF with Client</button></form>@endif</div>@endif @empty<p>No final output yet.</p>@endforelse
+@if($draft->legal_case_id && $canShare && ! $client?->portal_user_id)<p class="hint">To share a final PDF with the Client, first link and confirm their account under <a href="/practices/{{ $practice }}/clients">Clients</a>.</p>@endif</div>
 <script src="{{ asset('js/editor.js') }}" defer></script>
 @endsection

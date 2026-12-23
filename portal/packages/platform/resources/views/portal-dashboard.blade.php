@@ -11,10 +11,16 @@
 @if(!auth()->user()->email_verified_at)<div class="card"><h3>Verify your email</h3><p>Open the email to activate your basic account. Your mobile number is not verified by that link.</p><form method="post" action="/verification/resend">@csrf<button>Resend verification</button></form><a href="/dashboard">Refresh status</a></div>
 @elseif(auth()->user()->account_status !== 'active')<div class="notice">Protected actions are unavailable in your current account state.</div>
 @elseif(auth()->user()->account_type === 'client')
+@if(($recentHearings ?? collect())->isNotEmpty())<section class="card compact-card"><h3>Hearings (next 3 days)</h3>
+@foreach($recentHearings as $h)<p class="hearing-compact"><strong>{{ \Illuminate\Support\Carbon::parse($h->starts_at)->timezone($tz)->format('D d M, H:i') }} IST</strong> · {{ $h->title }} · {{ $h->reference }} ({{ $h->court }}@if($h->venue), {{ $h->venue }}@endif)</p>@endforeach
+</section>@endif
 <div class="status-grid"><article><span>PRACTICE LINKS TO CONFIRM</span><strong>{{ $client['links'] }}</strong></article><article><span>SHARED UPDATES</span><strong>{{ $client['updates'] }}</strong></article><article><span>SHARED FILES</span><strong>{{ $client['files'] }}</strong></article><article><span>DOCUMENTS TO CONFIRM</span><strong>{{ $client['confirmations'] }}</strong></article></div>
 <div class="card"><h3>Your account</h3><p><a href="/shared-with-me">Practice links, shared updates and documents to confirm →</a></p><p><a href="/files">My files and submissions →</a></p><p><a href="/messages">Messages →</a></p><p><a href="/lawyers">Find a lawyer →</a></p><p><a href="/support">Support →</a></p></div>
 @else
 @if(auth()->user()->account_type === 'lawyer')<div class="notice">Professional actions require approved credentials, active practice membership and a verified eligible plan.</div>@endif
+@if(($recentHearings ?? collect())->isNotEmpty() && ! request()->hasAny(['when', 'practice', 'q']))<section class="card compact-card"><h3>Hearings (next 3 days)</h3>
+@foreach($recentHearings as $h)<p class="hearing-compact"><strong>{{ \Illuminate\Support\Carbon::parse($h->starts_at)->timezone($tz)->format('D d M, H:i') }} IST</strong> · <a href="/practices/{{ $h->practice_id }}/cases/{{ $h->legal_case_id }}">{{ $h->title }} · {{ $h->reference }}</a> · {{ $h->court }}@if($h->venue) ({{ $h->venue }})@endif</p>@endforeach
+</section>@endif
 @include('platform::partials.hearings')
 @foreach($practices as $row)<section class="card"><h3><a href="/practices/{{ $row['id'] }}">{{ $row['name'] }}</a></h3><p class="muted">{{ str_replace('_',' ',$row['role']) }} · {{ $row['plan'] }}</p>
 <div class="status-grid"><article><span>TODAY</span><strong>{{ $row['today']->count() }}</strong></article><article><span>HEARINGS (7 DAYS)</span><strong>{{ $row['hearings']->count() }}</strong></article><article><span>MY OPEN TASKS</span><strong>{{ $row['tasks']->count() }}</strong></article><article><span>CLIENT REQUESTS (30 DAYS)</span><strong>{{ $row['requests'] }}</strong></article>@if(!is_null($row['outstanding']))<article><span>OUTSTANDING MANUAL FEES</span><strong>INR {{ \HighEpsilon\Platform\Support\Money::format($row['outstanding']) }}</strong></article>@endif</div>

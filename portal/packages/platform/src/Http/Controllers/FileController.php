@@ -20,7 +20,8 @@ class FileController extends Controller
     {
         return ['file' => 'required|file|mimes:pdf,jpg,jpeg,png|max:'.config('workspace.file_max_kb'), 'tags' => 'nullable|string|max:255', 'upload_key' => 'nullable|uuid',
             'capture_source' => 'nullable|in:scan,gps_photo', 'captured_at' => 'nullable|date', 'latitude' => 'nullable|required_if:capture_source,gps_photo|numeric|between:-90,90',
-            'longitude' => 'nullable|required_if:capture_source,gps_photo|numeric|between:-180,180', 'accuracy_m' => 'nullable|required_if:capture_source,gps_photo|numeric|min:0|max:100000'];
+            'longitude' => 'nullable|required_if:capture_source,gps_photo|numeric|between:-180,180', 'accuracy_m' => 'nullable|required_if:capture_source,gps_photo|numeric|min:0|max:100000',
+            'location_name' => 'nullable|string|max:200', 'pincode' => 'nullable|string|max:20'];
     }
 
     /** Device-reported scan/GPS-photo details. Only lawyers on a mobile capture get a label; the server records its own receipt time and never claims verified presence. */
@@ -33,6 +34,12 @@ class FileController extends Controller
         $meta = ['device_captured_at' => isset($data['captured_at']) ? Carbon::parse($data['captured_at'])->utc()->toIso8601String() : null, 'server_received_at' => now()->utc()->toIso8601String(), 'device_reported' => true];
         if ($data['capture_source'] === 'gps_photo') {
             $meta += ['latitude' => round((float) $data['latitude'], 6), 'longitude' => round((float) $data['longitude'], 6), 'accuracy_m' => round((float) $data['accuracy_m'], 1)];
+            if (filled($data['location_name'] ?? null)) {
+                $meta['location_name'] = trim((string) $data['location_name']);
+            }
+            if (filled($data['pincode'] ?? null)) {
+                $meta['pincode'] = trim((string) $data['pincode']);
+            }
         }
 
         return [$data['capture_source'], json_encode($meta)];

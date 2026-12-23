@@ -55,15 +55,74 @@ final class Reminders
                 continue;
             }
             $event = DB::table('calendar_events')->join('legal_cases', 'legal_cases.id', '=', 'calendar_events.legal_case_id')
-                ->where('calendar_events.id', $reminder->calendar_event_id)->select('calendar_events.*', 'legal_cases.practice_id')->first();
+                ->where('calendar_events.id', $reminder->calendar_event_id)->select('calendar_events.*', 'legal_cases.practice_id', 'legal_cases.reference', 'legal_cases.court')->first();
             $valid = $event && ! $event->cancelled_at && $event->revision === $reminder->event_revision
                 && DB::table('case_assignments')->where(['legal_case_id' => $event->legal_case_id, 'user_id' => $reminder->user_id, 'active' => true])->exists()
                 && self::stillMember($reminder->user_id, $event->practice_id);
             if ($valid) {
-                Notices::send($reminder->user_id, 'reminder.'.$reminder->id, 'Reminder: you have an upcoming '.$event->type.'.', '/practices/'.$event->practice_id.'/cases/'.$event->legal_case_id);
+                $when = Carbon::parse($event->starts_at)->timezone(config('workspace.display_timezone'))->format('D d M Y, H:i').' IST';
+                Notices::send($reminder->user_id, 'reminder.'.$reminder->id, "Reminder ({$when}): you have an upcoming {$event->type}.", '/practices/'.$event->practice_id.'/cases/'.$event->legal_case_id);
                 $sent++;
             }
             DB::table('scheduled_reminders')->where('id', $reminder->id)->update(['status' => $valid ? 'sent' : 'superseded', 'updated_at' => now()]);
+        }
+
+        return $sent;
+    }
+
+    /** Sends today's hearing notification (with date, time and court) once per day/revision to both assigned lawyers and the linked client. */
+    public static function dispatchTodayHearings(): int
+    {
+        $tz = config('workspace.display_timezone');
+        $todayStart = Carbon::now($tz)->startOfDay()->utc();
+        $todayEnd = Carbon::now($tz)->endOfDay()->utc();
+        $ids = DB::table('calendar_events')
+            ->where('type', 'hearing')->whereNull('cancelled_at')
+            ->whereBetween('starts_at', [$todayStart, $todayEnd])
+            ->pluck('id');
+        $sent = 0;
+        foreach ($ids as $id) {
+            $sent += self::notifyTodayHearing((int) $id);
+        }
+
+        return $sent;
+    }
+
+    public static function notifyTodayHearing(int $eventId): int
+    {
+        $tz = config('workspace.display_timezone');
+        $nowTz = Carbon::now($tz);
+        $event = DB::table('calendar_events')
+            ->join('legal_cases', 'legal_cases.id', '=', 'calendar_events.legal_case_id')
+            ->join('practice_clients', 'practice_clients.id', '=', 'legal_cases.practice_client_id')
+            ->where('calendar_events.id', $eventId)
+            ->select('calendar_events.*', 'legal_cases.practice_id', 'legal_cases.reference', 'legal_cases.court',
+                'practice_clients.portal_user_id as client_user_id', 'practice_clients.linked_at as client_linked_at')
+            ->first();
+        if (! $event || $event->cancelled_at || $event->type !== 'hearing') {
+            return 0;
+        }
+        $startsTz = Carbon::parse($event->starts_at)->timezone($tz);
+        if (! $startsTz->isSameDay($nowTz)) {
+            return 0;
+        }
+        $todayKey = $nowTz->format('Y-m-d');
+        $when = $startsTz->format('d M Y, H:i').' IST';
+        $message = "Today's hearing ({$when}): open your portal for case details.";
+        $key = "hearing.today.{$event->id}.{$event->revision}.{$todayKey}";
+        $sent = 0;
+
+        $lawyers = DB::table('case_assignments')->where(['legal_case_id' => $event->legal_case_id, 'active' => true])->pluck('user_id');
+        foreach ($lawyers as $lawyerId) {
+            if (self::stillMember((int) $lawyerId, (int) $event->practice_id)) {
+                Notices::send((int) $lawyerId, $key, $message, "/practices/{$event->practice_id}/cases/{$event->legal_case_id}");
+                $sent++;
+            }
+        }
+        if ($event->client_user_id && $event->client_linked_at
+            && DB::table('users')->where(['id' => $event->client_user_id, 'account_status' => 'active'])->exists()) {
+            Notices::send((int) $event->client_user_id, $key, $message, '/dashboard');
+            $sent++;
         }
 
         return $sent;

@@ -2,6 +2,22 @@
 
 Updated 9 December 2026. Vocabulary: `Not started`, `In progress`, `Built`, `Verified (automated)`, `Verified (device)`, `Accepted (client)`, `Blocked (owner)`, `Deferred (decision)`. **Verified (device)** means a real device; emulator checks are labelled "emulator". iOS has not been built or tested. Update this file in the same change as the work.
 
+## 14 December 2026: web parity and emulator pass (local API, simulated Meet and payments)
+
+Added: Google Meet buttons and lawyer send-link, booking filters, "Your next calls", WhatsApp links, client "My documents" (CL-03), deep links from alerts.
+
+Verified (emulator, Android 11):
+- Client: sign-in, Home, Meet join, bookings and filters, book and pay, chat send and link, alerts, lawyer page, My documents (format, fill, save, preview, failed and successful payment, final PDF), file upload, submit and withdraw, support ticket, confirm a shared draft.
+- Lawyer: sign-in, Home, bookings and new link, chat send and Meet link, alerts, client, case, task, hearing, case file and share, shared update, fee record, draft (create, fill, revision, preview, review, client request, final PDF, add to case). Team chat groups, Team & seats, Plan & billing, Signature images, Scanner, Account and Security were opened only.
+
+Fixed: a mistyped booking date replaced the whole page; submitting a file to a practice always failed (recipient confirmation not sent); "Record my lawyer review" never appeared.
+
+Automated: typecheck clean, lint 0 errors (14 warnings in tests), 38 unit tests pass; 65 API scenarios pass.
+
+Not verified: physical device, iOS, deed draft, offline drafts and signature/scan capture in this pass. Push notifications are not built.
+
+Known limit: on long screens (for example a case) the result message appears at the top, out of view of the button pressed.
+
 ## 1. Milestone summary
 
 | Milestone | State | Notes |
@@ -49,6 +65,10 @@ Missing (backlog): Client-specific journeys (MOB-CLIENT), language selector (MOB
 | iOS | Not built or tested | — |
 | Dev build (`expo-dev-client`) | Not built | — |
 
+## Phone preview, 14 December 2026 (EAS Update, Expo Go)
+
+Published to the Expo project `@highepsilon/highepsilon` (moved from `@harshit_expo` the same day at the owner's request; the old project still exists there) (branch `preview`, runtime `exposdk:58.0.0`, API = live). `expo-doctor` 20/20, `tsc` clean, Jest 29 passed; the published Android and iOS manifests download. **Not yet opened on a phone or emulator.** Packages were aligned to SDK 58 and `expo-updates`/`expo-font` added. Tooling now needs Node 22.13+. QR: [highepsilon-expo-qr.png](../../evidence/highepsilon-expo-qr.png) (points at this one update; a newer publish needs a new QR, or open it from Expo Go's project list).
+
 ## 5. Change log (newest first)
 
 - 9 Dec 2026 — UI/UX redesign: design tokens and component library (`theme.ts`, `ui.tsx`), five-tab navigation, redesigned Login, Home, Account, Practice, Consults and Messages; header-gap and duplicate-title fixes. See [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md). Checked on the emulator only.
@@ -72,3 +92,7 @@ Not yet exercised: signed-in use against the live server, booking Message button
 
 - Lawyer Home shows the same filterable hearings list (`src/HearingsSection.tsx`) and a "Consultation availability" shortcut.
 - Type check, 29 tests and lint (0 errors) pass. Not yet checked on the emulator or a device. It needs the matching backend change deployed to show on the live server.
+
+## Lawyer "Getting listed" steps, 14 December 2026
+
+- Lawyer Home shows the same seven steps as the web portal (`src/OnboardingSteps.tsx`), with a button to the screen for the next action. Type check, lint and 38 tests pass. Not yet checked on the emulator or a device; it needs the backend change deployed to show on the live server.

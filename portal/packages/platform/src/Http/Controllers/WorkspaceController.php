@@ -109,8 +109,11 @@ class WorkspaceController extends Controller
             ->join('drafts', 'drafts.id', '=', 'draft_revisions.draft_id')->join('practices', 'practices.id', '=', 'drafts.practice_id')
             ->where('confirmation_requests.client_user_id', $request->user()->id)->orderByDesc('confirmation_requests.id')->limit(30)
             ->get(['confirmation_requests.*', 'draft_revisions.title', 'draft_revisions.revision', 'practices.name as practice']);
+        $sharedFiles = DB::table('file_shares')->join('stored_files', 'stored_files.id', '=', 'file_shares.stored_file_id')
+            ->where(['file_shares.direction' => 'to_client', 'file_shares.recipient_user_id' => $request->user()->id])->whereNull('file_shares.revoked_at')->whereNull('stored_files.deleted_at')
+            ->select('stored_files.*', 'file_shares.created_at as shared_at')->orderByDesc('file_shares.id')->limit(20)->get();
 
-        return view('platform::client-inbox', compact('links', 'updates', 'requests'));
+        return view('platform::client-inbox', compact('links', 'updates', 'requests', 'sharedFiles'));
     }
 
     public function confirmLink(Request $request, int $client)
@@ -353,6 +356,7 @@ class WorkspaceController extends Controller
             $this->assertNoClash($case, $data['starts_at']);
             $id = DB::table('calendar_events')->insertGetId([...$data, 'legal_case_id' => $case, 'created_by' => $request->user()->id, 'source' => 'practice-entered', 'created_at' => now(), 'updated_at' => now()]);
             Reminders::plan($id);
+            Reminders::notifyTodayHearing($id);
             Audit::record($request->user()->id, 'calendar.event_recorded', 'calendar_event', $id);
             $this->notifyAssigned($request->user()->id, $practice, $case, "event.$id.1", 'A '.$data['type'].' was scheduled on your case.');
 
@@ -374,6 +378,7 @@ class WorkspaceController extends Controller
             $this->assertNoClash($case, $data['starts_at'], $event);
             DB::table('calendar_events')->where('id', $event)->update([...$data, 'revision' => $record->revision + 1, 'updated_at' => now()]);
             Reminders::plan($event);
+            Reminders::notifyTodayHearing($event);
             Audit::record($request->user()->id, 'calendar.event_changed', 'calendar_event', $event);
             $this->notifyAssigned($request->user()->id, $practice, $case, "event.$event.".($record->revision + 1), 'A '.$record->type.' on your case was changed.');
         });
@@ -391,6 +396,7 @@ class WorkspaceController extends Controller
             abort_unless($record->revision === (int) $request->revision, 409, 'Event changed. Reload before cancelling.');
             DB::table('calendar_events')->where('id', $event)->update(['cancelled_at' => now(), 'cancelled_by' => $request->user()->id, 'revision' => $record->revision + 1, 'updated_at' => now()]);
             Reminders::plan($event);
+            Reminders::notifyTodayHearing($event);
             Audit::record($request->user()->id, 'calendar.event_cancelled', 'calendar_event', $event);
             $this->notifyAssigned($request->user()->id, $practice, $case, "event.$event.".($record->revision + 1), 'A '.$record->type.' on your case was cancelled.');
         });

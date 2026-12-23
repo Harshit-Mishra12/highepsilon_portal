@@ -23,10 +23,13 @@ class PortalController extends Controller
         $profile = $user->account_type === 'lawyer' ? DB::table('lawyer_profiles')->where('user_id', $user->id)->first() : null;
 
         $meetings = $active && in_array($user->account_type, ['lawyer', 'client'], true) ? $this->meetings($user) : collect();
+        $recentHearings = $active
+            ? ($user->account_type === 'client' ? Dashboard::clientHearingsThreeDays($user) : Dashboard::hearingsThreeDays($user))
+            : collect();
 
         $onboarding = $user->account_type === 'lawyer' ? LawyerOnboarding::for($user) : null;
 
-        return view('platform::portal-dashboard', compact('application', 'files', 'practices', 'client', 'profile', 'hearings', 'meetings', 'onboarding'));
+        return view('platform::portal-dashboard', compact('application', 'files', 'practices', 'client', 'profile', 'hearings', 'meetings', 'recentHearings', 'onboarding'));
     }
 
     /** The next call consultations with their Meet link, for the top of the dashboard. */
