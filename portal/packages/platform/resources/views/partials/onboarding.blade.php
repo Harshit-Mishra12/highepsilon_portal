@@ -1,3 +1,4 @@
+@if(($onboarding ?? null) && (($onboarding['done'] ?? 0) < ($onboarding['total'] ?? 0) || ! ($onboarding['visible'] ?? true)))
 @php($labels = ['done' => 'Done', 'current' => 'Do this now', 'waiting' => 'Waiting', 'attention' => 'Needs attention', 'todo' => 'Later'])
 <section class="card journey compact-card" aria-labelledby="journey-title">
 <div class="card-head">
@@ -16,3 +17,4 @@
 @endforeach
 </ol></details>
 </section>
+@endif
