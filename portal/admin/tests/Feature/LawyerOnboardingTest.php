@@ -73,7 +73,7 @@ class LawyerOnboardingTest extends TestCase
         $this->assertTrue($journey['visible']);
         $this->assertSame(7, $journey['done']);
         $this->assertSame('/availability', $journey['action']['web']);
-        $this->get('/dashboard')->assertOk()->assertSee('Clients can find you');
+        $this->get('/dashboard')->assertOk()->assertDontSee('Getting listed');
 
         $profile->update(['visible' => false]);
         $journey = LawyerOnboarding::for($lawyer);

@@ -152,4 +152,16 @@ class ThinClientTest extends TestCase
         $this->get('/privacy')->assertOk()->assertSee('Privacy Policy')->assertSee('href="/terms"', false);
         $this->get('/terms')->assertOk()->assertSee('Terms of Service')->assertSee('href="/privacy"', false);
     }
+
+    public function test_header_user_menu_holds_account_security_support_and_logout(): void
+    {
+        Http::fake(['backend.test/api/v1/support*' => Http::response(['__page' => 'view', 'view' => 'platform::support', 'user' => self::USER, 'chrome' => self::CHROME,
+            'data' => ViewData::export(['tickets' => new LengthAwarePaginator(collect(), 0, 20, 1), 'categories' => ['files' => 'Files']])])]);
+        $response = $this->signedIn()->get('/support')->assertOk();
+        $response->assertSee('data-user-menu', false)
+            ->assertSee('href="/account" role="menuitem"', false)
+            ->assertSee('href="/security" role="menuitem"', false)
+            ->assertSee('href="/support" role="menuitem"', false)
+            ->assertSee('<span>Log out</span>', false);
+    }
 }

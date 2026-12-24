@@ -10,16 +10,16 @@
   @if($u->email_verified_at && $u->account_status === 'active')
   <div class="dash-quick">
     @if($u->account_type === 'client')
-      <a class="button small" href="/lawyers">Find a lawyer</a>
-      <a class="button secondary small" href="/shared-with-me">Shared with me</a>
-      <a class="button secondary small" href="/messages">Messages</a>
+      <a class="button secondary small" href="/lawyers"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14zM20 20l-4.2-4.2"/></svg><span>Find a lawyer</span></a>
+      <a class="button secondary small" href="/shared-with-me"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l2-8h12l2 8v7H4zM4 13h5l1 2h4l1-2h5"/></svg><span>Shared with me</span></a>
+      <a class="button secondary small" href="/messages"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Messages</span></a>
     @else
-      <a class="button small" href="/practices">Practices</a>
+      <a class="button secondary small" href="/practices"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v12H3zM8 8V5h8v3M3 13h18"/></svg><span>Practices</span></a>
       @if($u->account_type === 'lawyer')
-        <a class="button secondary small" href="/availability">Availability</a>
-        <a class="button secondary small" href="/profile">Public profile</a>
+        <a class="button secondary small" href="/availability"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM9 12l2 2 4-4"/></svg><span>Availability</span></a>
+        <a class="button secondary small" href="/profile"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM8 11a2 2 0 1 0 0-4a2 2 0 0 0 0 4zM5 16a3 3 0 0 1 6 0M14 9h4M14 13h4"/></svg><span>Public profile</span></a>
       @endif
-      <a class="button secondary small" href="/messages">Messages</a>
+      <a class="button secondary small" href="/messages"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Messages</span></a>
     @endif
   </div>
   @endif
@@ -34,7 +34,7 @@
   @endif
 </div>
 
-@if($onboarding ?? null)@include('platform::partials.onboarding')@endif
+@if(($onboarding ?? null) && (($onboarding['done'] ?? 0) < ($onboarding['total'] ?? 0) || ! ($onboarding['visible'] ?? true)))@include('platform::partials.onboarding')@endif
 
 @if(!$u->email_verified_at)
   <section class="card compact-card"><h3>Verify your email</h3><p>Open the email to activate your basic account. Your mobile number is not verified by that link.</p><form method="post" action="/verification/resend" class="actions">@csrf<button class="small">Resend verification</button><a href="/dashboard">Refresh status</a></form></section>

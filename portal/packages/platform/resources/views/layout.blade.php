@@ -44,9 +44,6 @@
             $items[] = ['/files', 'Files', 'file', null];
             $items[] = ['/messages', 'Messages', 'chat', \HighEpsilon\Platform\Api\Chrome::messages()];
             $items[] = ['/notifications', 'Notifications', 'bell', \HighEpsilon\Platform\Api\Chrome::notices()];
-            $items[] = ['/support', 'Support', 'help', null];
-            $items[] = ['/account', 'Account', 'user', null];
-            $items[] = ['/security', 'Sign-in security', 'shield', null];
             if ($user->account_type !== 'client') $items[] = ['/plans', 'Plans & pricing', 'card', null];
         } else {
             $can = fn ($capability) => \HighEpsilon\Platform\Support\AdminAccess::can($user, $capability);
@@ -61,7 +58,6 @@
             if ($can('view_audit')) $items[] = ['/audit', 'Audit', 'shield', null];
             if ($can('manage_settings')) { $items[] = ['/health', 'System health', 'check', null]; $items[] = ['/settings', 'Settings', 'settings', null]; }
             if (\HighEpsilon\Platform\Support\AdminAccess::isSuper($user)) $items[] = ['/staff', 'Staff', 'users', null];
-            $items[] = ['/security', 'Sign-in security', 'shield', null];
         }
     }
     $roles = ['lawyer' => 'Lawyer', 'client' => 'Client', 'staff' => 'Practice staff'];
@@ -90,7 +86,37 @@
       <label for="nav-toggle" class="menu-button" title="Menu"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="sr">Menu</span></label>
       <span class="topbar-title">{{ $portalLabel }}</span>
       @php($unreadNotices = $website ? \HighEpsilon\Platform\Api\Chrome::notices() : 0)
-      <span class="topbar-actions">@if($website)@if(auth()->user()->account_type === 'client')<a href="/lawyers" class="topbar-plan" title="Find a lawyer">{!! $icon('search') !!}<span>Find a lawyer</span></a>@else<a href="/plans" class="topbar-plan" title="Plans &amp; pricing">{!! $icon('card') !!}<span>Plans</span></a>@endif<a href="/notifications" class="icon-button topbar-bell" title="Notifications">{!! $icon('bell') !!}@if($unreadNotices)<span class="bell-badge">{{ $unreadNotices > 99 ? '99+' : $unreadNotices }}</span>@endif<span class="sr">Notifications</span></a>@endif<span class="avatar small" aria-hidden="true">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</span></span>
+      <span class="topbar-actions">
+        @if($website)
+          @if(auth()->user()->account_type === 'client')<a href="/lawyers" class="topbar-plan" title="Find a lawyer">{!! $icon('search') !!}<span>Find a lawyer</span></a>@else<a href="/plans" class="topbar-plan" title="Plans &amp; pricing">{!! $icon('card') !!}<span>Plans</span></a>@endif
+          <a href="/notifications" class="icon-button topbar-bell" title="Notifications">{!! $icon('bell') !!}@if($unreadNotices)<span class="bell-badge">{{ $unreadNotices > 99 ? '99+' : $unreadNotices }}</span>@endif<span class="sr">Notifications</span></a>
+        @endif
+        <div class="user-menu" data-user-menu>
+          <button type="button" class="user-trigger" aria-haspopup="menu" aria-expanded="false">
+            <span class="avatar small" aria-hidden="true">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</span>
+            <span class="user-trigger-name">{{ auth()->user()->name }}</span>
+            <svg class="user-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="user-dropdown" role="menu">
+            <div class="user-dropdown-head">
+              <strong>{{ auth()->user()->name }}</strong>
+              <small>{{ $website ? ($roles[auth()->user()->account_type] ?? ucfirst((string) auth()->user()->account_type)) : 'Administrator' }}</small>
+            </div>
+            @if($website)
+              <a href="/account" role="menuitem" @if($active('/account')) aria-current="page" @endif>{!! $icon('user') !!}<span>Account</span></a>
+              <a href="/security" role="menuitem" @if($active('/security')) aria-current="page" @endif>{!! $icon('shield') !!}<span>Sign-in security</span></a>
+              <a href="/support" role="menuitem" @if($active('/support')) aria-current="page" @endif>{!! $icon('help') !!}<span>Support</span></a>
+            @else
+              <a href="/security" role="menuitem" @if($active('/security')) aria-current="page" @endif>{!! $icon('shield') !!}<span>Sign-in security</span></a>
+            @endif
+            <hr class="user-dropdown-sep">
+            <form action="/logout" method="post" class="user-dropdown-logout">
+              @csrf
+              <button type="submit" role="menuitem">{!! $icon('logout') !!}<span>Log out</span></button>
+            </form>
+          </div>
+        </div>
+      </span>
     </header>
     <main id="main" class="content">
       @if(session('status'))<div class="notice success" role="status">{{ session('status') }}</div>@endif
@@ -155,6 +181,24 @@
       var l=show?'Hide password':'Show password'; b.setAttribute('aria-label',l); b.title=l; input.focus();
     });
     wrap.appendChild(b);
+  });
+  document.querySelectorAll('[data-user-menu]').forEach(function(menu){
+    var trigger=menu.querySelector('.user-trigger');
+    if(!trigger) return;
+    function setOpen(open){
+      menu.classList.toggle('open',open);
+      trigger.setAttribute('aria-expanded',open?'true':'false');
+    }
+    trigger.addEventListener('click',function(e){
+      e.stopPropagation();
+      setOpen(!menu.classList.contains('open'));
+    });
+    document.addEventListener('click',function(e){
+      if(!menu.contains(e.target)) setOpen(false);
+    });
+    document.addEventListener('keydown',function(e){
+      if(e.key==='Escape') setOpen(false);
+    });
   });
 })();
 </script>
